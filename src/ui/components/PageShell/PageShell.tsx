@@ -56,7 +56,7 @@ const PageShellRoot = React.forwardRef<HTMLDivElement, PageShellRootProps>(
           <UnsavedChangesPrompt amountOfUnsavedChanges={unsavedChangesCount} />
         </div>
         {header ? (
-          <div className="flex w-full flex-col items-start">{header}</div>
+          <div className="flex w-full flex-col items-start sticky top-0 z-10">{header}</div>
         ) : null}
         <div className="flex w-full grow shrink-0 basis-0 flex-col items-center bg-[#0b0d10] px-6 py-12 mobile:px-4 mobile:pt-6">
           <div className="flex w-full max-w-[1280px] flex-col items-center">

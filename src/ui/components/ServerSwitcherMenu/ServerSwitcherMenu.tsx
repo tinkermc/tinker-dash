@@ -55,7 +55,7 @@ const ServerSwitcherMenuRoot = React.forwardRef<
             fillOpacity="1"
           />
         </svg>
-        <span className="font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#86efac]">
+        <span className="font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#86efac] select-none">
           New server
         </span>
       </div>

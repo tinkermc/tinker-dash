@@ -35,6 +35,7 @@ import { agentId, errorMessage, isUnauthenticated, type AgentConnection } from "
 import { useHostStats, useNow } from "../lib/hooks";
 import { connectionKind, formatGB, timeAgo } from "../lib/minecraft";
 import type { ConnectionPageProps } from "./types";
+import { notify } from "../lib/notify";
 
 type Message = { tone: "busy" | "ok" | "error"; text: string };
 
@@ -109,6 +110,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
       const answer = await connect(target);
       onSettingsChange({ ...settings, address: target.address, port: target.port, token: target.token });
       setMessage({ tone: "ok", text: `Connected to ${answer.hostname || target.address}` });
+      notify.success(`Connected to ${answer.hostname}`)
       setTokenPrompt(null);
       return true;
     } catch (err) {
@@ -118,6 +120,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
           target: { ...target, token: "" },
           error: fromTokenWindow || target.token ? "That token didn't work. Copy it again from the server PC." : null,
         });
+        notify.error(`The token did not not work. Copy it again from the server PC`)
       } else if (fromTokenWindow) {
         setMessage(null);
         setTokenPrompt({ target, error: errorMessage(err) });

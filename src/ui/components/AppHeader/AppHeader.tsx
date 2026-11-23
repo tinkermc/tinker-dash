@@ -53,7 +53,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
     return (
       <header
         className={SubframeUtils.twClassNames(
-          "group/53d71ef2 flex w-full items-center gap-1 border-b border-solid border-[#1a1e23] bg-[#101317] px-6 py-3 sticky top-0 z-10 mobile:px-4",
+          "group/53d71ef2 flex w-full items-center gap-1 border-b border-solid border-[#1a1e23] bg-[#101317]/50 backdrop-blur-md px-6 py-3 sticky top-0 z-10 mobile:px-4",
           className,
         )}
         ref={ref}

@@ -98,7 +98,7 @@ const Content = React.forwardRef<HTMLDivElement, ContentProps>(function Content(
     <SubframeCore.Select.Content asChild={true} {...otherProps}>
       <div
         className={SubframeUtils.twClassNames(
-          "flex w-full flex-col items-start overflow-hidden rounded-[8px] border border-solid border-[#2a3038] bg-[#12151a] px-1 py-1 shadow-[0px_16px_40px_-4px_#000000b3]",
+          "z-[70] flex w-full flex-col items-start overflow-hidden rounded-[8px] border border-solid border-[#2a3038] bg-[#12151a] px-1 py-1 shadow-[0px_16px_40px_-4px_#000000b3]",
           className
         )}
         ref={ref}

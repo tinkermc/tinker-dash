@@ -23,8 +23,6 @@ export interface AppHeaderRootProps extends React.HTMLAttributes<HTMLElement> {
   agentLabel?: React.ReactNode;
   agentAddress?: React.ReactNode;
   agentStatus?: "connected" | "disconnected";
-  // Added by hand (not in Subframe): click handlers for the Agent pill and
-  // the server switcher. Re-add them if a Subframe sync overwrites this file.
   onAgentClick?: React.MouseEventHandler<HTMLDivElement>;
   onServerClick?: React.MouseEventHandler<HTMLDivElement>;
   className?: string;
@@ -53,8 +51,8 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
     return (
       <header
         className={SubframeUtils.twClassNames(
-          "group/53d71ef2 flex w-full items-center gap-1 border-b border-solid border-[#1a1e23] bg-[#101317]/50 backdrop-blur-md px-6 py-3 sticky top-0 z-10 mobile:px-4",
-          className,
+          "group/53d71ef2 flex w-full items-center gap-1 border-b border-solid border-[#1a1e23] bg-[#101317] px-6 py-3 sticky top-0 z-10 backdrop-blur mobile:px-4",
+          className
         )}
         ref={ref}
         {...otherProps}
@@ -64,13 +62,13 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             className="h-8 w-8 flex-none object-cover"
             src={
               isBeta
-                ? "https://res.cloudinary.com/subframe/image/upload/v1794629307/uploads/47820/gdv8imkdruhffkmkxvs1.png"
-                : "https://res.cloudinary.com/subframe/image/upload/v1794629129/uploads/47820/jwvn7wytfp8aymqdfia3.png"
+                ? "https://res.cloudinary.com/subframe/image/upload/v1795881691/uploads/47820/ywh5xzzdp1j79hxnqpvy.png"
+                : "https://res.cloudinary.com/subframe/image/upload/v1795881701/uploads/47820/vyrepccohz4nglonwdpl.png"
             }
           />
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
-              "gap-2": isBeta,
+              "gap-1": isBeta,
             })}
           >
             <span className="font-['Inter'] text-[22px] font-[700] leading-[28px] text-[#ffffff] mobile:hidden">
@@ -78,7 +76,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             </span>
             <StatusPill
               className={SubframeUtils.twClassNames("hidden", { flex: isBeta })}
-              variant={isBeta ? "purple" : undefined}
+              variant={isBeta ? "option-1" : undefined}
               size={isBeta ? "sm" : undefined}
               label={isBeta ? "BETA" : "Label"}
               hideDot={isBeta ? true : undefined}
@@ -93,35 +91,35 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
               "border border-solid border-[#2a3038] bg-[#1a1e23]":
                 agentStatus === "disconnected",
               "cursor-pointer": onAgentClick !== undefined,
-            },
+            }
           )}
           onClick={onAgentClick}
         >
           <div
             className={SubframeUtils.twClassNames(
               "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
-              { "bg-[#c4c9d1]": agentStatus === "disconnected" },
+              { "bg-[#c4c9d1]": agentStatus === "disconnected" }
             )}
           />
           {agentLabel ? (
             <span
               className={SubframeUtils.twClassNames(
                 "font-['Inter'] text-[13px] font-[500] leading-[18px] text-[#86efac]",
-                { "text-[#c4c9d1]": agentStatus === "disconnected" },
+                { "text-[#c4c9d1]": agentStatus === "disconnected" }
               )}
             >
               {agentLabel}
             </span>
           ) : null}
           <span className="font-['Inter'] text-[13px] font-[400] leading-[18px] text-[#7a828e] mobile:hidden">
-            {agentStatus === "disconnected" ? "Not connected" : agentAddress}
+            {agentStatus === "disconnected" ? "Not connected" : "ip_not_found"}
           </span>
         </div>
         <div className="flex grow shrink-0 basis-0 items-start" />
         <div
           className={SubframeUtils.twClassNames(
             "hidden h-[33px] w-[33px] flex-none items-center justify-center rounded-[9999px] border-2 border-dashed border-[#96a2b040] bg-[#1a1e23]",
-            { flex: showTaskIndicator },
+            { flex: showTaskIndicator }
           )}
         >
           {taskIcon ? (
@@ -136,7 +134,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         <div
           className={SubframeUtils.twClassNames(
             "flex items-center gap-3 rounded-[10px] border border-solid border-[#2a3038] bg-[#1a1e23] px-2 py-1.5 hover:border-[#3a414b] hover:bg-[#20252c]",
-            { "cursor-pointer": onServerClick !== undefined },
+            { "cursor-pointer": onServerClick !== undefined }
           )}
           onClick={onServerClick}
         >
@@ -161,7 +159,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
                       serverStatus === "none" || serverStatus === "stopped",
                     "bg-[#ef4444]": serverStatus === "crashed",
                     "bg-[#f59e0b]": serverStatus === "starting",
-                  },
+                  }
                 )}
               />
               {serverDetail ? (

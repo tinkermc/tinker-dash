@@ -17,7 +17,8 @@ export interface StatusPillRootProps
     | "stopped"
     | "starting"
     | "crashed"
-    | "purple";
+    | "purple"
+    | "option-1";
   size?: "sm" | "md";
   label?: React.ReactNode;
   hideDot?: boolean;
@@ -42,6 +43,8 @@ const StatusPillRoot = React.forwardRef<HTMLDivElement, StatusPillRootProps>(
           "group/6f6bdb42 flex items-center gap-2 rounded-[9999px] border border-solid border-[#22c55e80] bg-[#0f2418] px-3 py-1",
           {
             "gap-1.5 px-2 py-0.5": size === "sm",
+            "border border-solid border-[#3b82f680] bg-[#0f1a2e]":
+              variant === "option-1",
             "border border-solid border-[#a855f780] bg-[#1f1430]":
               variant === "purple",
             "border border-solid border-[#ef444480] bg-[#2a1215]":
@@ -62,6 +65,7 @@ const StatusPillRoot = React.forwardRef<HTMLDivElement, StatusPillRootProps>(
             {
               hidden: hideDot,
               "h-1.5 w-1.5": size === "sm",
+              "bg-[#3b82f6]": variant === "option-1",
               "bg-[#a855f7]": variant === "purple",
               "bg-[#ef4444]": variant === "crashed",
               "bg-[#f59e0b]":
@@ -77,6 +81,7 @@ const StatusPillRoot = React.forwardRef<HTMLDivElement, StatusPillRootProps>(
               "font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#86efac]",
               {
                 "text-[12px] leading-[16px] tracking-normal": size === "sm",
+                "text-[#93c5fd]": variant === "option-1",
                 "text-[#d8b4fe]": variant === "purple",
                 "text-[#fca5a5]": variant === "crashed",
                 "text-[#fcd34d]":

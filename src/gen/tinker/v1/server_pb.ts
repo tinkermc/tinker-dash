@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tinker/v1/server.proto.
  */
 export const file_tinker_v1_server: GenFile = /*@__PURE__*/
-  fileDesc("ChZ0aW5rZXIvdjEvc2VydmVyLnByb3RvEgl0aW5rZXIudjEiigEKBlNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBHR5cGUYAyABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAQgASgJEhEKCW1lbW9yeV9tYhgFIAEoBRIMCgRwb3J0GAYgASgFEg8KB3J1bm5pbmcYByABKAgiFAoSTGlzdFNlcnZlcnNSZXF1ZXN0IjkKE0xpc3RTZXJ2ZXJzUmVzcG9uc2USIgoHc2VydmVycxgBIAMoCzIRLnRpbmtlci52MS5TZXJ2ZXIijwEKE0NyZWF0ZVNlcnZlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRIjCgR0eXBlGAIgASgOMhUudGlua2VyLnYxLlNlcnZlclR5cGUSDwoHdmVyc2lvbhgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUSDAoEcG9ydBgFIAEoBRITCgthY2NlcHRfZXVsYRgGIAEoCCI5ChRDcmVhdGVTZXJ2ZXJSZXNwb25zZRIhCgZzZXJ2ZXIYASABKAsyES50aW5rZXIudjEuU2VydmVyIi4KHEZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QSDgoGZm9sZGVyGAEgASgJImMKEEltcG9ydGFibGVTZXJ2ZXISDAoEcGF0aBgBIAEoCRIWCg5zdWdnZXN0ZWRfbmFtZRgCIAEoCRILCgNqYXIYAyABKAkSDAoEcG9ydBgEIAEoBRIOCgZzb3VyY2UYBSABKAkiTQodRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USLAoHc2VydmVycxgBIAMoCzIbLnRpbmtlci52MS5JbXBvcnRhYmxlU2VydmVyIlEKE0ltcG9ydFNlcnZlclJlcXVlc3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA2phchgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUiOQoUSW1wb3J0U2VydmVyUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciIrChZHZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIqChdHZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRIPCgdydW5uaW5nGAEgASgIIicKElN0YXJ0U2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFQoTU3RhcnRTZXJ2ZXJSZXNwb25zZSImChFTdG9wU2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFAoSU3RvcFNlcnZlclJlc3BvbnNlIjgKElNlbmRDb21tYW5kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDwoHY29tbWFuZBgCIAEoCSIVChNTZW5kQ29tbWFuZFJlc3BvbnNlIigKE1dhdGNoQ29uc29sZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIiQKFFdhdGNoQ29uc29sZVJlc3BvbnNlEgwKBGxpbmUYASABKAkqiAEKClNlcnZlclR5cGUSGwoXU0VSVkVSX1RZUEVfVU5TUEVDSUZJRUQQABIXChNTRVJWRVJfVFlQRV9WQU5JTExBEAESFQoRU0VSVkVSX1RZUEVfUEFQRVIQAhIWChJTRVJWRVJfVFlQRV9GQUJSSUMQAxIVChFTRVJWRVJfVFlQRV9PVEhFUhAEMv8FCg1TZXJ2ZXJTZXJ2aWNlEkwKC0xpc3RTZXJ2ZXJzEh0udGlua2VyLnYxLkxpc3RTZXJ2ZXJzUmVxdWVzdBoeLnRpbmtlci52MS5MaXN0U2VydmVyc1Jlc3BvbnNlEk8KDENyZWF0ZVNlcnZlchIeLnRpbmtlci52MS5DcmVhdGVTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkNyZWF0ZVNlcnZlclJlc3BvbnNlEmoKFUZpbmRJbXBvcnRhYmxlU2VydmVycxInLnRpbmtlci52MS5GaW5kSW1wb3J0YWJsZVNlcnZlcnNSZXF1ZXN0GigudGlua2VyLnYxLkZpbmRJbXBvcnRhYmxlU2VydmVyc1Jlc3BvbnNlEk8KDEltcG9ydFNlcnZlchIeLnRpbmtlci52MS5JbXBvcnRTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkltcG9ydFNlcnZlclJlc3BvbnNlElgKD0dldFNlcnZlclN0YXR1cxIhLnRpbmtlci52MS5HZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0GiIudGlua2VyLnYxLkdldFNlcnZlclN0YXR1c1Jlc3BvbnNlEkwKC1N0YXJ0U2VydmVyEh0udGlua2VyLnYxLlN0YXJ0U2VydmVyUmVxdWVzdBoeLnRpbmtlci52MS5TdGFydFNlcnZlclJlc3BvbnNlEkkKClN0b3BTZXJ2ZXISHC50aW5rZXIudjEuU3RvcFNlcnZlclJlcXVlc3QaHS50aW5rZXIudjEuU3RvcFNlcnZlclJlc3BvbnNlEkwKC1NlbmRDb21tYW5kEh0udGlua2VyLnYxLlNlbmRDb21tYW5kUmVxdWVzdBoeLnRpbmtlci52MS5TZW5kQ29tbWFuZFJlc3BvbnNlElEKDFdhdGNoQ29uc29sZRIeLnRpbmtlci52MS5XYXRjaENvbnNvbGVSZXF1ZXN0Gh8udGlua2VyLnYxLldhdGNoQ29uc29sZVJlc3BvbnNlMAFiBnByb3RvMw");
+  fileDesc("ChZ0aW5rZXIvdjEvc2VydmVyLnByb3RvEgl0aW5rZXIudjEiigEKBlNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBHR5cGUYAyABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAQgASgJEhEKCW1lbW9yeV9tYhgFIAEoBRIMCgRwb3J0GAYgASgFEg8KB3J1bm5pbmcYByABKAgiFAoSTGlzdFNlcnZlcnNSZXF1ZXN0IjkKE0xpc3RTZXJ2ZXJzUmVzcG9uc2USIgoHc2VydmVycxgBIAMoCzIRLnRpbmtlci52MS5TZXJ2ZXIijwEKE0NyZWF0ZVNlcnZlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRIjCgR0eXBlGAIgASgOMhUudGlua2VyLnYxLlNlcnZlclR5cGUSDwoHdmVyc2lvbhgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUSDAoEcG9ydBgFIAEoBRITCgthY2NlcHRfZXVsYRgGIAEoCCI5ChRDcmVhdGVTZXJ2ZXJSZXNwb25zZRIhCgZzZXJ2ZXIYASABKAsyES50aW5rZXIudjEuU2VydmVyIi4KHEZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QSDgoGZm9sZGVyGAEgASgJImMKEEltcG9ydGFibGVTZXJ2ZXISDAoEcGF0aBgBIAEoCRIWCg5zdWdnZXN0ZWRfbmFtZRgCIAEoCRILCgNqYXIYAyABKAkSDAoEcG9ydBgEIAEoBRIOCgZzb3VyY2UYBSABKAkiTQodRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USLAoHc2VydmVycxgBIAMoCzIbLnRpbmtlci52MS5JbXBvcnRhYmxlU2VydmVyIlEKE0ltcG9ydFNlcnZlclJlcXVlc3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA2phchgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUiOQoUSW1wb3J0U2VydmVyUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciIrChZHZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIqChdHZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRIPCgdydW5uaW5nGAEgASgIIicKElN0YXJ0U2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFQoTU3RhcnRTZXJ2ZXJSZXNwb25zZSImChFTdG9wU2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFAoSU3RvcFNlcnZlclJlc3BvbnNlIjgKElNlbmRDb21tYW5kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDwoHY29tbWFuZBgCIAEoCSIVChNTZW5kQ29tbWFuZFJlc3BvbnNlIigKE1dhdGNoQ29uc29sZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIiQKFFdhdGNoQ29uc29sZVJlc3BvbnNlEgwKBGxpbmUYASABKAki1wEKA01vZBIMCgRuYW1lGAEgASgJEhEKCWljb25fcGF0aBgCIAEoCRIMCgRkZXNjGAMgASgJEhIKCnNvdXJjZV91cmwYBCABKAkSDAoEcGF0aBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJEhEKCWlzX2xhdGVzdBgHIAEoCBIOCgZhdXRob3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBISCgphdXRob3JfdXJsGAogASgJEhIKCnByb2plY3RfaWQYCyABKAkSEgoKdmVyc2lvbl9pZBgMIAEoCSJeChFJbnN0YWxsTW9kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRISCgp2ZXJzaW9uX2lkGAQgASgJSgQIAhADUghqYXJfbGluayIxChJJbnN0YWxsTW9kUmVzcG9uc2USGwoDbW9kGAEgASgLMg4udGlua2VyLnYxLk1vZCIgChBSZW1vdmVNb2RSZXF1ZXN0EgwKBHBhdGgYAiABKAkiEwoRUmVtb3ZlTW9kUmVzcG9uc2UiNQoUQ2hhbmdlVmVyc2lvblJlcXVlc3QSDAoEcGF0aBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJIjQKFUNoYW5nZVZlcnNpb25SZXNwb25zZRIbCgNtb2QYASABKAsyDi50aW5rZXIudjEuTW9kIiQKD0xpc3RNb2RzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiMAoQTGlzdE1vZHNSZXNwb25zZRIcCgRtb2RzGAEgAygLMg4udGlua2VyLnYxLk1vZCqIAQoKU2VydmVyVHlwZRIbChdTRVJWRVJfVFlQRV9VTlNQRUNJRklFRBAAEhcKE1NFUlZFUl9UWVBFX1ZBTklMTEEQARIVChFTRVJWRVJfVFlQRV9QQVBFUhACEhYKElNFUlZFUl9UWVBFX0ZBQlJJQxADEhUKEVNFUlZFUl9UWVBFX09USEVSEAQyqwgKDVNlcnZlclNlcnZpY2USSQoKSW5zdGFsbE1vZBIcLnRpbmtlci52MS5JbnN0YWxsTW9kUmVxdWVzdBodLnRpbmtlci52MS5JbnN0YWxsTW9kUmVzcG9uc2USRgoJUmVtb3ZlTW9kEhsudGlua2VyLnYxLlJlbW92ZU1vZFJlcXVlc3QaHC50aW5rZXIudjEuUmVtb3ZlTW9kUmVzcG9uc2USUgoNQ2hhbmdlVmVyc2lvbhIfLnRpbmtlci52MS5DaGFuZ2VWZXJzaW9uUmVxdWVzdBogLnRpbmtlci52MS5DaGFuZ2VWZXJzaW9uUmVzcG9uc2USQwoITGlzdE1vZHMSGi50aW5rZXIudjEuTGlzdE1vZHNSZXF1ZXN0GhsudGlua2VyLnYxLkxpc3RNb2RzUmVzcG9uc2USTAoLTGlzdFNlcnZlcnMSHS50aW5rZXIudjEuTGlzdFNlcnZlcnNSZXF1ZXN0Gh4udGlua2VyLnYxLkxpc3RTZXJ2ZXJzUmVzcG9uc2USTwoMQ3JlYXRlU2VydmVyEh4udGlua2VyLnYxLkNyZWF0ZVNlcnZlclJlcXVlc3QaHy50aW5rZXIudjEuQ3JlYXRlU2VydmVyUmVzcG9uc2USagoVRmluZEltcG9ydGFibGVTZXJ2ZXJzEicudGlua2VyLnYxLkZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QaKC50aW5rZXIudjEuRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USTwoMSW1wb3J0U2VydmVyEh4udGlua2VyLnYxLkltcG9ydFNlcnZlclJlcXVlc3QaHy50aW5rZXIudjEuSW1wb3J0U2VydmVyUmVzcG9uc2USWAoPR2V0U2VydmVyU3RhdHVzEiEudGlua2VyLnYxLkdldFNlcnZlclN0YXR1c1JlcXVlc3QaIi50aW5rZXIudjEuR2V0U2VydmVyU3RhdHVzUmVzcG9uc2USTAoLU3RhcnRTZXJ2ZXISHS50aW5rZXIudjEuU3RhcnRTZXJ2ZXJSZXF1ZXN0Gh4udGlua2VyLnYxLlN0YXJ0U2VydmVyUmVzcG9uc2USSQoKU3RvcFNlcnZlchIcLnRpbmtlci52MS5TdG9wU2VydmVyUmVxdWVzdBodLnRpbmtlci52MS5TdG9wU2VydmVyUmVzcG9uc2USTAoLU2VuZENvbW1hbmQSHS50aW5rZXIudjEuU2VuZENvbW1hbmRSZXF1ZXN0Gh4udGlua2VyLnYxLlNlbmRDb21tYW5kUmVzcG9uc2USUQoMV2F0Y2hDb25zb2xlEh4udGlua2VyLnYxLldhdGNoQ29uc29sZVJlcXVlc3QaHy50aW5rZXIudjEuV2F0Y2hDb25zb2xlUmVzcG9uc2UwAWIGcHJvdG8z");
 
 /**
  * One Minecraft server, as Dash sees it.
@@ -468,6 +468,241 @@ export const WatchConsoleResponseSchema: GenMessage<WatchConsoleResponse> = /*@_
   messageDesc(file_tinker_v1_server, 19);
 
 /**
+ * --- v0.2.0 beta2 (mods update) ---
+ *
+ * @generated from message tinker.v1.Mod
+ */
+export type Mod = Message<"tinker.v1.Mod"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Can be local (better), or can be a url.
+   *
+   * @generated from field: string icon_path = 2;
+   */
+  iconPath: string;
+
+  /**
+   * @generated from field: string desc = 3;
+   */
+  desc: string;
+
+  /**
+   * Modrinth URL, such as: https://modrinth.com/mod/fabric-api
+   *
+   * @generated from field: string source_url = 4;
+   */
+  sourceUrl: string;
+
+  /**
+   * Full path to the installed jar on the Agent.
+   *
+   * @generated from field: string path = 5;
+   */
+  path: string;
+
+  /**
+   * Installed Modrinth version number.
+   *
+   * @generated from field: string version = 6;
+   */
+  version: string;
+
+  /**
+   * Latest version compatible with this server.
+   *
+   * @generated from field: bool is_latest = 7;
+   */
+  isLatest: boolean;
+
+  /**
+   * @generated from field: string author = 8;
+   */
+  author: string;
+
+  /**
+   * @generated from field: bool enabled = 9;
+   */
+  enabled: boolean;
+
+  /**
+   * @generated from field: string author_url = 10;
+   */
+  authorUrl: string;
+
+  /**
+   * @generated from field: string project_id = 11;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string version_id = 12;
+   */
+  versionId: string;
+};
+
+/**
+ * Describes the message tinker.v1.Mod.
+ * Use `create(ModSchema)` to create a new message.
+ */
+export const ModSchema: GenMessage<Mod> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 20);
+
+/**
+ * @generated from message tinker.v1.InstallModRequest
+ */
+export type InstallModRequest = Message<"tinker.v1.InstallModRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+
+  /**
+   * @generated from field: string project_id = 3;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: string version_id = 4;
+   */
+  versionId: string;
+};
+
+/**
+ * Describes the message tinker.v1.InstallModRequest.
+ * Use `create(InstallModRequestSchema)` to create a new message.
+ */
+export const InstallModRequestSchema: GenMessage<InstallModRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 21);
+
+/**
+ * @generated from message tinker.v1.InstallModResponse
+ */
+export type InstallModResponse = Message<"tinker.v1.InstallModResponse"> & {
+  /**
+   * @generated from field: tinker.v1.Mod mod = 1;
+   */
+  mod?: Mod | undefined;
+};
+
+/**
+ * Describes the message tinker.v1.InstallModResponse.
+ * Use `create(InstallModResponseSchema)` to create a new message.
+ */
+export const InstallModResponseSchema: GenMessage<InstallModResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 22);
+
+/**
+ * @generated from message tinker.v1.RemoveModRequest
+ */
+export type RemoveModRequest = Message<"tinker.v1.RemoveModRequest"> & {
+  /**
+   * @generated from field: string path = 2;
+   */
+  path: string;
+};
+
+/**
+ * Describes the message tinker.v1.RemoveModRequest.
+ * Use `create(RemoveModRequestSchema)` to create a new message.
+ */
+export const RemoveModRequestSchema: GenMessage<RemoveModRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 23);
+
+/**
+ * @generated from message tinker.v1.RemoveModResponse
+ */
+export type RemoveModResponse = Message<"tinker.v1.RemoveModResponse"> & {
+};
+
+/**
+ * Describes the message tinker.v1.RemoveModResponse.
+ * Use `create(RemoveModResponseSchema)` to create a new message.
+ */
+export const RemoveModResponseSchema: GenMessage<RemoveModResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 24);
+
+/**
+ * @generated from message tinker.v1.ChangeVersionRequest
+ */
+export type ChangeVersionRequest = Message<"tinker.v1.ChangeVersionRequest"> & {
+  /**
+   * path returned by ListMods
+   *
+   * @generated from field: string path = 1;
+   */
+  path: string;
+
+  /**
+   * Modrinth version ID to install
+   *
+   * @generated from field: string version = 2;
+   */
+  version: string;
+};
+
+/**
+ * Describes the message tinker.v1.ChangeVersionRequest.
+ * Use `create(ChangeVersionRequestSchema)` to create a new message.
+ */
+export const ChangeVersionRequestSchema: GenMessage<ChangeVersionRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 25);
+
+/**
+ * @generated from message tinker.v1.ChangeVersionResponse
+ */
+export type ChangeVersionResponse = Message<"tinker.v1.ChangeVersionResponse"> & {
+  /**
+   * @generated from field: tinker.v1.Mod mod = 1;
+   */
+  mod?: Mod | undefined;
+};
+
+/**
+ * Describes the message tinker.v1.ChangeVersionResponse.
+ * Use `create(ChangeVersionResponseSchema)` to create a new message.
+ */
+export const ChangeVersionResponseSchema: GenMessage<ChangeVersionResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 26);
+
+/**
+ * @generated from message tinker.v1.ListModsRequest
+ */
+export type ListModsRequest = Message<"tinker.v1.ListModsRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message tinker.v1.ListModsRequest.
+ * Use `create(ListModsRequestSchema)` to create a new message.
+ */
+export const ListModsRequestSchema: GenMessage<ListModsRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 27);
+
+/**
+ * @generated from message tinker.v1.ListModsResponse
+ */
+export type ListModsResponse = Message<"tinker.v1.ListModsResponse"> & {
+  /**
+   * @generated from field: repeated tinker.v1.Mod mods = 1;
+   */
+  mods: Mod[];
+};
+
+/**
+ * Describes the message tinker.v1.ListModsResponse.
+ * Use `create(ListModsResponseSchema)` to create a new message.
+ */
+export const ListModsResponseSchema: GenMessage<ListModsResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 28);
+
+/**
  * Which kind of Minecraft server it is.
  *
  * @generated from enum tinker.v1.ServerType
@@ -520,7 +755,41 @@ export const ServerTypeSchema: GenEnum<ServerType> = /*@__PURE__*/
  */
 export const ServerService: GenService<{
   /**
-   * --- New in Part 2 ---
+   * --- v0.2.0 beta2 (mods update) ---
+   *
+   * @generated from rpc tinker.v1.ServerService.InstallMod
+   */
+  installMod: {
+    methodKind: "unary";
+    input: typeof InstallModRequestSchema;
+    output: typeof InstallModResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.RemoveMod
+   */
+  removeMod: {
+    methodKind: "unary";
+    input: typeof RemoveModRequestSchema;
+    output: typeof RemoveModResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.ChangeVersion
+   */
+  changeVersion: {
+    methodKind: "unary";
+    input: typeof ChangeVersionRequestSchema;
+    output: typeof ChangeVersionResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.ListMods
+   */
+  listMods: {
+    methodKind: "unary";
+    input: typeof ListModsRequestSchema;
+    output: typeof ListModsResponseSchema;
+  },
+  /**
+   * --- v0.1.0 beta ---
    *
    * @generated from rpc tinker.v1.ServerService.ListServers
    */
@@ -554,7 +823,7 @@ export const ServerService: GenService<{
     output: typeof ImportServerResponseSchema;
   },
   /**
-   * --- From Part 1 (unchanged) ---
+   * --- v0.0.1 alpha ---
    *
    * @generated from rpc tinker.v1.ServerService.GetServerStatus
    */

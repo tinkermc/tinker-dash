@@ -26,19 +26,29 @@ import Sort from "@/ui/icons/Sort";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ConnectedHeader, serverDetail } from "../components/ConnectedHeader";
 import { ServerGate } from "../components/PageStates";
+import { ServerType } from "../gen/tinker/v1/server_pb";
+import type { Mod } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "../lib/AgentContext";
+import { errorMessage } from "../lib/agent";
 import { useSelectedServer } from "../lib/hooks";
+import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
 
 type ModrinthSort = "downloads" | "updated" | "newest";
 
 type ModrinthProject = {
   project_id: string;
+  slug: string;
   title: string;
   description: string;
   author: string;
   downloads: number;
   icon_url: string | null;
+};
+
+type ModrinthVersion = {
+  id: string;
+  project_id: string;
 };
 
 type ModrinthSearchResponse = {
@@ -99,6 +109,8 @@ function isModrinthProject(value: unknown): value is ModrinthProject {
     value !== null &&
     "project_id" in value &&
     typeof value.project_id === "string" &&
+    "slug" in value &&
+    typeof value.slug === "string" &&
     "title" in value &&
     typeof value.title === "string" &&
     "description" in value &&
@@ -124,6 +136,43 @@ function isModrinthSearchResponse(
     "total_hits" in value &&
     typeof value.total_hits === "number"
   );
+}
+
+function isModrinthVersion(value: unknown): value is ModrinthVersion {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "project_id" in value &&
+    typeof value.project_id === "string"
+  );
+}
+
+async function findCompatibleModrinthVersion(
+  projectId: string,
+  minecraftVersion: string,
+): Promise<string> {
+  const params = new URLSearchParams({
+    game_versions: JSON.stringify([minecraftVersion]),
+    loaders: JSON.stringify(["fabric"]),
+  });
+  const response = await fetch(
+    `https://api.modrinth.com/v2/project/${encodeURIComponent(projectId)}/version?${params.toString()}`,
+  );
+  if (!response.ok) {
+    throw new Error(`Modrinth version lookup failed (HTTP ${response.status}).`);
+  }
+
+  const data: unknown = await response.json();
+  if (!Array.isArray(data) || !data.every(isModrinthVersion)) {
+    throw new Error("Modrinth returned an unexpected version response.");
+  }
+  const version = data.find((candidate) => candidate.project_id === projectId);
+  if (!version) {
+    throw new Error(`No Fabric version is available for Minecraft ${minecraftVersion}.`);
+  }
+  return version.id;
 }
 
 async function searchModrinthProjects(
@@ -161,10 +210,18 @@ async function searchModrinthProjects(
 }
 
 function Mods({ onNavigate }: PageProps) {
-  const { pending, stopServer } = useAgent();
+  const { clients, pending, stopServer } = useAgent();
   const { server } = useSelectedServer();
+  const [installedMods, setInstalledMods] = useState<Mod[]>([]);
+  const [modsLoading, setModsLoading] = useState(false);
+  const [modsError, setModsError] = useState<string | null>(null);
+  const [modsRefreshKey, setModsRefreshKey] = useState(0);
   const running = server?.running ?? false;
   const action = server ? pending[server.id] : undefined;
+  const [installingProjectKey, setInstallingProjectKey] = useState<string | null>(null);
+  const [installedProjectKeys, setInstalledProjectKeys] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
@@ -185,6 +242,88 @@ function Mods({ onNavigate }: PageProps) {
         (featuredCategory) => featuredCategory.value === category.value,
       ),
   );
+  const installDisabledReason = !clients
+    ? "Connect to the Agent before installing mods."
+    : !server
+      ? "Select a server before installing mods."
+      : running
+        ? "Stop the server before installing mods."
+        : server.type !== ServerType.FABRIC
+          ? "Installing mods currently requires a Fabric server."
+          : !server.version
+            ? "The server's Minecraft version is unknown."
+            : undefined;
+
+  async function installProject(project: ModrinthProject) {
+    if (!clients || !server || installDisabledReason || installingProjectKey) return;
+
+    const projectKey = `${server.id}:${project.project_id}`;
+    setInstallingProjectKey(projectKey);
+    try {
+      const versionId = await findCompatibleModrinthVersion(
+        project.project_id,
+        server.version,
+      );
+      const result = await clients.servers.installMod({
+        serverId: server.id,
+        projectId: project.project_id,
+        versionId,
+      });
+      setInstalledProjectKeys((current) => new Set(current).add(projectKey));
+      notify.success(
+        `Installed ${result.mod?.name || project.title}`,
+        result.mod?.version ? `Version ${result.mod.version}` : undefined,
+      );
+
+      setModsRefreshKey((key) => key + 1);
+
+    } catch (error) {
+      notify.error(`Couldn't install ${project.title}`, errorMessage(error));
+    } finally {
+      setInstallingProjectKey(null);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+  
+    async function loadInstalledMods() {
+      if (!clients || !server) {
+        setInstalledMods([]);
+        setModsLoading(false);
+        return;
+      }
+  
+      setModsLoading(true);
+      setModsError(null);
+  
+      try {
+        const response = await clients.servers.listMods({
+          serverId: server.id,
+        });
+        if (!cancelled) {
+          setInstalledMods(response.mods);
+          setInstalledProjectKeys(
+            new Set(
+              response.mods
+                .filter((mod) => mod.projectId)
+                .map((mod) => `${server.id}:${mod.projectId}`),
+            ),
+          );
+        }
+      } catch (error) {
+        if (!cancelled) setModsError(errorMessage(error));
+      } finally {
+        if (!cancelled) setModsLoading(false);
+      }
+    }
+  
+    void loadInstalledMods();
+  
+    return () => {
+      cancelled = true;
+    };
+  }, [clients, server?.id, modsRefreshKey]);
 
   useEffect(() => {
     const requestId = ++searchId.current;
@@ -319,7 +458,7 @@ function Mods({ onNavigate }: PageProps) {
           <div className={`flex w-full items-start gap-6 mobile:flex-col`}>
             <aside className="flex w-[380px] flex-none flex-col items-start gap-3 mobile:w-full mobile:flex-none">
               <SectionCard
-                title="Installed (12)"
+                title={`Installed (${installedMods.length})`}
                 description="1 update available"
               >
                 <div className="flex w-full flex-col items-start gap-2 px-3 py-3">
@@ -334,19 +473,24 @@ function Mods({ onNavigate }: PageProps) {
                     <IconButton tooltip="" icon={<Sort />} color="gray" />
                   </div>
                   <div className="flex w-full flex-col items-start gap-2 px-1">
-                    <ModListItem
-                      image="https://cdn.modrinth.com/data/LNytGWDc/icon.png"
-                      name="Create"
-                      version="6.0.4 · simibubi"
-                      action={<Switch checked={true} disabled={false} />}
-                      updateAvaliable={true}
-                    />
-                    <ModListItem
-                      image="https://cdn.modrinth.com/data/XxWD5pD3/icon.png"
-                      name="Applied Energistics 2"
-                      version="19.2.4 · AlgorithmX2"
-                      action={<Switch checked={false} disabled={false} />}
-                    />
+                    {modsLoading ? (
+                      <p>Loading installed mods…</p>
+                    ) : modsError ? (
+                      <p role="alert">{modsError}</p>
+                    ) : installedMods.length === 0 ? (
+                      <p>No mods installed yet.</p>
+                    ) : (
+                      installedMods.map((mod) => (
+                        <ModListItem
+                          key={mod.path}
+                          image={mod.iconPath || undefined}
+                          name={mod.name}
+                          version={[mod.version, mod.author].filter(Boolean).join(" · ")}
+                          action={<Switch checked={mod.enabled} disabled />}
+                          updateAvaliable={!mod.isLatest}
+                        />
+                      ))
+                    )}
                   </div>
                   <div className="flex w-full items-center justify-center gap-0.5">
                     <RoundOpenInNew className="font-['Inter'] text-[16px] font-[500] leading-[16px] text-[#7a828e]" />
@@ -577,16 +721,36 @@ function Mods({ onNavigate }: PageProps) {
                 ) : null}
               </div>
               <div className="w-full items-start gap-3 grid grid-cols-2 mobile:grid mobile:grid-cols-1">
-                {projects.map((project) => (
-                  <ModCardModFrame
-                    key={project.project_id}
-                    name={project.title}
-                    author={project.author}
-                    description={project.description}
-                    downloadCount={Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'trunc' } as any ).format(project.downloads ?? 0)} 
-                    image={project.icon_url ?? undefined}
-                  />
-                ))}
+                {projects.map((project) => {
+                  const projectKey = server
+                    ? `${server.id}:${project.project_id}`
+                    : null;
+                  return (
+                    <ModCardModFrame
+                      key={project.project_id}
+                      name={project.title}
+                      author={project.author}
+                      description={project.description}
+                      downloadCount={Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'trunc' } as any ).format(project.downloads ?? 0)} 
+                      image={project.icon_url ?? undefined}
+                      installed={
+                        projectKey !== null &&
+                        installedProjectKeys.has(projectKey)
+                      }
+                      installing={
+                        projectKey !== null &&
+                        installingProjectKey === projectKey
+                      }
+                      installDisabled={
+                        installDisabledReason !== undefined ||
+                        installingProjectKey !== null
+                      }
+                      installDisabledReason={installDisabledReason}
+                      onInstall={() => void installProject(project)}
+                      projectUrl={`https://modrinth.com/mod/${encodeURIComponent(project.slug)}`}
+                    />
+                  );
+                })}
               </div>
               {projects.length > 0 && projects.length < totalHits ? (
                 <div className="flex justify-center w-full items-center ">

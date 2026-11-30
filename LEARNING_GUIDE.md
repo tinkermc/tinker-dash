@@ -197,7 +197,7 @@ The featured Technology chip and the dropdown both read the category's `icon` fi
 
 ### Important scope note
 
-The Modrinth browser searches the public catalog. It does **not** tell the app what is already installed on a server. The installed list is separate, and the card's Install display is not yet connected to an Agent install operation. Also, `ServerGate` hides the Mods page's contents until the app has a connected Agent and selected server.
+The Modrinth browser searches the public catalog. Install finds a version compatible with the selected Fabric server and sends the Agent's `InstallMod` RPC. The server must be stopped and have a known Minecraft version. The installed-mods panel is still separate and is not yet populated from the Agent's `ListMods` RPC. `ServerGate` hides the Mods page's contents until the app has a connected Agent and selected server.
 
 ### Running and checking your TSX changes
 

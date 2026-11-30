@@ -14,6 +14,8 @@ import * as SubframeUtils from "../../utils";
 import { IconButton } from "../IconButton";
 import { PrimaryButton } from "../PrimaryButton";
 import { notify } from "../../../lib/notify";
+import { errorMessage } from "../../../lib/agent";
+import { openExternal } from "../../../lib/external";
 
 export interface ModCardModFrameRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -22,6 +24,11 @@ export interface ModCardModFrameRootProps
   description?: React.ReactNode;
   downloadCount?: React.ReactNode;
   installed?: boolean;
+  installing?: boolean;
+  installDisabled?: boolean;
+  installDisabledReason?: string;
+  onInstall?: () => void;
+  projectUrl?: string;
   image?: string;
   className?: string;
 }
@@ -36,12 +43,28 @@ const ModCardModFrameRoot = React.forwardRef<
     description,
     downloadCount,
     installed = false,
+    installing = false,
+    installDisabled = false,
+    installDisabledReason,
+    onInstall,
+    projectUrl,
     image,
     className,
     ...otherProps
   }: ModCardModFrameRootProps,
   ref
 ) {
+  const installBlocked = installDisabled || installing || !onInstall;
+
+  async function openProjectPage() {
+    if (!projectUrl) return;
+    try {
+      await openExternal(projectUrl);
+    } catch (error) {
+      notify.error("Couldn't open Modrinth page", errorMessage(error));
+    }
+  }
+
   return (
     <div
       className={SubframeUtils.twClassNames(
@@ -66,10 +89,10 @@ const ModCardModFrameRoot = React.forwardRef<
               </span>
             ) : null}
             <IconButton
-              tooltip="When you hover over this button, this text appears!"
+              tooltip="Open this mod on Modrinth"
               icon={<OutlineInfo />}
               color="gray"
-              onClick={() => notify.error("Information menu for mods has not been finished yet!")}
+              onClick={() => void openProjectPage()}
             />
           </div>
           <div className="flex items-start">
@@ -113,8 +136,10 @@ const ModCardModFrameRoot = React.forwardRef<
               className={SubframeUtils.twClassNames({ hidden: installed })}
               tooltip=""
               icon={<RoundDownload />}
-              text="Install"
-              onClick={() => notify.error("Requires Agent update.")}
+              text={installing ? "Installing…" : "Install"}
+              disabled={installBlocked}
+              title={installDisabledReason}
+              onClick={installBlocked ? undefined : onInstall}
             />
             <PrimaryButton
               className={SubframeUtils.twClassNames("hidden", {

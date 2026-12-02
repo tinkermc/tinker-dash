@@ -177,7 +177,7 @@ async function findCompatibleModrinthVersion(
 
 async function searchModrinthProjects(
   query: string,
-  category: string | null,
+  categories: string[],
   sort: ModrinthSort,
   offset: number,
   signal: AbortSignal,
@@ -190,8 +190,13 @@ async function searchModrinthProjects(
   const normalizedQuery = query.trim();
   if (normalizedQuery) params.set("query", normalizedQuery);
 
-  const facets = [["project_type:mod"]];
-  if (category) facets.push([`categories:${category}`]);
+  const facets = [
+    ["project_type:mod"],
+    ["server_side:required", "server_side:optional"],
+  ];
+  if (categories.length > 0) {
+    facets.push(categories.map((category) => `categories:${category}`));
+  }
   params.set("facets", JSON.stringify(facets));
 
   const response = await fetch(
@@ -223,7 +228,7 @@ function Mods({ onNavigate }: PageProps) {
     () => new Set(),
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [sort, setSort] = useState<ModrinthSort>("downloads");
   const [projects, setProjects] = useState<ModrinthProject[]>([]);
@@ -235,13 +240,15 @@ function Mods({ onNavigate }: PageProps) {
   const [retryCount, setRetryCount] = useState(0);
   const searchId = useRef(0);
   const loadMoreController = useRef<AbortController | null>(null);
-  const selectedDropdownCategory = MODRINTH_CATEGORIES.find(
-    (category) =>
-      category.value === selectedCategory &&
-      !FEATURED_CATEGORY.some(
-        (featuredCategory) => featuredCategory.value === category.value,
-      ),
+  const selectedDropdownCategories = MODRINTH_CATEGORIES.filter(
+    (category) => selectedCategories.includes(category.value),
   );
+  const selectedDropdownLabel =
+    selectedDropdownCategories.length === 1
+      ? selectedDropdownCategories[0].label
+      : selectedDropdownCategories.length > 1
+        ? `More categories (${selectedDropdownCategories.length})`
+        : "More categories";
   const installDisabledReason = !clients
     ? "Connect to the Agent before installing mods."
     : !server
@@ -253,6 +260,14 @@ function Mods({ onNavigate }: PageProps) {
           : !server.version
             ? "The server's Minecraft version is unknown."
             : undefined;
+
+  function toggleCategory(category: string) {
+    setSelectedCategories((current) =>
+      current.includes(category)
+        ? current.filter((selected) => selected !== category)
+        : [...current, category],
+    );
+  }
 
   async function installProject(project: ModrinthProject) {
     if (!clients || !server || installDisabledReason || installingProjectKey) return;
@@ -340,7 +355,7 @@ function Mods({ onNavigate }: PageProps) {
     const timeout = window.setTimeout(() => {
       void searchModrinthProjects(
         searchQuery,
-        selectedCategory,
+      selectedCategories,
         sort,
         0,
         controller.signal,
@@ -371,7 +386,7 @@ function Mods({ onNavigate }: PageProps) {
       controller.abort();
       loadMoreController.current?.abort();
     };
-  }, [searchQuery, selectedCategory, sort, retryCount]);
+  }, [searchQuery, selectedCategories, sort, retryCount]);
 
   async function loadMore() {
     if (loading || loadingMore || offset >= totalHits) return;
@@ -385,7 +400,7 @@ function Mods({ onNavigate }: PageProps) {
     try {
       const result = await searchModrinthProjects(
         searchQuery,
-        selectedCategory,
+        selectedCategories,
         sort,
         offset,
         controller.signal,
@@ -601,15 +616,15 @@ function Mods({ onNavigate }: PageProps) {
               <div className="flex w-full flex-wrap items-center gap-2">
                 <FilterChip
                   label="All"
-                  selected={selectedCategory === null}
+                  selected={selectedCategories.length === 0}
                   role="button"
                   tabIndex={0}
-                  aria-pressed={selectedCategory === null}
-                  onClick={() => setSelectedCategory(null)}
+                  aria-pressed={selectedCategories.length === 0}
+                  onClick={() => setSelectedCategories([])}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      setSelectedCategory(null);
+                      setSelectedCategories([]);
                     }
                   }}
                 />
@@ -618,15 +633,15 @@ function Mods({ onNavigate }: PageProps) {
                     key={category.value}
                     label={category.label}
                     icon={category.icon}
-                    selected={selectedCategory === category.value}
+                    selected={selectedCategories.includes(category.value)}
                     role="button"
                     tabIndex={0}
-                    aria-pressed={selectedCategory === category.value}
-                    onClick={() => setSelectedCategory(category.value)}
+                    aria-pressed={selectedCategories.includes(category.value)}
+                    onClick={() => toggleCategory(category.value)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
-                        setSelectedCategory(category.value);
+                        toggleCategory(category.value);
                       }
                     }}
                   />
@@ -639,14 +654,14 @@ function Mods({ onNavigate }: PageProps) {
                     <button
                       type="button"
                       className={`flex h-8 items-center gap-1.5 rounded-[9999px] border border-solid px-3 text-[13px] font-[500] leading-[18px] transition-colors ${
-                        selectedDropdownCategory
+                        selectedDropdownCategories.length > 0
                           ? "border-[#22c55e] bg-[#0f2418] text-[#86efac]"
                           : "border-[#2a3038] bg-[#12151a] text-[#c4c9d1] hover:border-[#3a414b] hover:bg-[#1a1e23]"
                       }`}
-                      aria-label="Choose a mod category"
+                      aria-label="Choose mod categories"
                       aria-expanded={categoryMenuOpen}
                     >
-                      {selectedDropdownCategory?.label ?? "More categories"}
+                      {selectedDropdownLabel}
                       <ChevronDown12Filled className="text-[#9ca3af]" />
                     </button>
                   </SubframeCore.Popover.Trigger>
@@ -660,8 +675,9 @@ function Mods({ onNavigate }: PageProps) {
                     >
                       <div className="flex max-h-80 w-56 flex-col overflow-y-auto rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] p-1 shadow-[0px_12px_32px_-4px_#00000066]">
                         {OTHER_MODRINTH_CATEGORIES.map((category) => {
-                          const selected =
-                            selectedCategory === category.value;
+                          const selected = selectedCategories.includes(
+                            category.value,
+                          );
                           return (
                             <button
                               key={category.value}
@@ -673,8 +689,7 @@ function Mods({ onNavigate }: PageProps) {
                               }`}
                               aria-pressed={selected}
                               onClick={() => {
-                                setSelectedCategory(category.value);
-                                setCategoryMenuOpen(false);
+                                toggleCategory(category.value);
                               }}
                             >
                               {category.icon ? (

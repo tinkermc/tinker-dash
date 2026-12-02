@@ -11,6 +11,48 @@ import Gear from "../../icons/Gear";
 import RoundDownload from "../../icons/RoundDownload";
 import * as SubframeUtils from "../../utils";
 import { StatusPill } from "../StatusPill";
+import { notify } from "../../../lib/notify";
+
+// build specific icons
+import { useEffect, useState } from 'react';
+import { getIdentifier, getVersion } from '@tauri-apps/api/app';
+
+import stableIcon from '../../../assets/icons/resources/transparents/stable.png';
+import betaIcon from "../../../assets/icons/resources/transparents/beta.png";
+
+export function versionSpecifcBranding() {
+  const [icon, setIcon] = useState(stableIcon);
+  const [text, setText] = useState("BETA/DEV");
+  const [hiddenStatusPill, setHiddenStatusPill] = useState(false);
+
+  useEffect(() => {
+    getIdentifier().then((id) => {
+      if (id.endsWith('.beta')) {
+        setIcon(betaIcon);
+        getVersion().then((version) => {
+          setText("BETA " + version);
+        });
+      } else if (id.endsWith('.dev')) {
+        setIcon(betaIcon);
+        getVersion().then((version) => {
+          setText("DEV " + version);
+        });
+      } else {
+        setIcon(stableIcon);
+        setHiddenStatusPill(true);
+      }
+    });
+  }, []);
+
+  const img = (<img src={icon} alt="Tinker icon" className="h-8 w-8 flex-none object-cover" />);
+  const pill = (<StatusPill className={SubframeUtils.twClassNames("hidden", { flex: !hiddenStatusPill })} variant={true ? "option-1" : undefined} size={true ? "sm" : undefined} label={text} hideDot={true ? true : undefined}></StatusPill>)
+
+  return { img, pill };
+}
+
+export function onSettingsClick() {
+  notify.error("settings BLOCKED! you haven't paid your respect to redstone rita yet!!");
+}
 
 export interface AppHeaderRootProps extends React.HTMLAttributes<HTMLElement> {
   isBeta?: boolean;
@@ -58,14 +100,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         {...otherProps}
       >
         <div className="flex items-center gap-0.5">
-          <img
-            className="h-8 w-8 flex-none object-cover"
-            src={
-              isBeta
-                ? "https://res.cloudinary.com/subframe/image/upload/v1795881691/uploads/47820/ywh5xzzdp1j79hxnqpvy.png"
-                : "https://res.cloudinary.com/subframe/image/upload/v1795881701/uploads/47820/vyrepccohz4nglonwdpl.png"
-            }
-          />
+          {versionSpecifcBranding().img}
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
               "gap-1": isBeta,
@@ -74,13 +109,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             <span className="font-['Inter'] text-[22px] font-[700] leading-[28px] text-[#ffffff] mobile:hidden">
               Tinker
             </span>
-            <StatusPill
-              className={SubframeUtils.twClassNames("hidden", { flex: isBeta })}
-              variant={isBeta ? "option-1" : undefined}
-              size={isBeta ? "sm" : undefined}
-              label={isBeta ? "BETA" : "Label"}
-              hideDot={isBeta ? true : undefined}
-            />
+            {versionSpecifcBranding().pill}
           </div>
         </div>
         <div className="flex h-7 w-px flex-none items-start bg-[#232830] mobile:hidden" />
@@ -112,7 +141,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             </span>
           ) : null}
           <span className="font-['Inter'] text-[13px] font-[400] leading-[18px] text-[#7a828e] mobile:hidden">
-            {agentStatus === "disconnected" ? "Not connected" : "ip_not_found"}
+            {agentStatus === "disconnected" ? "Not connected" : agentAddress}
           </span>
         </div>
         <div className="flex grow shrink-0 basis-0 items-start" />
@@ -128,7 +157,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             </SubframeCore.IconWrapper>
           ) : null}
         </div>
-        <div className="flex h-12 w-12 flex-none flex-col items-center justify-center gap-2 bg-[#101317] px-2 py-2">
+        <div className="flex h-12 w-12 flex-none flex-col items-center justify-center gap-2 bg-[#101317] px-2 py-2" onClick={onSettingsClick} >
           <Gear className="font-['Inter'] text-[28px] font-[400] leading-[20px] text-[#ffffff]" />
         </div>
         <div

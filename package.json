@@ -1,7 +1,7 @@
 {
   "name": "tinker-dash",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,12 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "sync": "npx @subframe/cli@latest sync --all",
-    "gen:api": "buf generate ../tinker-agent --template buf.gen.yaml"
+    "gen:api": "buf generate ../tinker-agent --template buf.gen.yaml",
+    "tauri:dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
+    "tauri:beta": "tauri dev --config src-tauri/tauri.beta.conf.json",
+    "tauri:stable": "tauri dev --config src-tauri/tauri.conf.json",
+    "tauri:build": "tauri build",
+    "tauri:build:beta": "tauri build --config src-tauri/tauri.beta.conf.json"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",

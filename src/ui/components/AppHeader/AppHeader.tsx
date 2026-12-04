@@ -67,6 +67,8 @@ export interface AppHeaderRootProps extends React.HTMLAttributes<HTMLElement> {
   agentStatus?: "connected" | "disconnected";
   onAgentClick?: React.MouseEventHandler<HTMLDivElement>;
   onServerClick?: React.MouseEventHandler<HTMLDivElement>;
+  /** Rendered at the far right of the header (the account avatar menu). */
+  accountSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -85,6 +87,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
       agentStatus = "connected",
       onAgentClick,
       onServerClick,
+      accountSlot,
       className,
       ...otherProps
     }: AppHeaderRootProps,
@@ -211,6 +214,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             />
           </svg>
         </div>
+        {accountSlot}
       </header>
     );
   }

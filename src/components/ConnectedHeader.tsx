@@ -9,6 +9,8 @@ import type { Server } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "../lib/AgentContext";
 import { DEFAULT_SERVER_ICON, serverTypeLabel } from "../lib/agent";
 import { useServerConsole } from "../lib/ConsoleContext";
+import { ACCOUNT_CAPABILITIES, useAccount } from "../lib/account";
+import { AccountMenu } from "./AccountMenu";
 import { serverStatus } from "../lib/status";
 import { useUi } from "../lib/UiContext";
 
@@ -21,6 +23,7 @@ export function ConnectedHeader() {
   const { state } = useServerConsole();
   const { navigate, openCreateServer } = useUi();
   const [open, setOpen] = useState(false);
+  const account = useAccount();
 
   // The menu is positioned under the header's server button.
   const button = useRef<HTMLDivElement | null>(null);
@@ -56,6 +59,21 @@ export function ConnectedHeader() {
         agentAddress={connection?.address}
         agentStatus={connected ? "connected" : "disconnected"}
         onAgentClick={() => navigate("Connection")}
+        accountSlot={
+          <AccountMenu
+            status={account.status}
+            account={account.account}
+            knownAccounts={account.knownAccounts}
+            multipleAccounts={ACCOUNT_CAPABILITIES.multipleAccounts}
+            busy={account.busy}
+            onSignIn={account.signIn}
+            onAddAccount={account.signIn}
+            onSwitchAccount={account.switchAccount}
+            onAccountSettings={account.openAccountSettings}
+            onTinkerCloud={account.openTinkerCloud}
+            onSignOut={account.signOut}
+          />
+        }
         onServerClick={(event) => {
           button.current = event.currentTarget;
           if (clients) setOpen((isOpen) => !isOpen);

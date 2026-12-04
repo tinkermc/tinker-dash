@@ -1,13 +1,21 @@
 "use client";
 /*
  * Documentation:
+ * IconButton — https://app.subframe.com/8707573e90c5/library?component=IconButton_9c9654bc-cc90-459f-a6b2-b30c7daa77dd
  * ModCardMod Frame — https://app.subframe.com/8707573e90c5/library?component=ModCardMod+Frame_d50fc3f4-eef5-4ebc-8758-28dbfe1e92d9
+ * PrimaryButton — https://app.subframe.com/8707573e90c5/library?component=PrimaryButton_fd8dbcfe-8313-4878-b3a2-c6c084a47f95
  */
 
 import React from "react";
+import OutlineInfo from "../../icons/OutlineInfo";
 import RoundDownload from "../../icons/RoundDownload";
 import RoundDownloadDone from "../../icons/RoundDownloadDone";
 import * as SubframeUtils from "../../utils";
+import { IconButton } from "../IconButton";
+import { PrimaryButton } from "../PrimaryButton";
+import { notify } from "../../../lib/notify";
+import { errorMessage } from "../../../lib/agent";
+import { openExternal } from "../../../lib/external";
 
 export interface ModCardModFrameRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -16,6 +24,11 @@ export interface ModCardModFrameRootProps
   description?: React.ReactNode;
   downloadCount?: React.ReactNode;
   installed?: boolean;
+  installing?: boolean;
+  installDisabled?: boolean;
+  installDisabledReason?: string;
+  onInstall?: () => void;
+  projectUrl?: string;
   image?: string;
   className?: string;
 }
@@ -30,12 +43,28 @@ const ModCardModFrameRoot = React.forwardRef<
     description,
     downloadCount,
     installed = false,
+    installing = false,
+    installDisabled = false,
+    installDisabledReason,
+    onInstall,
+    projectUrl,
     image,
     className,
     ...otherProps
   }: ModCardModFrameRootProps,
   ref
 ) {
+  const installBlocked = installDisabled || installing || !onInstall;
+
+  async function openProjectPage() {
+    if (!projectUrl) return;
+    try {
+      await openExternal(projectUrl);
+    } catch (error) {
+      notify.error("Couldn't open Modrinth page", errorMessage(error));
+    }
+  }
+
   return (
     <div
       className={SubframeUtils.twClassNames(
@@ -59,6 +88,12 @@ const ModCardModFrameRoot = React.forwardRef<
                 {name}
               </span>
             ) : null}
+            <IconButton
+              tooltip="Open this mod on Modrinth"
+              icon={<OutlineInfo />}
+              color="gray"
+              onClick={() => void openProjectPage()}
+            />
           </div>
           <div className="flex items-start">
             <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
@@ -93,26 +128,29 @@ const ModCardModFrameRoot = React.forwardRef<
             </div>
           </div>
           <div
-            className={SubframeUtils.twClassNames(
-              "flex items-center gap-1 rounded-[8px] border border-solid border-[#22c55e80] bg-[#123321] px-1.5 py-1 hover:border-[#22C55E]",
-              { hidden: installed }
-            )}
+            className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
+              "gap-1": installed,
+            })}
           >
-            <RoundDownload className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#ffffff]" />
-            <span className="font-['Inter'] text-[13px] font-[500] leading-[20px] text-[#ffffff]">
-              Install
-            </span>
-          </div>
-          <div
-            className={SubframeUtils.twClassNames(
-              "hidden items-center gap-1 rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] px-3 py-1 opacity-70",
-              { flex: installed }
-            )}
-          >
-            <RoundDownloadDone className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#ffffff]" />
-            <span className="font-['Inter'] text-[13px] font-[500] leading-[20px] text-[#7a828e]">
-              Installed 
-            </span>
+            <PrimaryButton
+              className={SubframeUtils.twClassNames({ hidden: installed })}
+              tooltip=""
+              icon={<RoundDownload />}
+              text={installing ? "Installing…" : "Install"}
+              disabled={installBlocked}
+              title={installDisabledReason}
+              onClick={installBlocked ? undefined : onInstall}
+            />
+            <PrimaryButton
+              className={SubframeUtils.twClassNames("hidden", {
+                flex: installed,
+              })}
+              tooltip=""
+              icon={installed ? <RoundDownloadDone /> : undefined}
+              text={installed ? "Installed" : "Confirm"}
+              color={installed ? "gray" : undefined}
+              disabled={installed ? true : undefined}
+            />
           </div>
         </div>
       </div>

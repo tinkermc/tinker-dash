@@ -1,6 +1,7 @@
+@config "./ui/tailwind.config.js";
 @import "tailwindcss";
 
-/* The window itself never scrolls; each page handles its own scrolling. */
+/* Keep the webview fixed; #app-content owns page scrolling. */
 html,
 body,
 #root {
@@ -9,4 +10,28 @@ body,
   overflow: hidden;
   overscroll-behavior: none; /* stops the macOS rubber-band bounce */
   background-color: #0b0d10; /* matches the app background if anything peeks through */
+  color-scheme: dark; /* dark scrollbars, number arrows and other built-in controls */
+}
+
+/* Keep room for the scrollbar so pages don't jump sideways when they get long. */
+#app-content {
+  scrollbar-gutter: stable;
+}
+
+@font-face {
+  font-family: 'Obel Mono';
+  src: url('/src/assets/fonts/ObelMono-VF.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Obel Mono Italic';
+  src: url('/src/assets/fonts/ObelMono-Italic-VF.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+}
+
+.subframe-text-class {
+  white-space: pre-wrap;
 }

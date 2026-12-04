@@ -1,26 +1,40 @@
 {
   "name": "tinker-dash",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "sync": "npx @subframe/cli@latest sync --all"
+    "sync": "npx @subframe/cli@latest sync --all",
+    "gen:api": "buf generate ../tinker-agent --template buf.gen.yaml",
+    "tauri:dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
+    "tauri:beta": "tauri dev --config src-tauri/tauri.beta.conf.json",
+    "tauri:stable": "tauri dev --config src-tauri/tauri.conf.json",
+    "tauri:build": "tauri build",
+    "tauri:build:beta": "tauri build --config src-tauri/tauri.beta.conf.json"
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "@connectrpc/connect-web": "^2.3.0",
     "@fontsource/inter": "^5.3.0",
     "@subframe/core": "^1.155.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tauri-apps/api": "^2.12.4",
     "@tauri-apps/plugin-opener": "^2.7.2",
+    "millify": "^6.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "tauri": "^0.15.0",
+    "tauri-plugin-better-auth": "^0.1.7"
   },
   "devDependencies": {
+    "@bufbuild/buf": "^1.75.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
     "@tauri-apps/cli": "^2.12.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

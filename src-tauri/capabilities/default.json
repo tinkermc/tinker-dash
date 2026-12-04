@@ -12,6 +12,14 @@
     "core:window:deny-set-maximizable",
     "core:window:deny-set-resizable",
     "core:window:deny-set-size",
-    "core:window:deny-set-size-constraints"
+    "core:window:deny-set-size-constraints",
+    "better-auth:allow-request-auth",
+    "better-auth:allow-authenticate",
+    "better-auth:allow-cancel-auth",
+    "better-auth:allow-get-session",
+    "better-auth:allow-sign-out",
+    "better-auth:allow-fetch",
+    "better-auth:allow-fetch-stream",
+    "better-auth:allow-fetch-cancel"
   ]
 }

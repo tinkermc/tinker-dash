@@ -29,6 +29,7 @@
     "@tauri-apps/plugin-os": "^2.4.0",
     "better-auth": "^1.7.29",
     "millify": "^6.1.0",
+    "os": "^0.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.3",

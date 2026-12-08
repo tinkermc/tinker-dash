@@ -16,7 +16,7 @@
         "width": 1600,
         "height": 900,
         "backgroundColor": "#0b0d10",
-        "decorations": false,
+        "decorations": true,
         "hiddenTitle": true,
         "titleBarStyle": "Overlay"
       } 

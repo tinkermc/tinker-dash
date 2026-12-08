@@ -99,7 +99,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
     ref
   ) {
     return (
-      <header data-tauri-drag-region
+      <header
         className={SubframeUtils.twClassNames(
           [
             "group/53d71ef2",
@@ -118,7 +118,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         ref={ref}
         {...otherProps}
       >
-        <div className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-20' : ''}`}> 
+        <div data-tauri-drag-region className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-14' : ''}`}>
           {versionSpecifcBranding().img}
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
@@ -131,7 +131,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             {versionSpecifcBranding().pill}
           </div>
         </div>
-        <div className="flex h-7 w-px flex-none items-start bg-[#232830] mobile:hidden" />
+        <div data-tauri-drag-region className="flex h-7 w-px flex-none items-start bg-[#232830] mobile:hidden" />
         <div
           className={SubframeUtils.twClassNames(
             "flex items-center gap-2 rounded-[9999px] border border-solid border-[#22c55e40] bg-[#0f2418] px-2.5 py-1",
@@ -163,7 +163,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             {agentStatus === "disconnected" ? "Not connected" : agentAddress}
           </span>
         </div>
-        <div className="flex grow shrink-0 basis-0 items-start" />
+        <div data-tauri-drag-region className="flex grow shrink-0 basis-0 items-start" />
         <div
           className={SubframeUtils.twClassNames(
             "hidden h-[33px] w-[33px] flex-none items-center justify-center rounded-[9999px] border-2 border-dashed border-[#96a2b040] bg-[#1a1e23]",

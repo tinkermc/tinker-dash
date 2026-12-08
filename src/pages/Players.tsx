@@ -284,7 +284,7 @@ function Players({ onNavigate }: PageProps) {
                             key={p.name.toLowerCase()}
                             className={`cursor-pointer ${selected?.name === p.name ? "border-[#22c55e] bg-[#0f2418]" : ""}`}
                             username={p.name}
-                            pfp={head(p.name)}
+                            pfp={head(p.uuid)}
                             status={st}
                             timeValue={
                               st === "online"
@@ -331,7 +331,7 @@ function Players({ onNavigate }: PageProps) {
                   {selected ? (
                     <>
                       <PlayerProfileHeader
-                        image={head(selected.name)}
+                        image={head(selected.uuid)}
                         username={selected.name}
                         uuid={selected.uuid ? `UUID ${selected.uuid}` : "UUID not seen yet"}
                         isOperator={selected.op === true}

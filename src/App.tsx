@@ -17,6 +17,12 @@ import World from "./pages/World";
 import Tinker from "./pages/Tinker";
 import type { ConnectionSettings, PageProps, TabId } from "./pages/types";
 
+import { useEffect } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+
+
+//import { set } from "better-auth";
+
 const pages: Record<Exclude<TabId, "Connection">, ComponentType<PageProps>> = {
   Server,
   Mods,
@@ -29,6 +35,7 @@ const pages: Record<Exclude<TabId, "Connection">, ComponentType<PageProps>> = {
 };
 
 const LAST_TAB_KEY = "tinker.lastTab";
+// ...keep all your existing imports here
 
 export default function App() {
   const { connection } = useAgent();
@@ -45,6 +52,30 @@ export default function App() {
     allowSelfSignedCertificates: false,
     autoConnect: loadAutoConnect(),
   }));
+
+  useEffect(() => {
+    const appWindow = getCurrentWindow();
+    let unlisten: (() => void) | undefined;
+
+    const syncWindowState = async () => {
+      const [isMax, isFull] = await Promise.all([
+        appWindow.isMaximized(),
+        appWindow.isFullscreen(),
+      ]);
+      document.body.classList.toggle("is-maximized", isMax || isFull);
+    };
+
+    syncWindowState();
+
+    appWindow.onResized(syncWindowState).then((fn) => {
+      unlisten = fn;
+    });
+
+    return () => {
+      unlisten?.();
+    };
+  }, []);
+
   const Page = tab === "Connection" ? null : pages[tab];
 
   const navigate = (next: TabId) => {
@@ -64,7 +95,7 @@ export default function App() {
         tab,
         navigate,
         openCreateServer: () => setDialog("create"),
-        openImportServer: () => setDialog("import"),
+        openImportServer: () => setDialog("import")
       }}
     >
       <div id="app-content" className="h-full min-h-0 overflow-y-auto overscroll-contain">

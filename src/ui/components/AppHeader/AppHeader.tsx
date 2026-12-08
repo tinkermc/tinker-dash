@@ -7,18 +7,21 @@
 
 import React from "react";
 import * as SubframeCore from "@subframe/core";
-import Gear from "../../icons/Gear";
 import RoundDownload from "../../icons/RoundDownload";
 import * as SubframeUtils from "../../utils";
 import { StatusPill } from "../StatusPill";
 import { notify } from "../../../lib/notify";
 
-// build specific icons
+// build specific stuff
 import { useEffect, useState } from 'react';
 import { getIdentifier, getVersion } from '@tauri-apps/api/app';
+import { platform } from '@tauri-apps/plugin-os';
 
 import stableIcon from '../../../assets/icons/resources/transparents/stable.png';
 import betaIcon from "../../../assets/icons/resources/transparents/beta.png";
+
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { PrimaryButton } from "@/ui/components/PrimaryButton";
 
 export function versionSpecifcBranding() {
   const [icon, setIcon] = useState(stableIcon);
@@ -51,7 +54,9 @@ export function versionSpecifcBranding() {
 }
 
 export function onSettingsClick() {
-  notify.error("settings BLOCKED! you haven't paid your respect to redstone rita yet!!");
+  notify.error("settings BLOCKED!", "You haven't paid your respect to RedstoneRita yet!!!", <PrimaryButton text="Pay respect" onClick={() => {
+    getCurrentWindow().close();
+  }} />);
 }
 
 export interface AppHeaderRootProps extends React.HTMLAttributes<HTMLElement> {
@@ -94,15 +99,26 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
     ref
   ) {
     return (
-      <header
+      <header data-tauri-drag-region
         className={SubframeUtils.twClassNames(
-          "group/53d71ef2 flex w-full items-center gap-1 border-b border-solid border-[#1a1e23] bg-[#101317] px-6 py-3 sticky top-0 z-10 backdrop-blur mobile:px-4",
+          [
+            "group/53d71ef2",
+            "flex w-full items-center gap-1",
+            "border-b border-solid border-[#1a1e23]",
+            "bg-[#101317]",
+            "px-6 py-3",
+            "sticky top-0 z-10",
+            "backdrop-blur-md",
+            "mobile:px-4",
+            "h-15",
+            platform() === `windows` ? 'pr-38.5' : ''
+          ].join(" "),
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <div className="flex items-center gap-0.5">
+        <div className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-20' : ''}`}> 
           {versionSpecifcBranding().img}
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
@@ -160,12 +176,9 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             </SubframeCore.IconWrapper>
           ) : null}
         </div>
-        <div className="flex h-12 w-12 flex-none flex-col items-center justify-center gap-2 bg-[#101317] px-2 py-2" onClick={onSettingsClick} >
-          <Gear className="font-['Inter'] text-[28px] font-[400] leading-[20px] text-[#ffffff]" />
-        </div>
         <div
           className={SubframeUtils.twClassNames(
-            "flex items-center gap-3 rounded-[10px] border border-solid border-[#2a3038] bg-[#1a1e23] px-2 py-1.5 hover:border-[#3a414b] hover:bg-[#20252c]",
+            "flex items-center gap-1.5 rounded-[10px] border border-solid border-[#2a3038] bg-[#1a1e23] px-2 py-1.5 hover:border-[#3a414b] hover:bg-[#20252c]",
             { "cursor-pointer": onServerClick !== undefined }
           )}
           onClick={onServerClick}
@@ -182,7 +195,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
                 {serverName}
               </span>
             ) : null}
-            <div className="flex items-center gap-1.5">
+            {/* <div className="flex items-center gap-1.5">
               <div
                 className={SubframeUtils.twClassNames(
                   "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#22c55e]",
@@ -199,7 +212,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
                   {serverDetail}
                 </span>
               ) : null}
-            </div>
+            </div> */}
           </div>
           <svg
             className="font-['Inter'] text-[20px] font-[400] leading-[24px] text-[#7a828e]"

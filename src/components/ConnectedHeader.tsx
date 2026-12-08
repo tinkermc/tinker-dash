@@ -69,8 +69,9 @@ export function ConnectedHeader() {
             onSignIn={account.signIn}
             onAddAccount={account.signIn}
             onSwitchAccount={account.switchAccount}
-            onAccountSettings={account.openAccountSettings}
+            onSettings={account.openSettings}
             onTinkerCloud={account.openTinkerCloud}
+            onTinkerPlus={account.openTinkerPlus}
             onSignOut={account.signOut}
           />
         }

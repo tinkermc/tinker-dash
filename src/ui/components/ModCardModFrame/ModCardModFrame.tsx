@@ -16,6 +16,7 @@ import { PrimaryButton } from "../PrimaryButton";
 import { notify } from "../../../lib/notify";
 import { errorMessage } from "../../../lib/agent";
 import { openExternal } from "../../../lib/external";
+import { FeatherTrash2 } from "@subframe/core";
 
 export interface ModCardModFrameRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -31,6 +32,7 @@ export interface ModCardModFrameRootProps
   projectUrl?: string;
   image?: string;
   className?: string;
+  serverName?: string; // Add serverName prop
 }
 
 const ModCardModFrameRoot = React.forwardRef<
@@ -50,6 +52,7 @@ const ModCardModFrameRoot = React.forwardRef<
     projectUrl,
     image,
     className,
+    serverName, // Destructure serverName
     ...otherProps
   }: ModCardModFrameRootProps,
   ref
@@ -63,6 +66,10 @@ const ModCardModFrameRoot = React.forwardRef<
     } catch (error) {
       notify.error("Couldn't open Modrinth page", errorMessage(error));
     }
+  }
+
+  async function removeProject() {
+    notify.error("merp");
   }
 
   return (
@@ -89,8 +96,8 @@ const ModCardModFrameRoot = React.forwardRef<
               </span>
             ) : null}
             <IconButton
-              tooltip="Open this mod on Modrinth"
-              icon={<OutlineInfo />}
+              tooltip={`View this mod on Modrinth`}
+              icon={<OutlineInfo/>}
               color="gray"
               onClick={() => void openProjectPage()}
             />
@@ -150,6 +157,15 @@ const ModCardModFrameRoot = React.forwardRef<
               text={installed ? "Installed" : "Confirm"}
               color={installed ? "gray" : undefined}
               disabled={installed ? true : undefined}
+            />
+            <IconButton
+              className={SubframeUtils.twClassNames("hidden", {
+                flex: installed,
+              })}
+              tooltip={`Remove this mod${serverName ? ` from ${serverName}` : ""}`}
+              icon={<FeatherTrash2/>}
+              color="gray-dangerous"
+              onClick={() => void removeProject()}
             />
           </div>
         </div>

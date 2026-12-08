@@ -2,7 +2,8 @@
 // has loaded, or if it can't (offline-mode names, no internet), a plain
 // placeholder face is shown instead of a broken image.
 import { useEffect, useState } from "react";
-import { isValidPlayerName, playerHead } from "./minecraft";
+import { playerHead } from "./minecraft";
+//import { isValidPlayerName, playerHead } from "./minecraft";
 
 export const HEAD_PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">' +
@@ -31,9 +32,9 @@ function load(url: string) {
   img.src = url;
 }
 
-// Returns head(name): the face's URL once it has loaded, otherwise the placeholder.
+// Returns head(uuid): the face's URL once it has loaded, otherwise the placeholder.
 // The component re-renders when a face finishes loading.
-export function useHeads(): (name: string | null | undefined) => string {
+export function useHeads(): (uuid: string | null | undefined) => string {
   const [, setVersion] = useState(0);
   useEffect(() => {
     const listener = () => setVersion((v) => v + 1);
@@ -42,16 +43,16 @@ export function useHeads(): (name: string | null | undefined) => string {
       listeners.delete(listener);
     };
   }, []);
-  return (name) => {
-    const clean = name?.trim();
-    if (!clean || !isValidPlayerName(clean)) return HEAD_PLACEHOLDER;
+  return (uuid) => {
+    const clean = uuid?.trim();
+    if (!clean) return HEAD_PLACEHOLDER;
     const url = playerHead(clean);
     load(url);
     return states.get(url) === "ok" ? url : HEAD_PLACEHOLDER;
   };
 }
 
-// The value, but only after it stopped changing for `ms` (so typing a name
+// The value, but only after it stopped changing for `ms` (so typing a uuid
 // doesn't fetch a face for every letter).
 export function useDebounced<T>(value: T, ms: number): T {
   const [settled, setSettled] = useState(value);

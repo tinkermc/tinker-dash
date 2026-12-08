@@ -39,8 +39,8 @@ export type AccountStatus = "loading" | "signed-in" | "signed-out";
 export const ACCOUNT_CAPABILITIES = {
   /** Needs a plugin that can keep several sessions in Rust; 0.1.7 can't. */
   multipleAccounts: false,
-  /** No account settings page exists yet. */
-  accountSettings: false,
+  /** No settings page exists yet. */
+  settings: false,
   /** No Tinker Cloud destination exists yet. */
   tinkerCloud: false,
 } as const;
@@ -55,8 +55,9 @@ export type AccountState = {
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
   switchAccount: (accountId: string) => Promise<void>;
-  openAccountSettings: () => void;
+  openSettings: () => void;
   openTinkerCloud: () => void;
+  openTinkerPlus: () => void;
 };
 
 function errorText(error: unknown): string {
@@ -115,6 +116,7 @@ export function useAccount(): AccountState {
     try {
       // Signs out locally (always) and on the server (best effort).
       await pluginSignOut();
+      notify.success("Signed out", "To sign in again, click your profile on the top left and choose “Sign in”.");
     } catch (error) {
       notify.error("Couldn't sign out", errorText(error));
     } finally {
@@ -128,14 +130,18 @@ export function useAccount(): AccountState {
     notify.info("Switching accounts isn't available yet", "Use “Add account” to sign in with a different account.");
   }, [account?.id]);
 
-  // INTEGRATION POINT: route to the account settings page once it exists.
-  const openAccountSettings = useCallback(() => {
-    notify.info("Account settings are coming soon");
+  // INTEGRATION POINT: route to the settings page once it exists.
+  const openSettings = useCallback(() => {
+    notify.info("Settings are coming soon", "Stay tuned!");
   }, []);
 
   // INTEGRATION POINT: open the Tinker Cloud account/subscription area once it exists.
   const openTinkerCloud = useCallback(() => {
-    notify.info("Tinker Cloud is coming soon");
+    notify.info("Tinker Cloud is coming soon", "Stay tuned!");
+  }, []);
+
+  const openTinkerPlus = useCallback(() => {
+    notify.info("Tinker Plus is coming soon", "Stay tuned!");
   }, []);
 
   return {
@@ -146,7 +152,8 @@ export function useAccount(): AccountState {
     signIn,
     signOut,
     switchAccount,
-    openAccountSettings,
+    openSettings,
     openTinkerCloud,
+    openTinkerPlus,
   };
 }

@@ -10,6 +10,17 @@ import TinkerDash from "../../icons/TinkerDash";
 import XBold from "../../icons/XBold";
 import * as SubframeUtils from "../../utils";
 
+export type DialogShellColor =
+  | "green"
+  | "red"
+  | "gray"
+  | "purple"
+  | "blue"
+  | "gray-transparent"
+  | "gray-dangerous"
+  | "gray-success"
+  | "gray-warning";
+
 export interface DialogShellRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   icon?: React.ReactNode;
@@ -17,6 +28,7 @@ export interface DialogShellRootProps
   description?: React.ReactNode;
   children?: React.ReactNode;
   footer?: React.ReactNode;
+  color?: DialogShellColor;
   tone?: "default" | "danger" | "plus";
   className?: string;
 }
@@ -29,12 +41,16 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
       description,
       children,
       footer,
+      color,
       tone = "default",
       className,
       ...otherProps
     }: DialogShellRootProps,
     ref
   ) {
+    const shellColor =
+      color ?? (tone === "danger" ? "red" : tone === "plus" ? "purple" : "green");
+
     return (
       <div
         className={SubframeUtils.twClassNames(
@@ -49,10 +65,16 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
             className={SubframeUtils.twClassNames(
               "flex h-10 w-10 flex-none items-center justify-center rounded-[10px] border border-solid border-[#22c55e80] bg-[#0f2418]",
               {
-                "border border-solid border-[#a855f780] bg-[#2e1450]":
-                  tone === "plus",
+                "border border-solid border-[#3b82f680] bg-[#0f1a2e]":
+                  shellColor === "blue",
+                "border border-solid border-[#a855f780] bg-[#1f1430]":
+                  shellColor === "purple",
                 "border border-solid border-[#ef444480] bg-[#2a1215]":
-                  tone === "danger",
+                  shellColor === "red" || shellColor === "gray-dangerous",
+                "border border-solid border-[#f59e0b80] bg-[#2a1f0a]":
+                  shellColor === "gray-warning",
+                "border border-solid border-[#2a3038] bg-[#1a1e23]":
+                  shellColor === "gray" || shellColor === "gray-transparent",
               }
             )}
           >
@@ -61,8 +83,13 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
                 className={SubframeUtils.twClassNames(
                   "font-['Inter'] text-[20px] font-[400] leading-[20px] text-[#86efac]",
                   {
-                    "text-[#e9d5ff]": tone === "plus",
-                    "text-[#fca5a5]": tone === "danger",
+                    "text-[#93c5fd]": shellColor === "blue",
+                    "text-[#d8b4fe]": shellColor === "purple",
+                    "text-[#fca5a5]":
+                      shellColor === "red" || shellColor === "gray-dangerous",
+                    "text-[#fcd34d]": shellColor === "gray-warning",
+                    "text-[#c4c9d1]":
+                      shellColor === "gray" || shellColor === "gray-transparent",
                   }
                 )}
               >

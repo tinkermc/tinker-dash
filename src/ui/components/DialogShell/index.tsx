@@ -1,5 +1,6 @@
 "use client";
 import { DialogShell as DialogShellComponent } from "./DialogShell";
+export type { DialogShellColor } from "./DialogShell";
 
 /**
  * Add wrapper components and business logic here.

@@ -299,6 +299,36 @@ function Mods({ onNavigate }: PageProps) {
     }
   }
 
+  // async function removeProject(project: ModrinthProject) {
+  //   if (!clients || !server || installDisabledReason || installingProjectKey) return;
+
+  //   const projectKey = `${server.id}:${project.project_id}`;
+  //   setInstallingProjectKey(projectKey);
+  //   try {
+  //     const versionId = await findCompatibleModrinthVersion(
+  //       project.project_id,
+  //       server.version,
+  //     );
+  //     const result = await clients.servers.installMod({
+  //       serverId: server.id,
+  //       projectId: project.project_id,
+  //       versionId,
+  //     });
+  //     setInstalledProjectKeys((current) => new Set(current).add(projectKey));
+  //     notify.success(
+  //       `Installed ${result.mod?.name || project.title}`,
+  //       result.mod?.version ? `Version ${result.mod.version}` : undefined,
+  //     );
+
+  //     setModsRefreshKey((key) => key + 1);
+
+  //   } catch (error) {
+  //     notify.error(`Couldn't install ${project.title}`, errorMessage(error));
+  //   } finally {
+  //     setInstallingProjectKey(null);
+  //   }
+  // }
+
   useEffect(() => {
     let cancelled = false;
   

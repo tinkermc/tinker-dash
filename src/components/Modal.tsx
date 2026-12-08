@@ -2,7 +2,7 @@
 // outside. Uses Subframe's Dialog (Radix) underneath.
 import * as SubframeCore from "@subframe/core";
 import type { ReactElement, ReactNode } from "react";
-import { DialogShell } from "@/ui/components/DialogShell";
+import { DialogShell, type DialogShellColor } from "@/ui/components/DialogShell";
 
 export function Modal({
   open,
@@ -20,7 +20,7 @@ export function Modal({
         if (!next) onClose();
       }}
     >
-      <div className="z-[60] flex h-full w-full items-center justify-center overflow-y-auto bg-[#000000b3] p-4">
+      <div className="z-60 flex h-full w-full items-center justify-center overflow-y-auto bg-[#000000b3] p-4">
         <SubframeCore.Dialog.Content asChild>{children}</SubframeCore.Dialog.Content>
       </div>
     </SubframeCore.Dialog.Root>
@@ -33,13 +33,14 @@ type ShellDialogProps = {
   title: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
+  color?: DialogShellColor;
   tone?: "default" | "danger" | "plus";
   footer?: ReactNode;
   children?: ReactNode;
   className?: string;
 };
 
-// The Subframe DialogShell inside a Modal, with its ✕ wired up.
+// The Subframe DialogShell inside a Modal, with its X button wired up.
 export function ShellDialog({ open, onClose, className, ...shell }: ShellDialogProps) {
   return (
     <Modal open={open} onClose={onClose}>
@@ -47,7 +48,7 @@ export function ShellDialog({ open, onClose, className, ...shell }: ShellDialogP
         className={className ? `outline-none ${className}` : "outline-none"}
         {...shell}
         onClick={(event) => {
-          // DialogShell's ✕ (last item in its top row) has no click handler of its own.
+          // DialogShell's X (last item in its top row) has no click handler of its own.
           const close = event.currentTarget.firstElementChild?.lastElementChild;
           if (close && close.contains(event.target as Node)) onClose();
         }}

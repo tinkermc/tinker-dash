@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "opener:default",
@@ -20,6 +22,26 @@
     "better-auth:allow-sign-out",
     "better-auth:allow-fetch",
     "better-auth:allow-fetch-stream",
-    "better-auth:allow-fetch-cancel"
+    "better-auth:allow-fetch-cancel",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-center",
+    "core:window:allow-minimize",
+    "core:window:allow-maximize",
+    "core:window:allow-set-size",
+    "core:window:allow-set-focus",
+    "core:window:allow-is-maximized",
+    "core:window:allow-is-fullscreen",
+    "decorum:allow-show-snap-overlay",
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://*.tinkermc.com**"
+        }
+      ]
+    },
+    "os:default"
   ]
 }

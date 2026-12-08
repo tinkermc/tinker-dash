@@ -486,9 +486,9 @@ export function connectionKind(address: string): "This PC" | "Local network" | "
   return "Internet";
 }
 
-// A Minecraft player's face, by name. The design uses this same service.
-export function playerHead(name: string): string {
-  return `https://api.mcheads.org/head/${encodeURIComponent(name)}/96`;
+// A Minecraft player's face, by UUID. The design uses this same service.
+export function playerHead(uuid: string): string {
+  return `https://crafthead.net/cube/${encodeURIComponent(uuid)}/96`;
 }
 
 // Usernames that are safe to put into a console command.

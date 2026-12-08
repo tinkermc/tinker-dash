@@ -35,3 +35,132 @@ body,
 .subframe-text-class {
   white-space: pre-wrap;
 }
+
+/* Hide native WebView2 / Chromium scrollbar completely */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  scrollbar-width: none; /* Standards-based fallback */
+}
+
+/* Container alignment */
+div[data-tauri-decorum-tb] {
+  height: 60px !important;
+  top: 0 !important;
+  right: 6px !important;
+  padding-right: 6px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+
+/* Base button setup */
+div[data-tauri-decorum-tb] button.decorum-tb-btn {
+  position: relative !important;
+  width: 50px !important;
+  height: 50px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #b5bac1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: color 0.15s ease !important;
+  isolation: isolate !important;
+}
+
+/* Shared circular pill behind every button icon (::before) */
+div[data-tauri-decorum-tb] button.decorum-tb-btn::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: 45px !important;
+  height: 45px !important;
+  border-radius: 9999px !important;
+  background-color: transparent !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  transition: background-color 0.15s ease !important;
+}
+
+/* Custom icon layer on top of the pill (::after) */
+div[data-tauri-decorum-tb] button.decorum-tb-btn::after {
+  content: "" !important;
+  position: relative !important;
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  z-index: 1 !important;
+  background-color: currentColor !important;
+  mask-size: contain !important;
+  mask-repeat: no-repeat !important;
+  mask-position: center !important;
+  -webkit-mask-size: contain !important;
+  -webkit-mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+}
+
+/* Minimize Icon */
+div[data-tauri-decorum-tb] button#decorum-tb-minimize::after {
+  -webkit-mask-image: url("../src-tauri/icons/tauri/window_states/minimize.svg") !important;
+  mask-image: url("../src-tauri/icons/tauri/window_states/minimize.svg") !important;
+}
+
+/* Maxmimize Icon */
+div[data-tauri-decorum-tb] button#decorum-tb-maximize::after {
+  -webkit-mask-image: url("../src-tauri/icons/tauri/window_states/maximize.svg") !important;
+  mask-image: url("../src-tauri/icons/tauri/window_states/maximize.svg") !important;
+}
+
+/* Restore Icon */
+body.is-maximized div[data-tauri-decorum-tb] button#decorum-tb-maximize::after {
+  -webkit-mask-image: url("../src-tauri/icons/tauri/window_states/restore.svg") !important;
+  mask-image: url("../src-tauri/icons/tauri/window_states/restore.svg") !important;
+}
+
+/* Close Icon */
+div[data-tauri-decorum-tb] button#decorum-tb-close::after {
+  -webkit-mask-image: url("../src-tauri/icons/tauri/window_states/close.svg") !important;
+  mask-image: url("../src-tauri/icons/tauri/window_states/close.svg") !important;
+}
+
+
+/* Strip Decorum's default square hover backgrounds on ALL three buttons */
+div[data-tauri-decorum-tb] button#decorum-tb-minimize:hover,
+div[data-tauri-decorum-tb] button#decorum-tb-maximize:hover,
+div[data-tauri-decorum-tb] button#decorum-tb-close:hover,
+div[data-tauri-decorum-tb] button#decorum-tb-close:active,
+div[data-tauri-decorum-tb] button#decorum-tb-close:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Gray circle on hover for Minimize (—) and Maximize (□) */
+div[data-tauri-decorum-tb] button#decorum-tb-minimize:hover,
+div[data-tauri-decorum-tb] button#decorum-tb-maximize:hover {
+  color: #ffffff !important;
+}
+
+div[data-tauri-decorum-tb] button#decorum-tb-minimize:hover::before,
+div[data-tauri-decorum-tb] button#decorum-tb-maximize:hover::before {
+  background-color: #2b2d31 !important;
+}
+
+/* Pink/red circle on hover for Close (✕) */
+div[data-tauri-decorum-tb] button#decorum-tb-close:hover {
+  color: #16181c !important;
+}
+
+div[data-tauri-decorum-tb] button#decorum-tb-close:hover::before {
+  background-color: #ff4d6d !important;
+}

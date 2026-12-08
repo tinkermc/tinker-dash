@@ -10,11 +10,13 @@ import { errorMessage } from "../lib/agent";
 import { inputClass } from "./fields";
 import { ShellDialog } from "./Modal";
 
-type ButtonColor = "green" | "red" | "gray" | "gray-warning" | "gray-dangerous" | "gray-success";
+type ButtonColor = "green" | "red" | "gray" | "gray-warning" | "gray-dangerous" | "gray-success" | "purple" | "blue";
+type ShellDialogColor = "green" | "red" | "gray" | "purple" | "blue" | "gray-transparent" | "gray-dangerous" | "gray-success" | "gray-warning";
 
 export type PromptOptions = {
   title: ReactNode;
   description?: ReactNode;
+  color?: ShellDialogColor;
   icon?: ReactNode;
   tone?: "default" | "danger";
   confirmText: string;
@@ -28,6 +30,7 @@ export type PromptOptions = {
     required?: boolean;
     type?: "text" | "number";
     trailing?: ReactNode;
+    color?: ButtonColor;
   };
   // Throw to keep the window open; the error is shown inside it.
   onConfirm: (value: string) => Promise<unknown> | unknown;
@@ -93,6 +96,7 @@ function PromptDialog({ options, onClose }: { options: PromptOptions; onClose: (
       title={options.title}
       description={options.description}
       icon={options.icon}
+      color={options.confirmColor ?? "green"}
       tone={options.tone}
       footer={
         <>

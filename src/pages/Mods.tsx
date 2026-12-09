@@ -33,6 +33,7 @@ import { errorMessage } from "../lib/agent";
 import { useSelectedServer } from "../lib/hooks";
 import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
+import { RoundList } from "@/ui/index";
 
 type ModrinthSort = "downloads" | "updated" | "newest";
 
@@ -538,10 +539,7 @@ function Mods({ onNavigate }: PageProps) {
                     )}
                   </div>
                   <div className="flex w-full items-center justify-center gap-0.5">
-                    <RoundOpenInNew className="font-['Inter'] text-[16px] font-[500] leading-[16px] text-[#7a828e]" />
-                    <span className="font-['Inter'] text-[12px] font-[500] leading-[16px] text-[#7a828e] text-center py-1">
-                      Show all 12 mods
-                    </span>
+                    <PrimaryButton text={"Show all " + installedMods.length + " mods"} color="gray" icon={<RoundOpenInNew />}></PrimaryButton>
                   </div>
                 </div>
               </SectionCard>

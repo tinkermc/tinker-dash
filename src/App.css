@@ -45,6 +45,28 @@ body,
   scrollbar-width: none; /* Standards-based fallback */
 }
 
+/* Ensure Decorum's button container sits on top and does NOT act as a drag region */
+div[data-tauri-decorum-tb] {
+  z-index: 2147483647 !important;
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+  pointer-events: auto !important;
+}
+
+div[data-tauri-decorum-tb] button.decorum-tb-btn {
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  min-width: 50px !important;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+}
+
 /* Container alignment */
 div[data-tauri-decorum-tb] {
   height: 60px !important;
@@ -54,6 +76,8 @@ div[data-tauri-decorum-tb] {
   display: flex !important;
   align-items: center !important;
   gap: 2px !important;
+  left: auto !important;
+  width: auto !important;
 }
 
 /* Base button setup */

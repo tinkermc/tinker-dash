@@ -111,14 +111,14 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             "backdrop-blur-md",
             "mobile:px-4",
             "h-15",
-            platform() === `windows` ? 'pr-38.5' : ''
+            platform() === `windows` ? 'pr-[168px]' : ''
           ].join(" "),
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <div data-tauri-drag-region className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-14' : ''}`}>
+        <div className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-14' : ''} cursor-pointer`}>
           {versionSpecifcBranding().img}
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
@@ -131,7 +131,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             {versionSpecifcBranding().pill}
           </div>
         </div>
-        <div data-tauri-drag-region className="flex h-7 w-px flex-none items-start bg-[#232830] mobile:hidden" />
+        <div className="flex h-7 w-px flex-none items-start bg-[#232830] mobile:hidden" />
         <div
           className={SubframeUtils.twClassNames(
             "flex items-center gap-2 rounded-[9999px] border border-solid border-[#22c55e40] bg-[#0f2418] px-2.5 py-1",
@@ -163,7 +163,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             {agentStatus === "disconnected" ? "Not connected" : agentAddress}
           </span>
         </div>
-        <div data-tauri-drag-region className="flex grow shrink-0 basis-0 items-start" />
+        <div data-tauri-drag-region className="self-stretch flex grow shrink-0 basis-0 items-start" />
         <div
           className={SubframeUtils.twClassNames(
             "hidden h-[33px] w-[33px] flex-none items-center justify-center rounded-[9999px] border-2 border-dashed border-[#96a2b040] bg-[#1a1e23]",
@@ -189,7 +189,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
               src={serverIcon}
             />
           ) : null}
-          <div className="flex flex-col items-start mobile:hidden">
+          <div className="flex flex-col items-start mobile:hidden select-none">
             {serverName ? (
               <span className="font-['Inter'] text-[14px] font-[600] leading-[18px] text-[#ffffff]">
                 {serverName}

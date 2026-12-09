@@ -2,7 +2,14 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Tinker Beta",
   "identifier": "com.tinker.tinker-dash.beta",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "Tinker Beta",
@@ -12,7 +19,7 @@
         "decorations": true,
         "hiddenTitle": true,
         "titleBarStyle": "Overlay"
-      }
+      } 
     ],
     "security": {
       "csp": null

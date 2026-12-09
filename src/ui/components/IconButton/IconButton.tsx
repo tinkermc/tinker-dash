@@ -23,6 +23,7 @@ export interface IconButtonRootProps
     | "gray-dangerous"
     | "gray-success";
   disabled?: boolean;
+  size?: "md" | "sm";
   className?: string;
 }
 
@@ -33,6 +34,7 @@ const IconButtonRoot = React.forwardRef<HTMLDivElement, IconButtonRootProps>(
       icon = <RoundCheckCircleOutline />,
       color = "green",
       disabled = false,
+      size = "md",
       className,
       ...otherProps
     }: IconButtonRootProps,
@@ -43,6 +45,7 @@ const IconButtonRoot = React.forwardRef<HTMLDivElement, IconButtonRootProps>(
         className={SubframeUtils.twClassNames(
           "group/9c9654bc flex items-center justify-center gap-1 rounded-[8px] border border-solid border-[#22c55e] bg-[#22c55e] px-1 py-1 hover:bg-[#16a34a]",
           {
+            "h-4 w-4": size === "sm",
             "opacity-50": disabled,
             "border border-solid border-[#2a3038] bg-[#1a1e23] hover:border-[#16a34a] hover:bg-[#101c13]":
               color === "gray-success",
@@ -69,6 +72,7 @@ const IconButtonRoot = React.forwardRef<HTMLDivElement, IconButtonRootProps>(
             className={SubframeUtils.twClassNames(
               "font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#04130a]",
               {
+                "text-[12px] leading-[20px] tracking-normal": size === "sm",
                 "text-[#ffffff]":
                   color === "gray-success" ||
                   color === "gray-dangerous" ||

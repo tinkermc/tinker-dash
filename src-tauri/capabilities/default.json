@@ -26,6 +26,7 @@
     "core:window:allow-start-dragging",
     "core:window:allow-toggle-maximize",
     "core:window:allow-close",
+    "core:window:allow-destroy",
     "core:window:allow-center",
     "core:window:allow-minimize",
     "core:window:allow-maximize",
@@ -34,6 +35,8 @@
     "core:window:allow-is-maximized",
     "core:window:allow-is-fullscreen",
     "decorum:allow-show-snap-overlay",
+    "updater:default",
+    "process:default",
     {
       "identifier": "http:default",
       "allow": [

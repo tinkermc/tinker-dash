@@ -44,7 +44,7 @@ const PlayerProfileHeaderRoot = React.forwardRef<
       ref={ref}
       {...otherProps}
     >
-      <div className="flex h-[97px] w-[97px] flex-none items-center justify-center overflow-hidden rounded-xl border border-solid border-[#2a3038] bg-[#ffffff] relative hover:border-[#4b5563]">
+      <div className="flex h-[97px] w-[97px] flex-none items-center justify-center overflow-hidden rounded-xl  relative">
         {image ? (
           <img
             className="h-[100px] w-[100px] flex-none rounded-[6px] object-contain"

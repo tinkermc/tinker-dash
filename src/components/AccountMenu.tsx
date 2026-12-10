@@ -3,8 +3,9 @@
 // lib/account.ts for the state). Built on Radix's dropdown menu (via
 // @subframe/core), which handles focus, arrow keys, Escape and outside clicks.
 import * as SubframeCore from "@subframe/core";
-import { useState, type ReactNode } from "react";
+import { useState, useContext, type ReactNode } from "react";
 import type { AccountProfile, AccountStatus } from "../lib/account";
+import { UiContext } from "../lib/UiContext";
 import { twClassNames } from "@/ui/utils";
 import PlusSparkle from "@/ui/icons/PlusSparkle";
 import SignOut from "@/ui/icons/RoundLogOut";
@@ -14,8 +15,9 @@ import Check from "@/ui/icons/RoundCheck";
 import UserPlus from "@/ui/icons/RoundPersonAddAlt1";
 import Cloud from "@/ui/icons/TinkerCloud";
 import Login from "@/ui/icons/RoundLogIn";
-import { Gear } from "@/ui/index";
+import { Gear, RoundUpgrade } from "@/ui/index";
 import { onSettingsClick } from "@/ui/components/AppHeader/AppHeader";
+import { notify } from "../lib/notify";
 
 const Menu = SubframeCore.DropdownMenu;
 
@@ -75,7 +77,7 @@ function Item({
   icon: ReactNode;
   children: ReactNode;
   hint?: ReactNode;
-  tone?: "default" | "danger" | "purple" | "sky";
+  tone?: "default" | "danger" | "purple" | "sky" | "emerald";
   disabled?: boolean;
   onSelect: () => void;
 }) {
@@ -85,9 +87,10 @@ function Item({
       onSelect={onSelect}
       className={twClassNames(
         itemClass,
-        { "text-[#fca5a5] data-highlighted:bg-[#2a1416]": tone === "danger" },
-        { "text-[#C4B5FD] data-highlighted:bg-[#2e1846]": tone === "purple" },
-        { "text-[#7DD3FC] data-highlighted:bg-[#10243a]": tone === "sky" }
+        { "text-[#fca5a5] data-[highlighted]:bg-[#2a1416]": tone === "danger" },
+        { "text-[#C4B5FD] data-[highlighted]:bg-[#2e1846]": tone === "purple" },
+        { "text-[#7DD3FC] data-[highlighted]:bg-[#10243a]": tone === "sky" },
+        { "text-[#4ade80] data-[highlighted]:bg-[#0f2418]": tone === "emerald" }
       )}
     >
       {icon}
@@ -113,10 +116,14 @@ export function AccountMenu({
   onSignIn,
   onAddAccount,
   onSwitchAccount,
+  onSettings,
   onTinkerCloud,
   onTinkerPlus,
   onSignOut,
 }: AccountMenuProps) {
+  // Moved inside the component so React hooks work properly
+  const { hasUpdate, updateVersion, isDownloadingUpdate, triggerUpdateNow } = useContext(UiContext);
+
   const signedIn = status === "signed-in" && account !== null;
   const label = signedIn ? `Account menu, signed in as ${account.name}` : "Account menu, not signed in";
 
@@ -125,12 +132,22 @@ export function AccountMenu({
       <Menu.Trigger
         aria-label={label}
         title={signedIn ? account.email : "Not signed in"}
-        className="group ml-1 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-[#2a3038] bg-[#1a1e23] outline-none transition-[border-color,transform] hover:border-[#3a414b] active:scale-95 focus-visible:border-[#22c55e] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:border-[#22c55e]"
+        className="group relative ml-1 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-[#2a3038] bg-[#1a1e23] outline-none transition-[border-color,transform] hover:border-[#3a414b] active:scale-95 focus-visible:border-[#22c55e] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:border-[#22c55e]"
       >
         {status === "loading" ? (
           <span className="h-10 w-10 animate-pulse rounded-full bg-[#232830]" />
         ) : (
           <AccountAvatar account={signedIn ? account : null} size="lg" />
+        )}
+
+        {/* Apple-style bottom-right green circle badge */}
+        {hasUpdate && (
+          <span
+            aria-label="1 update available"
+            className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#22c55e] font-['Inter'] text-[11px] font-[700] leading-none text-[#052e16] ring-2 ring-[#111418]"
+          >
+            1
+          </span>
         )}
       </Menu.Trigger>
 
@@ -154,6 +171,26 @@ export function AccountMenu({
               </span>
             ) : null}
           </Menu.Label>
+
+          {/* Update Tinker! Option (Shown when an update is pending/skipped) */}
+          {hasUpdate && (
+            <>
+              <Divider />
+              <Menu.Group>
+                <Item
+                  tone="emerald"
+                  disabled={isDownloadingUpdate}
+                  hint={updateVersion ? `v${updateVersion}` : undefined}
+                  icon={
+                    <RoundUpgrade/>
+                  }
+                  onSelect={triggerUpdateNow}
+                >
+                  {isDownloadingUpdate ? "Updating Tinker…" : "Update Tinker"}
+                </Item>
+              </Menu.Group>
+            </>
+          )}
 
           <Divider />
 

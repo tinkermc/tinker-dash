@@ -33,7 +33,7 @@ import { errorMessage } from "../lib/agent";
 import { useSelectedServer } from "../lib/hooks";
 import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
-import { RoundList } from "@/ui/index";
+import { InstalledModsMenu } from "../components/InstalledModsDialog";
 
 type ModrinthSort = "downloads" | "updated" | "newest";
 
@@ -238,6 +238,7 @@ function Mods({ onNavigate }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [allModsOpen, setAllModsOpen] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const searchId = useRef(0);
   const loadMoreController = useRef<AbortController | null>(null);
@@ -518,7 +519,7 @@ function Mods({ onNavigate }: PageProps) {
                     />
                     <IconButton tooltip="" icon={<Sort />} color="gray" />
                   </div>
-                  <div className="flex w-full flex-col items-start gap-2 px-1">
+                  <div className="flex max-h-[400px] w-full flex-col items-start gap-2 overflow-y-auto px-1 py-2 [mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-20px),transparent)]">
                     {modsLoading ? (
                       <p>Loading installed mods…</p>
                     ) : modsError ? (
@@ -539,7 +540,7 @@ function Mods({ onNavigate }: PageProps) {
                     )}
                   </div>
                   <div className="flex w-full items-center justify-center gap-0.5">
-                    <PrimaryButton text={"Show all " + installedMods.length + " mods"} color="gray" icon={<RoundOpenInNew />}></PrimaryButton>
+                    <PrimaryButton text={"Show all " + installedMods.length + " mods"} color="gray" icon={<RoundOpenInNew />} onClick={() => setAllModsOpen(true)} />
                   </div>
                 </div>
               </SectionCard>
@@ -756,46 +757,42 @@ function Mods({ onNavigate }: PageProps) {
                     No mods found. Try another search or category.
                   </p>
                 ) : null}
-                {!loading && projects.length > 0 ? (
-                  <p className="text-sm text-[#9ca3af]">
-                    Showing {projects.length.toLocaleString()} of{" "}
-                    {totalHits.toLocaleString()} mods
-                  </p>
-                ) : null}
               </div>
-              <div className="w-full items-start gap-3 grid grid-cols-2 mobile:grid mobile:grid-cols-1">
-                {projects.map((project) => {
-                  const projectKey = server
-                    ? `${server.id}:${project.project_id}`
-                    : null;
-                  return (
-                    <ModCardModFrame
-                      key={project.project_id}
-                      name={project.title}
-                      author={project.author}
-                      description={project.description}
-                      downloadCount={Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'trunc' } as any ).format(project.downloads ?? 0)} 
-                      image={project.icon_url ?? undefined}
-                      installed={
-                        projectKey !== null &&
-                        installedProjectKeys.has(projectKey)
-                      }
-                      installing={
-                        projectKey !== null &&
-                        installingProjectKey === projectKey
-                      }
-                      installDisabled={
-                        installDisabledReason !== undefined ||
-                        installingProjectKey !== null
-                      }
-                      installDisabledReason={installDisabledReason}
-                      onInstall={() => void installProject(project)}
-                      projectUrl={`https://modrinth.com/mod/${encodeURIComponent(project.slug)}`}
-                    />
-                  );
-                })}
+              <div className="relative w-full">
+                <div className="grid max-h-[615px] w-full grid-cols-2 items-start gap-3 overflow-y-auto py-3 [mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-20px),transparent)] mobile:grid mobile:grid-cols-1">
+                  {projects.map((project) => {
+                    const projectKey = server
+                      ? `${server.id}:${project.project_id}`
+                      : null;
+                    return (
+                      <ModCardModFrame
+                        key={project.project_id}
+                        name={project.title}
+                        author={project.author}
+                        description={project.description}
+                        downloadCount={Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'trunc' } as any).format(project.downloads ?? 0)}
+                        image={project.icon_url ?? undefined}
+                        installed={
+                          projectKey !== null &&
+                          installedProjectKeys.has(projectKey)
+                        }
+                        installing={
+                          projectKey !== null &&
+                          installingProjectKey === projectKey
+                        }
+                        installDisabled={
+                          installDisabledReason !== undefined ||
+                          installingProjectKey !== null
+                        }
+                        installDisabledReason={installDisabledReason}
+                        onInstall={() => void installProject(project)}
+                        projectUrl={`https://modrinth.com/mod/${encodeURIComponent(project.slug)}`}
+                      />
+                    );
+                  })}
+                </div>
               </div>
-              {projects.length > 0 && projects.length < totalHits ? (
+                {projects.length > 0 && projects.length < totalHits ? (
                 <div className="flex justify-center w-full items-center ">
                   <PrimaryButton
                     className="w-30"
@@ -812,6 +809,13 @@ function Mods({ onNavigate }: PageProps) {
           </div>
         </ServerGate>
       </PageShell>
+
+      <InstalledModsMenu
+        open={allModsOpen}
+        onClose={() => setAllModsOpen(false)}
+        mods={installedMods}
+      />
+
     </div>
   );
 }

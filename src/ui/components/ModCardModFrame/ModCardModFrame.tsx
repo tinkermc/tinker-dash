@@ -17,6 +17,7 @@ import { notify } from "../../../lib/notify";
 import { errorMessage } from "../../../lib/agent";
 import { openExternal } from "../../../lib/external";
 import { FeatherTrash2 } from "@subframe/core";
+import { InstallButton } from "@/ui/components/InstallButton";
 
 export interface ModCardModFrameRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -98,6 +99,7 @@ const ModCardModFrameRoot = React.forwardRef<
             <IconButton
               tooltip={`View this mod on Modrinth`}
               icon={<OutlineInfo/>}
+              size="md"
               color="gray"
               onClick={() => void openProjectPage()}
             />
@@ -139,33 +141,23 @@ const ModCardModFrameRoot = React.forwardRef<
               "gap-1": installed,
             })}
           >
-            <PrimaryButton
+            <InstallButton
               className={SubframeUtils.twClassNames({ hidden: installed })}
               tooltip=""
-              icon={<RoundDownload />}
               text={installing ? "Installing…" : "Install"}
-              disabled={installBlocked}
+              state={installing ? "installing" : "notinstalled"}
               title={installDisabledReason}
               onClick={installBlocked ? undefined : onInstall}
             />
-            <PrimaryButton
+            <InstallButton
               className={SubframeUtils.twClassNames("hidden", {
                 flex: installed,
               })}
               tooltip=""
-              icon={installed ? <RoundDownloadDone /> : undefined}
-              text={installed ? "Installed" : "Confirm"}
+              text={installed ? "Remove" : "Confirm"}
               color={installed ? "gray" : undefined}
-              disabled={installed ? true : undefined}
-            />
-            <IconButton
-              className={SubframeUtils.twClassNames("hidden", {
-                flex: installed,
-              })}
-              tooltip={`Remove this mod${serverName ? ` from ${serverName}` : ""}`}
-              icon={<FeatherTrash2/>}
-              color="gray-dangerous"
-              onClick={() => void removeProject()}
+              state={installed ? "installed" : "notinstalled"}
+              onSecondaryClick={removeProject}
             />
           </div>
         </div>

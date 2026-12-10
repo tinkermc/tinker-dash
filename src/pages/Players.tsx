@@ -247,14 +247,7 @@ function Players({ onNavigate }: PageProps) {
       >
         <ServerGate>
           {server && (
-            <>
-              {!running ? (
-                <Banner
-                  variant="warning"
-                  title={`${server.name} is stopped`}
-                  description="Players Dash saw in the console still show up, but kicking, banning and whitelisting need the server running."
-                />
-              ) : null}
+            <> 
               <div className="flex w-full items-start gap-6 mobile:flex-col">
                 <aside className="flex w-[360px] flex-none flex-col items-start gap-3 mobile:w-full mobile:flex-none">
                   <div className="flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 focus-within:border-[#22c55e]">

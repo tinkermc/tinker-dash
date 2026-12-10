@@ -27,6 +27,7 @@
     }
   },
   "bundle": {
+    "createUpdaterArtifacts": true,
     "active": true,
     "targets": "all",
     "icon": [
@@ -38,10 +39,19 @@
     ]
   },
   "plugins": {
-     "deep-link": {
+    "deep-link": {
       "desktop": {
-        "schemes": ["com.tinkermc.dash"]
+        "schemes": [
+          "com.tinkermc.dash"
+        ]
       }
+    },
+    "updater": {
+      "requireSignedVersion": true,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM1RjNBQTk5N0M1QUFBQjkKUldTNXFscDhtYXJ6TmN1ZHpucHV4a1l2Qk1hS3lSUFAyVVl5b3BETjRMWTNVdVhyU3FUTHNZSHkK",
+      "endpoints": [
+        "https://github.com/tinkermc/tinker-dash/releases/latest/download/latest.json"
+      ]
     }
   }
 }

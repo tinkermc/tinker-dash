@@ -118,7 +118,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         ref={ref}
         {...otherProps}
       >
-        <div className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-14' : ''} cursor-pointer`}>
+        <div className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-13' : ''} cursor-pointer`}>
           {versionSpecifcBranding().img}
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {

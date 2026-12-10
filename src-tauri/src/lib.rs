@@ -5,6 +5,8 @@ use tauri_plugin_decorum::WebviewWindowExt; // adds helper methods to WebviewWin
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default()
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_http::init());
 
@@ -33,7 +35,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             {
                 // Set a custom inset to the traffic lights
-                main_window.set_traffic_lights_inset(12.0, 40.0).unwrap();
+                main_window.set_traffic_lights_inset(14.0, 39.75).unwrap();
 
                 // Make window transparent without privateApi
                 main_window.make_transparent().unwrap();

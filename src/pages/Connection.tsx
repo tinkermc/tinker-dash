@@ -36,6 +36,8 @@ import { useHostStats, useNow } from "../lib/hooks";
 import { connectionKind, formatGB, timeAgo } from "../lib/minecraft";
 import type { ConnectionPageProps } from "./types";
 import { notify } from "../lib/notify";
+import PlugDisconnected16Filled from "@/ui/icons/PlugDisconnected16Filled";
+import { OutlineInfo } from "@/ui/index";
 
 type Message = { tone: "busy" | "ok" | "error"; text: string };
 
@@ -108,9 +110,19 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
     setMessage({ tone: "busy", text: `Connecting to ${target.address}…` });
     try {
       const answer = await connect(target);
+
       onSettingsChange({ ...settings, address: target.address, port: target.port, token: target.token });
       setMessage({ tone: "ok", text: `Connected to ${answer.hostname || target.address}` });
-      notify.success(`Connected to ${answer.hostname}`)
+      notify.success(`Connected to ${answer.hostname}`, "This agent has Tinker Basic.",
+        <div className="flex grow shrink-0 basis-0 flex-col items-start gap-2 px-2 py-2 flex-row justify-center">
+          <PrimaryButton text="Disconnect" icon={<PlugDisconnected16Filled />} size="md" color="red" onClick={() => {
+            disconnect()
+          }} />
+          <PrimaryButton text="View info" icon={<OutlineInfo />} size="md" color="gray" onClick={() => {
+            onNavigate("Connection")
+          }} />
+        </div>
+      )
       setTokenPrompt(null);
       return true;
     } catch (err) {
@@ -215,9 +227,9 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
             </div>
             {clients ? (
               <PrimaryButton
-                icon={<RoundLogOut />}
+                icon={<PlugDisconnected16Filled />}
                 text="Disconnect"
-                color="gray"
+                color="red"
                 size="sm"
                 onClick={() => {
                   disconnect();

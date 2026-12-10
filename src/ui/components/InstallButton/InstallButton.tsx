@@ -114,17 +114,11 @@ const InstallButtonRoot = React.forwardRef<
       >
         {state === "installed" ? (
           <RoundDelete
-            className={SubframeUtils.twClassNames(
-              "font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#04130a] select-none",
-              { "text-[#ffffff]": state === "installed" },
-            )}
+            className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#ffffff] select-none"
           />
         ) : (
           <ChevronDown12Filled
-            className={SubframeUtils.twClassNames(
-              "font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#04130a] select-none",
-              { "text-[#ffffff]": state === "installed" },
-            )}
+            className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#04130a] select-none"
           />
         )}
         {text ? (

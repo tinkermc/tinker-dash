@@ -9,14 +9,11 @@
 import React from "react";
 import OutlineInfo from "../../icons/OutlineInfo";
 import RoundDownload from "../../icons/RoundDownload";
-import RoundDownloadDone from "../../icons/RoundDownloadDone";
 import * as SubframeUtils from "../../utils";
 import { IconButton } from "../IconButton";
-import { PrimaryButton } from "../PrimaryButton";
 import { notify } from "../../../lib/notify";
 import { errorMessage } from "../../../lib/agent";
 import { openExternal } from "../../../lib/external";
-import { FeatherTrash2 } from "@subframe/core";
 import { InstallButton } from "@/ui/components/InstallButton";
 
 export interface ModCardModFrameRootProps

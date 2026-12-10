@@ -3,9 +3,9 @@
 // lib/account.ts for the state). Built on Radix's dropdown menu (via
 // @subframe/core), which handles focus, arrow keys, Escape and outside clicks.
 import * as SubframeCore from "@subframe/core";
-import { useState, useContext, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { AccountProfile, AccountStatus } from "../lib/account";
-import { UiContext } from "../lib/UiContext";
+import { useUi } from "../lib/UiContext";
 import { twClassNames } from "@/ui/utils";
 import PlusSparkle from "@/ui/icons/PlusSparkle";
 import SignOut from "@/ui/icons/RoundLogOut";
@@ -17,7 +17,7 @@ import Cloud from "@/ui/icons/TinkerCloud";
 import Login from "@/ui/icons/RoundLogIn";
 import { Gear, RoundUpgrade } from "@/ui/index";
 import { onSettingsClick } from "@/ui/components/AppHeader/AppHeader";
-import { notify } from "../lib/notify";
+
 
 const Menu = SubframeCore.DropdownMenu;
 
@@ -116,13 +116,12 @@ export function AccountMenu({
   onSignIn,
   onAddAccount,
   onSwitchAccount,
-  onSettings,
   onTinkerCloud,
   onTinkerPlus,
   onSignOut,
 }: AccountMenuProps) {
   // Moved inside the component so React hooks work properly
-  const { hasUpdate, updateVersion, isDownloadingUpdate, triggerUpdateNow } = useContext(UiContext);
+  const { hasUpdate, updateVersion, isDownloadingUpdate, triggerUpdateNow } = useUi();
 
   const signedIn = status === "signed-in" && account !== null;
   const label = signedIn ? `Account menu, signed in as ${account.name}` : "Account menu, not signed in";

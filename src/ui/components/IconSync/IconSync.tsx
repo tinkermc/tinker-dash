@@ -5,7 +5,9 @@
  */
 
 import React from "react";
-import PlugDisconnected16Filled from "../../icons/PlugDisconnected16Filled";
+import BrowserUpdatedRounded from "../../icons/BrowserUpdatedRounded";
+import TabCloseRightOutlineRounded from "../../icons/TabCloseRightOutlineRounded";
+import WarningBold from "../../icons/WarningBold";
 import * as SubframeUtils from "../../utils";
 
 export interface IconSyncRootProps
@@ -18,13 +20,26 @@ const IconSyncRoot = React.forwardRef<HTMLDivElement, IconSyncRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "flex flex-col items-start gap-2",
+          "group/6364d96b flex cursor-pointer items-start gap-2",
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <PlugDisconnected16Filled className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]" />
+        <div className="flex flex-col items-start gap-2">
+          <TabCloseRightOutlineRounded className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]" />
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <BrowserUpdatedRounded className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]" />
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <WarningBold className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]" />
+        </div>
+        <div className="flex grow shrink-0 basis-0 flex-col items-start gap-2 px-2 py-2 group-hover/6364d96b:flex-row group-hover/6364d96b:justify-center">
+          <span className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]">
+            Text
+          </span>
+        </div>
       </div>
     );
   }

@@ -1,6 +1,7 @@
 // A centered pop-up window with a dark backdrop. Closes on Escape or a click
 // outside. Uses Subframe's Dialog (Radix) underneath.
 import * as SubframeCore from "@subframe/core";
+import { AnimatePresence, motion } from "motion/react";
 import type { ReactElement, ReactNode } from "react";
 import { DialogShell, type DialogShellColor } from "@/ui/components/DialogShell";
 
@@ -20,9 +21,29 @@ export function Modal({
         if (!next) onClose();
       }}
     >
-      <div className="z-60 flex h-full w-full items-center justify-center overflow-y-auto bg-[#000000b3] p-4">
-        <SubframeCore.Dialog.Content asChild>{children}</SubframeCore.Dialog.Content>
-      </div>
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="z-60 flex h-full w-full items-center justify-center overflow-y-auto bg-[#000000b3] p-4"
+          >
+            <SubframeCore.Dialog.Content asChild>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="outline-none"
+              >
+                {children}
+              </motion.div>
+            </SubframeCore.Dialog.Content>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </SubframeCore.Dialog.Root>
   );
 }

@@ -44,7 +44,7 @@ const TabRoot = React.forwardRef<HTMLDivElement, TabRootProps>(function TabRoot(
     >
       <div
         className={SubframeUtils.twClassNames(
-          "flex w-full items-center justify-center gap-1.5 rounded-t-xl bg-[#0f2418] px-[7px] py-1 hover:bg-[#123321] mobile:w-auto mobile:justify-start",
+          "flex w-full items-center justify-center gap-1.5 rounded-t-xl bg-[#0f2418] px-[7px] py-1 transition-all duration-200 hover:bg-[#123321] mobile:w-auto mobile:justify-start",
           {
             "opacity-50": locked,
             "border-x border-t border-b-0 border-solid border-[#22c55e] shadow-[0px_12px_32px_-4px_#22c55e] hover:bg-[#0F2418]":

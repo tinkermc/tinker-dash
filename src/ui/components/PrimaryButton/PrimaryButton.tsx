@@ -26,7 +26,9 @@ export interface PrimaryButtonRootProps
     | "gray-transparent"
     | "gray-dangerous"
     | "gray-success"
-    | "gray-warning";
+    | "gray-warning"
+    | "transparent-blacktext"
+    | "transparent-whitetext";
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
   className?: string;
@@ -52,11 +54,14 @@ const PrimaryButtonRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/fd8dbcfe flex cursor-pointer items-center justify-center gap-1 rounded-[8px] border border-solid border-[#22c55e] bg-[#22c55e] px-3 py-1 hover:bg-[#16a34a]",
+        "group/fd8dbcfe flex cursor-pointer items-center justify-center gap-1 rounded-[8px] border border-solid border-[#22c55e] bg-[#22c55e] px-3 py-1 transition-all duration-150 hover:bg-[#16a34a] active:scale-[0.98]",
         {
           "opacity-50": disabled,
           "h-11 gap-1.5 px-4 py-2": size === "lg",
           "rounded-[6px] px-2 py-0.5": size === "sm",
+          "border-none bg-transparent hover:bg-transparent":
+            color === "transparent-whitetext" ||
+            color === "transparent-blacktext",
           "border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#2a1f0a] hover:border-[#f59e0b]":
             color === "gray-warning",
           "border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#101c13] hover:border-[#16a34a]":
@@ -87,6 +92,7 @@ const PrimaryButtonRoot = React.forwardRef<
               "text-[18px] leading-[20px] tracking-normal": size === "lg",
               "text-[14px] leading-[16px] tracking-normal": size === "sm",
               "text-[#ffffff]":
+                color === "transparent-whitetext" ||
                 color === "gray-warning" ||
                 color === "gray-success" ||
                 color === "gray-dangerous" ||
@@ -109,6 +115,7 @@ const PrimaryButtonRoot = React.forwardRef<
               "text-[15px] leading-[22px] tracking-normal": size === "lg",
               "text-[13px] leading-[18px] tracking-normal": size === "sm",
               "text-[#ffffff]":
+                color === "transparent-whitetext" ||
                 color === "gray-warning" ||
                 color === "gray-success" ||
                 color === "gray-dangerous" ||

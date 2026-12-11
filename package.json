@@ -1,7 +1,7 @@
 {
   "name": "tinker-dash",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -31,6 +31,7 @@
     "@tauri-apps/plugin-updater": "^2.14.1",
     "better-auth": "^1.7.29",
     "millify": "^6.1.0",
+    "motion": "^15.0.2",
     "os": "^0.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

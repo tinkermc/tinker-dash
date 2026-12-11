@@ -5,6 +5,8 @@ import type { TabId } from "../pages/types";
 
 export type UiState = {
   tab: TabId;
+  tabDirection: number;
+  chromeInAppLayout?: boolean;
   navigate: (tab: TabId) => void;
   openCreateServer: () => void;
   openImportServer: () => void;

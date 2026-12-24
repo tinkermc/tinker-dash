@@ -1,20 +1,12 @@
-import { useState, useEffect, type ComponentProps, type ComponentType } from "react";
+import { useState, useEffect, type ComponentType } from "react";
 import "./App.css";
 import { AnimatePresence, motion } from "motion/react";
-import { ConnectedHeader } from "./components/ConnectedHeader";
+import { AppSidebar } from "./components/AppSidebar";
+import { SiteHeader } from "./components/SiteHeader";
 import { DirectionAwareContent } from "./components/DirectionAwareTabs";
 import { CreateServerDialog, ImportServerDialog } from "./components/ServerDialogs";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-} from "@/ui/components/ui/context-menu";
+import { SidebarInset, SidebarProvider } from "@/ui/components/ui/sidebar";
+import { TooltipProvider } from "@/ui/components/ui/tooltip";
 import { useAgent } from "./lib/AgentContext";
 import { loadAutoConnect, saveAutoConnect } from "./lib/agent";
 import { Toaster } from "./lib/notify";
@@ -31,11 +23,11 @@ import World from "./pages/World";
 import Tinker from "./pages/Tinker";
 import { OnboardingFlow, type OnboardingCompletion } from "./pages/onboarding/App";
 import type { ConnectionSettings, PageProps, TabId } from "./pages/types";
+
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { PrimaryButton } from "@/ui/components/PrimaryButton";
-import { TabBar } from "@/ui/components/TabBar";
 import { Banner, OutlineCancel, TinkerDash } from "@/ui/index";
 import TabCloseRightOutlineRounded from "@/ui/icons/TabCloseRightOutlineRounded";
 import BrowserUpdatedRounded from "@/ui/icons/BrowserUpdatedRounded";
@@ -67,21 +59,8 @@ const TAB_ORDER: TabId[] = [
   "Tinker",
 ];
 
-type TabBarSelected = NonNullable<ComponentProps<typeof TabBar>["selected"]>;
-
-const TAB_TO_SELECTED: Record<Exclude<TabId, "Connection">, TabBarSelected> = {
-  Server: "server",
-  Mods: "mods",
-  Files: "files",
-  World: "world",
-  Players: "players",
-  Console: "console",
-  Backups: "backups",
-  Tinker: "tinker",
-};
-
 export default function App() {
-  const { connection, clients } = useAgent();
+  const { connection } = useAgent();
 
   const [showOnboarding, setShowOnboarding] = useState<boolean>(
     () => !readPref<boolean>(ONBOARDING_DONE_KEY, false),
@@ -251,61 +230,55 @@ export default function App() {
     }
   };
 
-  const tabBarSelected: TabBarSelected =
-    tab === "Connection"
-      ? clients
-        ? "connection-connected"
-        : "connection-disconnected"
-      : TAB_TO_SELECTED[tab];
-
   return (
-    <UiContext.Provider
-      value={{
-        tab,
-        tabDirection,
-        chromeInAppLayout: !showOnboarding,
-        navigate,
-        openCreateServer: () => setDialog("create"),
-        openImportServer: () => setDialog("import"),
-        hasUpdate: Boolean(availableUpdate),
-        updateVersion: availableUpdate?.version ?? null,
-        isDownloadingUpdate,
-        triggerUpdateNow,
-      }}
-    >
-
-      <div
-        id="app-content"
-        className="flex flex-col overflow-y-auto overscroll-contain bg-[#0b0d10] no-scrollbar"
+    <TooltipProvider>
+      <UiContext.Provider
+        value={{
+          tab,
+          tabDirection,
+          chromeInAppLayout: !showOnboarding,
+          navigate,
+          openCreateServer: () => setDialog("create"),
+          openImportServer: () => setDialog("import"),
+          hasUpdate: Boolean(availableUpdate),
+          updateVersion: availableUpdate?.version ?? null,
+          isDownloadingUpdate,
+          triggerUpdateNow,
+        }}
       >
-            {showOnboarding ? (
-              <OnboardingFlow onComplete={handleOnboardingComplete} />
-            ) : (
-              <div className="flex w-full flex-col h-full items-start bg-[#0b0d10]">
-                <div className="sticky top-0 z-10 flex w-full flex-col items-start">
-                  <ConnectedHeader />
-                </div>
-                <div className="flex w-full grow shrink-0 basis-0 flex-col items-center bg-[#0b0d10] px-6 py-12 mobile:px-4 mobile:pt-6">
-                  <div className="flex w-full max-w-[1280px] flex-col items-center">
-                    <div className="flex w-full flex-col items-center">
-                      <TabBar selected={tabBarSelected} onNavigate={navigate} />
-                    </div>
-                    <DirectionAwareContent activeKey={tab} direction={tabDirection}>
-                      {tab === "Connection" ? (
-                        <Connection
-                          onNavigate={navigate}
-                          settings={connectionSettings}
-                          onSettingsChange={updateConnectionSettings}
-                        />
-                      ) : Page ? (
-                        <Page onNavigate={navigate} />
-                      ) : null}
-                    </DirectionAwareContent>
-                  </div>
+        {showOnboarding ? (
+          <div
+            id="app-content"
+            className="flex h-full flex-col overflow-y-auto overscroll-contain bg-[#0b0d10] no-scrollbar"
+          >
+            <OnboardingFlow onComplete={handleOnboardingComplete} />
+          </div>
+        ) : (
+          <SidebarProvider className="h-full overflow-hidden bg-[#0b0d10]">
+            <AppSidebar activeTab={tab} onNavigate={navigate} />
+            <SidebarInset className="flex h-full min-w-0 flex-col overflow-hidden bg-[#0b0d10]">
+              <SiteHeader currentTab={tab} />
+              <div
+                id="app-content"
+                className="flex-1 overflow-y-auto overscroll-contain bg-[#0b0d10] no-scrollbar"
+              >
+                <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center px-6 py-8 mobile:px-4 mobile:pt-6">
+                  <DirectionAwareContent activeKey={tab} direction={tabDirection}>
+                    {tab === "Connection" ? (
+                      <Connection
+                        onNavigate={navigate}
+                        settings={connectionSettings}
+                        onSettingsChange={updateConnectionSettings}
+                      />
+                    ) : Page ? (
+                      <Page onNavigate={navigate} />
+                    ) : null}
+                  </DirectionAwareContent>
                 </div>
               </div>
-            )}
-          </div>
+            </SidebarInset>
+          </SidebarProvider>
+        )}
 
       {/* Paint.NET-style 3-Option Update Modal */}
       <AnimatePresence>
@@ -395,5 +368,6 @@ export default function App() {
       <ImportServerDialog open={dialog === "import"} onClose={() => setDialog(null)} />
       <Toaster />
     </UiContext.Provider>
+    </TooltipProvider>
   );
 }

@@ -9,14 +9,15 @@ import { useUi } from "../lib/UiContext";
 import { twClassNames } from "@/ui/utils";
 import PlusSparkle from "@/ui/icons/PlusSparkle";
 import SignOut from "@/ui/icons/RoundLogOut";
-import User from "@/ui/icons/RoundPerson";
-import ChevronRight from "@/ui/icons/ChevronDown12Filled";
+import User from "@/ui/icons/RoundPerson";  
 import Check from "@/ui/icons/RoundCheck";
-import UserPlus from "@/ui/icons/RoundPersonAddAlt1";
 import Cloud from "@/ui/icons/TinkerCloud";
 import Login from "@/ui/icons/RoundLogIn";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { MoreVerticalIcon } from "@hugeicons/core-free-icons";
 import { Gear, RoundUpgrade } from "@/ui/index";
 import { onSettingsClick } from "@/ui/components/AppHeader/AppHeader";
+import RoundCompareArrows from "@/ui/icons/RoundCompareArrows";
 
 
 const Menu = SubframeCore.DropdownMenu;
@@ -27,6 +28,7 @@ export interface AccountMenuProps {
   knownAccounts: AccountProfile[];
   multipleAccounts: boolean;
   busy?: boolean;
+  variant?: "avatar" | "sidebar";
   onSignIn: () => void;
   onAddAccount: () => void;
   onSwitchAccount: (accountId: string) => void;
@@ -113,6 +115,7 @@ export function AccountMenu({
   knownAccounts,
   multipleAccounts,
   busy = false,
+  variant = "avatar",
   onSignIn,
   onAddAccount,
   onSwitchAccount,
@@ -125,33 +128,72 @@ export function AccountMenu({
 
   const signedIn = status === "signed-in" && account !== null;
   const label = signedIn ? `Account menu, signed in as ${account.name}` : "Account menu, not signed in";
+  const isSidebar = variant === "sidebar";
 
   return (
     <Menu.Root>
-      <Menu.Trigger
-        aria-label={label}
-        title={signedIn ? account.email : "Not signed in"}
-        className="group relative ml-1 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-[#2a3038] bg-[#1a1e23] outline-none transition-[border-color,transform] hover:border-[#3a414b] active:scale-95 focus-visible:border-[#22c55e] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:border-[#22c55e]"
-      >
-        {status === "loading" ? (
-          <span className="h-10 w-10 animate-pulse rounded-full bg-[#232830]" />
-        ) : (
-          <AccountAvatar account={signedIn ? account : null} size="lg" />
-        )}
+      {isSidebar ? (
+        <Menu.Trigger
+          aria-label={label}
+          title={signedIn ? account.email : "Not signed in"}
+          className="group relative flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2 text-left outline-none transition-colors hover:bg-[#1a1e23] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:bg-[#1d232b]"
+        >
+          <div className="relative flex-none">
+            {status === "loading" ? (
+              <span className="block h-8 w-8 animate-pulse rounded-full bg-[#232830]" />
+            ) : (
+              <AccountAvatar account={signedIn ? account : null} size="md" />
+            )}
+            {hasUpdate && (
+              <span
+                aria-label="1 update available"
+                className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#22c55e] font-['Inter'] text-[9px] font-[700] leading-none text-[#052e16] ring-2 ring-[#101317]"
+              >
+                1
+              </span>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate font-['Inter'] text-[13px] font-[600] text-[#ffffff]">
+              {signedIn ? account.name : status === "loading" ? "Checking account…" : "Not signed in"}
+            </span>
+            <span className="truncate font-['Inter'] text-[11px] font-[400] text-[#7a828e]">
+              {signedIn ? account.email : "Click to sign in"}
+            </span>
+          </div>
+        </Menu.Trigger>
+      ) : (
+        <Menu.Trigger
+          aria-label={label}
+          title={signedIn ? account.email : "Not signed in"}
+          className="group relative ml-1 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-[#2a3038] bg-[#1a1e23] outline-none transition-[border-color,transform] hover:border-[#3a414b] active:scale-95 focus-visible:border-[#22c55e] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:border-[#22c55e]"
+        >
+          {status === "loading" ? (
+            <span className="h-10 w-10 animate-pulse rounded-full bg-[#232830]" />
+          ) : (
+            <AccountAvatar account={signedIn ? account : null} size="lg" />
+          )}
 
-        {/* Apple-style bottom-right green circle badge */}
-        {hasUpdate && (
-          <span
-            aria-label="1 update available"
-            className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#22c55e] font-['Inter'] text-[11px] font-[700] leading-none text-[#052e16] ring-2 ring-[#111418]"
-          >
-            1
-          </span>
-        )}
-      </Menu.Trigger>
+          {/* Apple-style bottom-right green circle badge */}
+          {hasUpdate && (
+            <span
+              aria-label="1 update available"
+              className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#22c55e] font-['Inter'] text-[11px] font-[700] leading-none text-[#052e16] ring-2 ring-[#111418]"
+            >
+              1
+            </span>
+          )}
+        </Menu.Trigger>
+      )}
 
       <Menu.Portal>
-        <Menu.Content side="bottom" align="end" sideOffset={8} collisionPadding={12} className={`${contentClass} w-72`}>
+        <Menu.Content
+          side={isSidebar ? "right" : "bottom"}
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          className={`${contentClass} w-72`}
+        >
           {/* Account identity */}
           <Menu.Label className="flex items-center gap-3 px-2.5 pt-2 pb-2.5">
             <AccountAvatar account={signedIn ? account : null} size="lg" />
@@ -163,12 +205,6 @@ export function AccountMenu({
                 {signedIn ? account.email : "Sign in to use your Tinker account"}
               </span>
             </div>
-            {signedIn ? (
-              <span className="flex flex-none items-center gap-1 rounded-full border border-solid border-[#22c55e40] bg-[#0f2418] px-2 py-0.5 font-['Inter'] text-[11px] font-[600] leading-[16px] text-[#86efac]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-                Active
-              </span>
-            ) : null}
           </Menu.Label>
 
           {/* Update Tinker! Option (Shown when an update is pending/skipped) */}
@@ -197,11 +233,6 @@ export function AccountMenu({
           {signedIn ? (
             <Menu.Group>
               <Menu.Sub>
-                <Menu.SubTrigger className={itemClass}>
-                  <User className="flex-none text-[16px] text-[#7a828e]" />
-                  <span className="grow">Switch account</span>
-                  <ChevronRight className="flex-none text-[16px] text-[#7a828e]" />
-                </Menu.SubTrigger>
                 <Menu.Portal>
                   <Menu.SubContent sideOffset={6} alignOffset={-6} collisionPadding={12} className={`${contentClass} w-64`}>
                     <Menu.Label className="px-2.5 pt-1.5 pb-1 font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#7a828e]">
@@ -230,12 +261,11 @@ export function AccountMenu({
                 </Menu.Portal>
               </Menu.Sub>
               <Item
-                icon={<UserPlus />}
+                icon={<RoundCompareArrows />}
                 disabled={busy}
-                hint={multipleAccounts ? undefined : "Replaces current"}
                 onSelect={onAddAccount}
               >
-                Add account
+                Switch account
               </Item>
               <Item icon={<Gear />} onSelect={onSettingsClick}>
                 Settings

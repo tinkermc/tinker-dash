@@ -11,6 +11,7 @@ import { SelectField } from "@/ui/components/SelectField";
 import { Switch } from "@/ui/components/Switch";
 import { TabBar } from "@/ui/components/TabBar";
 import * as SubframeCore from "@subframe/core";
+
 import BaselineAutoFixHigh from "@/ui/icons/BaselineAutoFixHigh";
 import ChevronDown12Filled from "@/ui/icons/ChevronDown12Filled";
 import Curseforge from "@/ui/icons/Curseforge";
@@ -25,7 +26,7 @@ import RoundUpgrade from "@/ui/icons/RoundUpgrade";
 import Sort from "@/ui/icons/Sort";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ConnectedHeader, serverDetail } from "../components/ConnectedHeader";
-import { ServerGate } from "../components/PageStates";
+
 import { ServerType } from "../gen/tinker/v1/server_pb";
 import type { Mod } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "../lib/AgentContext";
@@ -273,6 +274,42 @@ function Mods({ onNavigate }: PageProps) {
   }
 
   async function installProject(project: ModrinthProject) {
+    notify.error(("Problem while installing " + project.title), installDisabledReason)
+    if (!clients || !server || installDisabledReason || installingProjectKey) return;
+
+    const projectKey = `${server.id}:${project.project_id}`;
+    setInstallingProjectKey(projectKey);
+    try {
+      const versionId = await findCompatibleModrinthVersion(
+        project.project_id,
+        server.version,
+      );
+      console.log(`[installProject] Found compatible version: ${versionId}`);
+
+      const result = await clients.servers.installMod({
+        serverId: server.id,
+        projectId: project.project_id,
+        versionId,
+      });
+      console.log(`[installProject] Installation completed for mod: ${result.mod?.name || project.title}`);
+      setInstalledProjectKeys((current) => new Set(current).add(projectKey));
+      notify.success(
+        `Installed ${result.mod?.name || project.title}`,
+        result.mod?.version ? `Version ${result.mod.version}` : undefined,
+      );
+
+      setModsRefreshKey((key) => key + 1);
+
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.error(`[installProject] Installation failed for ${project.title}:`, errorMsg);
+      notify.error(`Couldn't install ${project.title}`, errorMessage(error));
+    } finally {
+      setInstallingProjectKey(null);
+    }
+  }
+
+  async function removeProject(project: ModrinthProject) {
     if (!clients || !server || installDisabledReason || installingProjectKey) return;
 
     const projectKey = `${server.id}:${project.project_id}`;
@@ -301,36 +338,6 @@ function Mods({ onNavigate }: PageProps) {
       setInstallingProjectKey(null);
     }
   }
-
-  // async function removeProject(project: ModrinthProject) {
-  //   if (!clients || !server || installDisabledReason || installingProjectKey) return;
-
-  //   const projectKey = `${server.id}:${project.project_id}`;
-  //   setInstallingProjectKey(projectKey);
-  //   try {
-  //     const versionId = await findCompatibleModrinthVersion(
-  //       project.project_id,
-  //       server.version,
-  //     );
-  //     const result = await clients.servers.installMod({
-  //       serverId: server.id,
-  //       projectId: project.project_id,
-  //       versionId,
-  //     });
-  //     setInstalledProjectKeys((current) => new Set(current).add(projectKey));
-  //     notify.success(
-  //       `Installed ${result.mod?.name || project.title}`,
-  //       result.mod?.version ? `Version ${result.mod.version}` : undefined,
-  //     );
-
-  //     setModsRefreshKey((key) => key + 1);
-
-  //   } catch (error) {
-  //     notify.error(`Couldn't install ${project.title}`, errorMessage(error));
-  //   } finally {
-  //     setInstallingProjectKey(null);
-  //   }
-  // }
 
   useEffect(() => {
     let cancelled = false;
@@ -482,8 +489,7 @@ function Mods({ onNavigate }: PageProps) {
           </>
         }
       >
-        <ServerGate>
-          {running && server ? (
+        {running && server ? (
             <Banner
               icon={<RoundLock />}
               title="Server is running — stop it to add or remove mods"
@@ -526,7 +532,7 @@ function Mods({ onNavigate }: PageProps) {
                     ) : modsError ? (
                       <p role="alert">{modsError}</p>
                     ) : installedMods.length === 0 ? (
-                      <p className="text-[#c4c9d1]">No mods installed yet.</p>
+                      <p className="text-[#c4c9d1] text-center mx-auto mt-3">No mods installed yet.</p>
                     ) : (
                       installedMods.map((mod) => (
                         <ModListItem
@@ -541,7 +547,9 @@ function Mods({ onNavigate }: PageProps) {
                     )}
                   </div>
                   <div className="flex w-full items-center justify-center gap-0.5">
-                    <PrimaryButton text={"Show all " + installedMods.length + " mods"} color="gray" icon={<RoundOpenInNew />} onClick={() => setAllModsOpen(true)} />
+                    {installedMods.length > 0 && !modsError ? (
+                      <PrimaryButton text={"Show all " + installedMods.length + " mods"} color="gray" icon={<RoundOpenInNew />} onClick={() => setAllModsOpen(true)} />
+                    ) : null}
                   </div>
                 </div>
               </SectionCard>
@@ -786,7 +794,8 @@ function Mods({ onNavigate }: PageProps) {
                           installingProjectKey !== null
                         }
                         installDisabledReason={installDisabledReason}
-                        onInstall={() => void installProject(project)}
+                        onClick={() => void installProject(project)}
+                        onSecondaryClick={() => void notify.error("secondary click")}
                         projectUrl={`https://modrinth.com/mod/${encodeURIComponent(project.slug)}`}
                       />
                     );
@@ -816,7 +825,6 @@ function Mods({ onNavigate }: PageProps) {
               ) : null}
             </div>
           </div>
-        </ServerGate>
       </PageShell>
 
       <InstalledModsMenu

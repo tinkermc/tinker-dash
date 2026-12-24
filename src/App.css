@@ -316,3 +316,32 @@ div[data-tauri-decorum-tb] button#decorum-tb-close:hover::before {
     @apply font-sans;
   }
 }
+
+/* Tinker Dash dark surface overrides for shadcn sidebar & shell */
+.dark {
+  --background: #0b0d10;
+  --foreground: #f3f4f6;
+  --card: #111418;
+  --card-foreground: #f3f4f6;
+  --popover: #111418;
+  --popover-foreground: #f3f4f6;
+  --primary: #22c55e;
+  --primary-foreground: #052e16;
+  --secondary: #1a1e23;
+  --secondary-foreground: #f3f4f6;
+  --muted: #1a1e23;
+  --muted-foreground: #7a828e;
+  --accent: #1d232b;
+  --accent-foreground: #ffffff;
+  --border: #1f242b;
+  --input: #1f242b;
+  --ring: #2a3038;
+  --sidebar: #101317;
+  --sidebar-foreground: #e5e7eb;
+  --sidebar-primary: #22c55e;
+  --sidebar-primary-foreground: #052e16;
+  --sidebar-accent: #1d232b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1a1e23;
+  --sidebar-ring: #2a3038;
+}

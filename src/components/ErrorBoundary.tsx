@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div className="flex h-full w-full items-center justify-center bg-[#0b0d10] p-6 font-['Inter']">
         <div className="flex w-full max-w-[520px] flex-col items-start gap-4 rounded-xl border border-solid border-[#7f1d1d] bg-[#121519] p-6">
-          <span className="text-[18px] font-[700] leading-[24px] text-[#ffffff]">Dash ran into a problem</span>
+          <span className="text-[18px] font-[700] leading-[24px] text-[#ffffff]">Tinker ran into a problem</span>
           <span className="text-[14px] font-[400] leading-[20px] text-[#c4c9d1]">
             Your servers are fine: this only affects this window. Reload to carry on. If it keeps happening,
             send the message below to the Tinker team.

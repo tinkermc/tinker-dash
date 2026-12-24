@@ -6,6 +6,7 @@
 
 import React from "react";
 import BrowserUpdatedRounded from "../../icons/BrowserUpdatedRounded";
+import RoundCompareArrows from "../../icons/RoundCompareArrows";
 import TabCloseRightOutlineRounded from "../../icons/TabCloseRightOutlineRounded";
 import WarningBold from "../../icons/WarningBold";
 import * as SubframeUtils from "../../utils";
@@ -34,6 +35,9 @@ const IconSyncRoot = React.forwardRef<HTMLDivElement, IconSyncRootProps>(
         </div>
         <div className="flex flex-col items-start gap-2">
           <WarningBold className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]" />
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <RoundCompareArrows className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]" />
         </div>
         <div className="flex grow shrink-0 basis-0 flex-col items-start gap-2 px-2 py-2 group-hover/6364d96b:flex-row group-hover/6364d96b:justify-center">
           <span className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#171717]">

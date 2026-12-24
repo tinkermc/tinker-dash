@@ -27,6 +27,7 @@ export interface ModCardModFrameRootProps
   installDisabled?: boolean;
   installDisabledReason?: string;
   onInstall?: () => void;
+  onSecondaryClick?: () => void;
   projectUrl?: string;
   image?: string;
   className?: string;
@@ -47,6 +48,7 @@ const ModCardModFrameRoot = React.forwardRef<
     installDisabled = false,
     installDisabledReason,
     onInstall,
+    onSecondaryClick,
     projectUrl,
     image,
     className,

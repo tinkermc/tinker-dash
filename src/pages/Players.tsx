@@ -312,8 +312,8 @@ function Players({ onNavigate }: PageProps) {
                         description={
                           all.length === 0
                             ? running
-                              ? "Players show up when they join, or when you add them to the whitelist."
-                              : "Start the server to see who's online."
+                              ? "No player data found."
+                              : <PrimaryButton text="Invite" icon={<RoundPersonAddAlt1></RoundPersonAddAlt1>}></PrimaryButton>
                             : "Try another filter or search."
                         }
                       />

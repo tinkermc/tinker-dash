@@ -71,28 +71,27 @@ export function DirectionAwareContent({
   const { ref, height } = useMeasureHeight<HTMLDivElement>();
 
   return (
-    <MotionConfig transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}>
-      <motion.div
-        animate={smoothHeight ? { height } : undefined}
-        className={`relative w-full overflow-hidden ${className}`}
-      >
-        <div ref={ref} className="w-full">
-          <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-            <motion.div
-              key={activeKey}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="w-full"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </motion.div>
-    </MotionConfig>
+    <motion.div
+      initial={false}
+      animate={smoothHeight ? { height } : undefined}
+      transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+      className={`relative w-full overflow-auto ${className}`}
+    >
+      <div ref={ref} className="w-full">
+        <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+          <motion.div
+            key={activeKey}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="w-full"
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </motion.div>
   );
 }
 

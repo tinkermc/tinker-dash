@@ -45,13 +45,12 @@
         "installerIcon": "icons/stable/icon.ico",
         "uninstallerIcon": "icons/stable/icon.ico"
       }
-  }
+    }
+  },
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": [
-          "tinker-dash"
-        ]
+        "schemes": ["tinker-dash"]
       }
     },
     "updater": {

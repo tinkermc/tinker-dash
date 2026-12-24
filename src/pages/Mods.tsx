@@ -34,6 +34,7 @@ import { useSelectedServer } from "../lib/hooks";
 import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
 import { InstalledModsMenu } from "../components/InstalledModsDialog";
+import { InstallButton } from "@/ui/components/InstallButton";
 
 type ModrinthSort = "downloads" | "updated" | "newest";
 
@@ -525,7 +526,7 @@ function Mods({ onNavigate }: PageProps) {
                     ) : modsError ? (
                       <p role="alert">{modsError}</p>
                     ) : installedMods.length === 0 ? (
-                      <p>No mods installed yet.</p>
+                      <p className="text-[#c4c9d1]">No mods installed yet.</p>
                     ) : (
                       installedMods.map((mod) => (
                         <ModListItem
@@ -753,7 +754,7 @@ function Mods({ onNavigate }: PageProps) {
                   </div>
                 ) : null}
                 {!loading && !error && projects.length === 0 ? (
-                  <p className="text-sm text-[#9ca3af]">
+                  <p className="text-sm text-[#c4c9d1]">
                     No mods found. Try another search or category.
                   </p>
                 ) : null}
@@ -794,6 +795,14 @@ function Mods({ onNavigate }: PageProps) {
               </div>
                 {projects.length > 0 && projects.length < totalHits ? (
                 <div className="flex justify-center w-full items-center ">
+                              <InstallButton
+              className=""
+              tooltip=""
+              text="text"
+              state="notinstalled"
+              title="nope"
+              onClick={() => void notify.error("error")}
+            />
                   <PrimaryButton
                     className="w-30"
                     icon={<RoundMoreHoriz />}

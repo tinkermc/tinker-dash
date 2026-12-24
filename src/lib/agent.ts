@@ -3,6 +3,7 @@
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { AgentService } from "../gen/tinker/v1/agent_pb";
+import { FileService } from "../gen/tinker/v1/file_pb";
 import { ServerService, ServerType } from "../gen/tinker/v1/server_pb";
 import { readPref, writePref } from "./prefs";
 
@@ -72,6 +73,7 @@ export function makeClients(connection: AgentConnection) {
   return {
     agent: createClient(AgentService, transport),
     servers: createClient(ServerService, transport),
+    files: createClient(FileService, transport),
   };
 }
 

@@ -4,6 +4,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { ConnectedHeader } from "./components/ConnectedHeader";
 import { DirectionAwareContent } from "./components/DirectionAwareTabs";
 import { CreateServerDialog, ImportServerDialog } from "./components/ServerDialogs";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "@/ui/components/ui/context-menu";
 import { useAgent } from "./lib/AgentContext";
 import { loadAutoConnect, saveAutoConnect } from "./lib/agent";
 import { Toaster } from "./lib/notify";
@@ -222,7 +233,6 @@ export default function App() {
     );
     setTab(next);
     writePref(LAST_TAB_KEY, next);
-    document.getElementById("app-content")?.scrollTo({ top: 0 });
   };
 
   const updateConnectionSettings = (settings: ConnectionSettings) => {
@@ -263,35 +273,39 @@ export default function App() {
         triggerUpdateNow,
       }}
     >
-      <div id="app-content" className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#0b0d10]">
-        {showOnboarding ? (
-          <OnboardingFlow onComplete={handleOnboardingComplete} />
-        ) : (
-          <div className="flex min-h-full w-full flex-col items-start bg-[#0b0d10]">
-            <div className="sticky top-0 z-10 flex w-full flex-col items-start">
-              <ConnectedHeader />
-            </div>
-            <div className="flex w-full grow shrink-0 basis-0 flex-col items-center bg-[#0b0d10] px-6 py-12 mobile:px-4 mobile:pt-6">
-              <div className="flex w-full max-w-[1280px] flex-col items-center">
-                <div className="flex w-full flex-col items-center">
-                  <TabBar selected={tabBarSelected} onNavigate={navigate} />
+
+      <div
+        id="app-content"
+        className="flex flex-col overflow-y-auto overscroll-contain bg-[#0b0d10] no-scrollbar"
+      >
+            {showOnboarding ? (
+              <OnboardingFlow onComplete={handleOnboardingComplete} />
+            ) : (
+              <div className="flex w-full flex-col h-full items-start bg-[#0b0d10]">
+                <div className="sticky top-0 z-10 flex w-full flex-col items-start">
+                  <ConnectedHeader />
                 </div>
-                <DirectionAwareContent activeKey={tab} direction={tabDirection} smoothHeight={true}>
-                  {tab === "Connection" ? (
-                    <Connection
-                      onNavigate={navigate}
-                      settings={connectionSettings}
-                      onSettingsChange={updateConnectionSettings}
-                    />
-                  ) : Page ? (
-                    <Page onNavigate={navigate} />
-                  ) : null}
-                </DirectionAwareContent>
+                <div className="flex w-full grow shrink-0 basis-0 flex-col items-center bg-[#0b0d10] px-6 py-12 mobile:px-4 mobile:pt-6">
+                  <div className="flex w-full max-w-[1280px] flex-col items-center">
+                    <div className="flex w-full flex-col items-center">
+                      <TabBar selected={tabBarSelected} onNavigate={navigate} />
+                    </div>
+                    <DirectionAwareContent activeKey={tab} direction={tabDirection}>
+                      {tab === "Connection" ? (
+                        <Connection
+                          onNavigate={navigate}
+                          settings={connectionSettings}
+                          onSettingsChange={updateConnectionSettings}
+                        />
+                      ) : Page ? (
+                        <Page onNavigate={navigate} />
+                      ) : null}
+                    </DirectionAwareContent>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
           </div>
-        )}
-      </div>
 
       {/* Paint.NET-style 3-Option Update Modal */}
       <AnimatePresence>
@@ -310,67 +324,66 @@ export default function App() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="flex w-full max-w-[440px] flex-col items-start rounded-2xl border border-solid border-[#1f242b] bg-[#111418] shadow-[0px_24px_64px_1px_#000000]"
             >
-    {/* Header */}
-    <div className="flex w-full flex-col gap-4 border-b border-solid border-[#1f242b] px-6 py-4">
-      <div className="flex w-full items-center gap-3">
-        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-[#123321]">
-          <TinkerDash className="font-['Inter'] text-[18px] font-[400] leading-[27px] text-[#22c55e]" />
-        </div>
-        <h2 className="grow shrink-0 basis-0 font-['Inter'] text-[20px] font-[700] leading-[28px] text-[#ffffff]">
-          Update available (v{availableUpdate.version})
-        </h2>
-      </div>
-      <Banner
-        title="Updates are highly recommended"
-        icon={<WarningBold/>}
-        description="Outdated versions of Tinker can be unstable, especially if your Tinker Agent is on a newer version. Data loss or major errors could occur if you do not update."
-        variant="error"
-      />
-    </div>
+              {/* Header */}
+              <div className="flex w-full flex-col gap-4 border-b border-solid border-[#1f242b] px-6 py-4">
+                <div className="flex w-full items-center gap-3">
+                  <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-[#123321]">
+                    <TinkerDash className="font-['Inter'] text-[18px] font-[400] leading-[27px] text-[#22c55e]" />
+                  </div>
+                  <h2 className="grow shrink-0 basis-0 font-['Inter'] text-[20px] font-[700] leading-[28px] text-[#ffffff]">
+                    Update available (v{availableUpdate.version})
+                  </h2>
+                </div>
+                <Banner
+                  title="Updates are highly recommended"
+                  icon={<WarningBold />}
+                  description="Outdated versions of Tinker can be unstable, especially if your Tinker Agent is on a newer version. Data loss or major errors could occur if you do not update."
+                  variant="error"
+                />
+              </div>
 
-    {/* Body */}
-    <div className="flex w-full flex-col items-start gap-4 px-6 py-5">
+              {/* Body */}
+              <div className="flex w-full flex-col items-start gap-4 px-6 py-5">
+                {availableUpdate.body && (
+                  <p className="max-h-36 w-full overflow-y-auto whitespace-pre-line font-['Inter'] text-[14px] leading-[20px] text-[#7a828e]">
+                    {availableUpdate.body}
+                  </p>
+                )}
 
-      {availableUpdate.body && (
-        <p className="max-h-36 w-full overflow-y-auto whitespace-pre-line font-['Inter'] text-[14px] leading-[20px] text-[#7a828e]">
-          {availableUpdate.body}
-        </p>
-      )}
+                {/* Action Buttons */}
+                <div className="mt-1 flex w-full flex-col gap-2.5">
+                  <PrimaryButton
+                    onClick={triggerUpdateNow}
+                    disabled={isDownloadingUpdate}
+                    color="green"
+                    icon={<BrowserUpdatedRounded />}
+                    size="lg"
+                    text={isDownloadingUpdate ? "Downloading update..." : "Update now"}
+                  />
 
-      {/* Action Buttons */}
-      <div className="mt-1 flex w-full flex-col gap-2.5">
-        <PrimaryButton
-          onClick={triggerUpdateNow}
-          disabled={isDownloadingUpdate}
-          color="green"
-          icon={<BrowserUpdatedRounded/>}
-          size="lg"
-          text={isDownloadingUpdate ? "Downloading update..." : "Update now"}
-        />
+                  <PrimaryButton
+                    onClick={handleUpdateWhenClosing}
+                    disabled={isDownloadingUpdate}
+                    color="gray-success"
+                    icon={<TabCloseRightOutlineRounded />}
+                    size="lg"
+                    text="Update on Exit"
+                  />
 
-        <PrimaryButton
-          onClick={handleUpdateWhenClosing}
-          disabled={isDownloadingUpdate}
-          color="gray-success"
-          icon= {<TabCloseRightOutlineRounded />}
-          size="lg"
-          text="Update on Exit"
-        />
+                  <div className="my-1 h-[1px] w-full bg-[#1f242b]" />
 
-        <div className="my-1 h-[1px] w-full bg-[#1f242b]" />
-
-        <PrimaryButton
-          onClick={handleSkipUpdate}
-          disabled={isDownloadingUpdate}
-          color="transparent-whitetext"
-          icon= {<OutlineCancel />}
-          size="md"
-          text="Skip (not recommended)"
-        />
-      </div>
-    </div>
-  </motion.div>
-</motion.div>
+                  <PrimaryButton
+                    onClick={handleSkipUpdate}
+                    disabled={isDownloadingUpdate}
+                    color="transparent-whitetext"
+                    icon={<OutlineCancel />}
+                    size="md"
+                    text="Skip (not recommended)"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 

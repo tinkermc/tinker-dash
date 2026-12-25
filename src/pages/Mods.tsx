@@ -284,14 +284,13 @@ function Mods({ onNavigate }: PageProps) {
         project.project_id,
         server.version,
       );
-      console.log(`[installProject] Found compatible version: ${versionId}`);
 
       const result = await clients.servers.installMod({
         serverId: server.id,
         projectId: project.project_id,
         versionId,
       });
-      console.log(`[installProject] Installation completed for mod: ${result.mod?.name || project.title}`);
+
       setInstalledProjectKeys((current) => new Set(current).add(projectKey));
       notify.success(
         `Installed ${result.mod?.name || project.title}`,
@@ -341,17 +340,17 @@ function Mods({ onNavigate }: PageProps) {
 
   useEffect(() => {
     let cancelled = false;
-  
+
     async function loadInstalledMods() {
       if (!clients || !server) {
         setInstalledMods([]);
         setModsLoading(false);
         return;
       }
-  
+
       setModsLoading(true);
       setModsError(null);
-  
+
       try {
         const response = await clients.servers.listMods({
           serverId: server.id,
@@ -372,9 +371,9 @@ function Mods({ onNavigate }: PageProps) {
         if (!cancelled) setModsLoading(false);
       }
     }
-  
+
     void loadInstalledMods();
-  
+
     return () => {
       cancelled = true;
     };

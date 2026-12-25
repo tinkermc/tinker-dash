@@ -30,7 +30,7 @@ import { useAgent } from "../lib/AgentContext";
 import { ACCOUNT_CAPABILITIES, useAccount } from "../lib/account";
 import type { TabId } from "../pages/types";
 import { AccountMenu } from "./AccountMenu";
-import { useHostStats, useNow, useSelectedServer } from "../lib/hooks";
+import { useSelectedServer } from "../lib/hooks";
 
 type NavItem = {
   id: TabId;
@@ -55,25 +55,37 @@ const SYSTEM_NAV_ITEMS: NavItem[] = [
 
 function useAppBranding() {
   const [icon, setIcon] = useState(stableIcon);
-  const [badgeText, setBadgeText] = useState<string | null>(null);
+  const [releaseChannel, setReleaseChannel] = useState<string | null>(null);
+  const [version, setVersion] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     getIdentifier().then((id) => {
       if (!active) return;
+
+
       if (id.endsWith(".beta")) {
         setIcon(betaIcon);
+        setReleaseChannel("beta")
         getVersion().then((v) => {
-          if (active) setBadgeText(`BETA ${v}`);
+          if (active) setVersion(v);
         });
+
+
       } else if (id.endsWith(".dev")) {
         setIcon(betaIcon);
+        setReleaseChannel("dev")
         getVersion().then((v) => {
-          if (active) setBadgeText(`DEV ${v}`);
+          if (active) setVersion(v);
         });
+
+
       } else {
         setIcon(stableIcon);
-        setBadgeText(null);
+        setReleaseChannel("")
+        getVersion().then((v) => {
+          if (active) setVersion(v);
+        });
       }
     });
     return () => {
@@ -81,7 +93,7 @@ function useAppBranding() {
     };
   }, []);
 
-  return { icon, badgeText };
+  return { icon, releaseChannel, version };
 }
 
 export interface AppSidebarProps {
@@ -92,7 +104,7 @@ export interface AppSidebarProps {
 export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
   const { status } = useAgent();
   const account = useAccount();
-  const { icon, badgeText } = useAppBranding();
+  const { icon, releaseChannel, version } = useAppBranding();
   const isMac = platform() === "macos";
   const connected = status === "connected";
   const { server } = useSelectedServer();
@@ -101,14 +113,14 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
     <Sidebar collapsible="none" className="border-r border-[#1a1e23] bg-[#101317]">
       <SidebarHeader
         data-tauri-drag-region
-        className={`h-[60px] justify-center border-b border-[#1a1e23] px-3 ${isMac ? "pt-6" : ""}`}
+        className={`h-[60px] justify-center border-b border-[#1a1e23] px-3 ${isMac ? "pl-18" : ""}`}
       >
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               tooltip="Tinker"
-              className="no-drag hover:bg-[#101317] active:bg-[#101317]"
+              className="no-drag hover:bg-[FFFFFF00] active:bg-[FFFFFF00]"
             >
               <img
                 src={icon}
@@ -119,9 +131,9 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
                 <span className="truncate font-['Inter'] text-[18px] font-bold tracking-tight text-white">
                   Tinker
                 </span>
-                {badgeText ? (
-                  <StatusPill variant="option-1" size="sm" label={badgeText} hideDot />
-                ) : null}
+                <span className="truncate font-['Inter'] text-[12px] font-bold tracking-tight text-white opacity-50">
+                  {String(releaseChannel).slice(0,1).toUpperCase() + String(version)}
+                </span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -130,7 +142,7 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
 
       <SidebarContent className="px-1.5 py-2">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-[#7a828e]">
+          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-[#7a828e] select-none">
             System
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -162,12 +174,12 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        
+
         <SidebarSeparator className="mx-2 my-1 bg-[#1a1e23]" />
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-[#7a828e]">
-            {server?.name}
+          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-[#7a828e] select-none">
+            {server?.name || "SERVER"}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">

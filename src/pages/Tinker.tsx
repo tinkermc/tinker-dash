@@ -42,7 +42,7 @@ function Tinker({ onNavigate }: PageProps) {
       <PageShell
         header={<ConnectedHeader />}
         tabs={<TabBar selected="tinker" onNavigate={onNavigate} />}
-        title="Users & roles"
+        title="Tinker"
         subtitle="Manage who can access this dashboard and what they can do."
         actions={
           <>
@@ -311,7 +311,7 @@ function Tinker({ onNavigate }: PageProps) {
                 <div className="flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-dashed border-[#3b2a5c] bg-[#0b0d10] px-3 opacity-70">
                   <RoundLock className="font-['Inter'] text-[16px] font-[400] leading-[16px] text-[#7a828e]" />
                   <span className="grow shrink-0 basis-0 whitespace-nowrap font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#7a828e] truncate">
-                    tinkerdash.app/join/••••-••••
+                    api.tinkermc.com/join/*****
                   </span>
                 </div>
                 <div className="flex w-full items-start gap-2">

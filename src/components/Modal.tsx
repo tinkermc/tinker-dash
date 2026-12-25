@@ -28,7 +28,7 @@ export function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="z-60 flex h-full w-full items-center justify-center overflow-y-auto bg-[#000000b3] p-4"
+            className="fixed inset-0 z-60 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
           >
             <SubframeCore.Dialog.Content asChild>
               <motion.div

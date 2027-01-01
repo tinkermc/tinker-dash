@@ -54,7 +54,7 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/6bd79237 flex w-[480px] flex-col items-start rounded-2xl border border-solid border-[#1f242b] bg-[#111418] shadow-[0px_24px_64px_0px_#000000b3] mobile:w-full",
+          "group/6bd79237 flex w-[480px] flex-col items-start rounded-2xl border border-solid border-stroke bg-card shadow-[0px_24px_64px_0px_#000000b3] mobile:w-full",
           className
         )}
         ref={ref}
@@ -63,17 +63,17 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
         <div className="flex w-full items-start gap-3 px-5 pt-5 pb-4">
           <div
             className={SubframeUtils.twClassNames(
-              "flex h-10 w-10 flex-none items-center justify-center rounded-[10px] border border-solid border-[#22c55e80] bg-[#0f2418]",
+              "flex h-10 w-10 flex-none items-center justify-center rounded-[10px] border border-solid border-brand/50 bg-success-soft",
               {
-                "border border-solid border-[#3b82f680] bg-[#0f1a2e]":
+                "border border-solid border-info-alt/50 bg-info-muted":
                   shellColor === "blue",
-                "border border-solid border-[#a855f780] bg-[#1f1430]":
+                "border border-solid border-purple/50 bg-purple-soft":
                   shellColor === "purple",
-                "border border-solid border-[#ef444480] bg-[#2a1215]":
+                "border border-solid border-danger/50 bg-danger-soft":
                   shellColor === "red" || shellColor === "gray-dangerous",
-                "border border-solid border-[#f59e0b80] bg-[#2a1f0a]":
+                "border border-solid border-warning/50 bg-warning-soft":
                   shellColor === "gray-warning",
-                "border border-solid border-[#2a3038] bg-[#1a1e23]":
+                "border border-solid border-stroke-strong bg-hover":
                   shellColor === "gray" || shellColor === "gray-transparent",
               }
             )}
@@ -109,7 +109,7 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
               </span>
             ) : null}
           </div>
-          <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] hover:border-[#3a414b]">
+          <div className="cursor-pointer disabled:cursor-not-allowed flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-app hover:border-stroke-hover">
             <XBold className="font-['Inter'] text-[16px] font-[400] leading-[16px] text-[#aeb4bd]" />
           </div>
         </div>
@@ -119,7 +119,7 @@ const DialogShellRoot = React.forwardRef<HTMLDivElement, DialogShellRootProps>(
           </div>
         ) : null}
         {footer ? (
-          <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-[#1f242b] px-5 py-4">
+          <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-stroke px-5 py-4">
             {footer}
           </div>
         ) : null}

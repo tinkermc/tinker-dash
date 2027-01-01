@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { getIdentifier, getVersion } from "@tauri-apps/api/app";
-import { platform } from "@tauri-apps/plugin-os";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +14,6 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "@/ui/components/ui/sidebar";
-import { StatusPill } from "@/ui/components/StatusPill";
 import RoundCompass from "@/ui/icons/RoundCompass";
 import RoundFolderCopy from "@/ui/icons/RoundFolderCopy";
 import RoundLayers from "@/ui/icons/RoundLayers";
@@ -28,6 +27,7 @@ import stableIcon from "../assets/icons/resources/transparents/stable.png";
 import betaIcon from "../assets/icons/resources/transparents/beta.png";
 import { useAgent } from "../lib/AgentContext";
 import { ACCOUNT_CAPABILITIES, useAccount } from "../lib/account";
+import { getPlatform } from "../lib/platform";
 import type { TabId } from "../pages/types";
 import { AccountMenu } from "./AccountMenu";
 import { useSelectedServer } from "../lib/hooks";
@@ -36,16 +36,17 @@ type NavItem = {
   id: TabId;
   label: string;
   icon: ComponentType<{ className?: string }>;
+  permission?: string;
 };
 
 const SERVER_NAV_ITEMS: NavItem[] = [
-  { id: "Server", label: "Server", icon: RoundServerX1 },
-  { id: "Console", label: "Console", icon: RoundTerminal },
-  { id: "Players", label: "Players", icon: RoundPeople },
-  { id: "Mods", label: "Mods", icon: RoundCompass },
-  { id: "Files", label: "Files", icon: RoundFolderCopy },
-  { id: "World", label: "World", icon: RoundLayers },
-  { id: "Backups", label: "Backups", icon: RoundSaveAll },
+  { id: "Server", label: "Server", icon: RoundServerX1, permission: "servers.view" },
+  { id: "Console", label: "Console", icon: RoundTerminal, permission: "servers.console.view" },
+  { id: "Players", label: "Players", icon: RoundPeople, permission: "servers.console.view" },
+  { id: "Mods", label: "Mods", icon: RoundCompass, permission: "mods.view" },
+  { id: "Files", label: "Files", icon: RoundFolderCopy, permission: "files.view" },
+  { id: "World", label: "World", icon: RoundLayers, permission: "servers.console.view" },
+  { id: "Backups", label: "Backups", icon: RoundSaveAll, permission: "servers.view" },
 ];
 
 const SYSTEM_NAV_ITEMS: NavItem[] = [
@@ -55,39 +56,34 @@ const SYSTEM_NAV_ITEMS: NavItem[] = [
 
 function useAppBranding() {
   const [icon, setIcon] = useState(stableIcon);
-  const [releaseChannel, setReleaseChannel] = useState<string | null>(null);
-  const [version, setVersion] = useState<string | null>(null);
+  const [releaseChannel, setReleaseChannel] = useState("");
+  const [version, setVersion] = useState("");
 
   useEffect(() => {
+    if (!isTauri()) return;
     let active = true;
-    getIdentifier().then((id) => {
-      if (!active) return;
+    getIdentifier()
+      .then(async (id) => {
+        if (!active) return;
 
-
-      if (id.endsWith(".beta")) {
-        setIcon(betaIcon);
-        setReleaseChannel("beta")
-        getVersion().then((v) => {
-          if (active) setVersion(v);
-        });
-
-
-      } else if (id.endsWith(".dev")) {
-        setIcon(betaIcon);
-        setReleaseChannel("dev")
-        getVersion().then((v) => {
-          if (active) setVersion(v);
-        });
-
-
-      } else {
+        if (id.endsWith(".beta")) {
+          setIcon(betaIcon);
+          setReleaseChannel("beta");
+        } else if (id.endsWith(".dev")) {
+          setIcon(betaIcon);
+          setReleaseChannel("dev");
+        } else {
+          setIcon(stableIcon);
+          setReleaseChannel("");
+        }
+        const v = await getVersion();
+        if (active) setVersion(v);
+      })
+      .catch(() => {
+        if (!active) return;
         setIcon(stableIcon);
-        setReleaseChannel("")
-        getVersion().then((v) => {
-          if (active) setVersion(v);
-        });
-      }
-    });
+        setReleaseChannel("");
+      });
     return () => {
       active = false;
     };
@@ -102,18 +98,19 @@ export interface AppSidebarProps {
 }
 
 export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
-  const { status } = useAgent();
+  const { status, can } = useAgent();
+  const visibleServerNav = SERVER_NAV_ITEMS.filter((item) => !item.permission || can(item.permission));
   const account = useAccount();
   const { icon, releaseChannel, version } = useAppBranding();
-  const isMac = platform() === "macos";
+  const isMac = getPlatform() === "macos";
   const connected = status === "connected";
   const { server } = useSelectedServer();
 
   return (
-    <Sidebar collapsible="none" className="border-r border-[#1a1e23] bg-[#101317]">
+    <Sidebar collapsible="none" className="border-r border-stroke-subtle bg-header">
       <SidebarHeader
         data-tauri-drag-region
-        className={`h-[60px] justify-center border-b border-[#1a1e23] px-3 ${isMac ? "pl-18" : ""}`}
+        className={`h-[60px] justify-center border-b border-stroke-subtle px-3 ${isMac ? "pl-18" : ""}`}
       >
         <SidebarMenu>
           <SidebarMenuItem>
@@ -131,7 +128,7 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
                 <span className="truncate font-['Inter'] text-[18px] font-bold tracking-tight text-white">
                   Tinker
                 </span>
-                <span className="truncate font-['Inter'] text-[12px] font-bold tracking-tight text-white opacity-50">
+                <span className="truncate font-['Inter'] text-[12px] tracking-tight text-white opacity-50">
                   {String(releaseChannel).slice(0,1).toUpperCase() + String(version)}
                 </span>
               </div>
@@ -156,14 +153,14 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
                       isActive={isActive}
                       tooltip={item.label}
                       onClick={() => onNavigate(item.id)}
-                      className="h-9 rounded-lg px-2.5 text-[13px] font-medium text-[#9aa2ae] transition-colors hover:bg-[#1a1e23] hover:text-white data-active:bg-[#1d232b] data-active:text-white"
+                      className="select-none h-9 rounded-lg px-2.5 text-[13px] font-medium text-[#9aa2ae] transition-colors hover:bg-hover hover:text-white data-active:bg-nav-active data-active:text-white"
                     >
                       <Icon className="size-4 shrink-0" />
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.id === "Connection" ? (
                         <span
                           className={`size-2 shrink-0 rounded-full group-data-[collapsible=icon]:hidden ${
-                            connected ? "bg-[#22c55e]" : "bg-[#6b7280]"
+                            connected ? "bg-brand" : "bg-gray"
                           }`}
                         />
                       ) : null}
@@ -175,7 +172,7 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator className="mx-2 my-1 bg-[#1a1e23]" />
+        <SidebarSeparator className="mx-2 my-1 bg-hover" />
 
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-[#7a828e] select-none">
@@ -183,7 +180,7 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {SERVER_NAV_ITEMS.map((item) => {
+              {visibleServerNav.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
                 return (
@@ -192,7 +189,7 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
                       isActive={isActive}
                       tooltip={item.label}
                       onClick={() => onNavigate(item.id)}
-                      className="h-9 rounded-lg px-2.5 text-[13px] font-medium text-[#9aa2ae] transition-colors hover:bg-[#1a1e23] hover:text-white data-active:bg-[#1d232b] data-active:text-white"
+                      className="select-none h-9 rounded-lg px-2.5 text-[13px] font-medium text-[#9aa2ae] transition-colors hover:bg-hover hover:text-white data-active:bg-nav-active data-active:text-white"
                     >
                       <Icon className="size-4 shrink-0" />
                       <span>{item.label}</span>
@@ -205,7 +202,7 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-[#1a1e23] p-2">
+      <SidebarFooter className="border-t border-stroke-subtle p-2">
         <AccountMenu
           variant="sidebar"
           status={account.status}

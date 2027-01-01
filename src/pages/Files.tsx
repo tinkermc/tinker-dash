@@ -1,5 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
-import { Banner } from "@/ui/components/Banner";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
+import {
+  ContextMenu,
+  type ContextMenuEntry,
+  type ContextMenuHeader,
+} from "@/ui/components/ContextMenu";
 import { EmptyState } from "@/ui/components/EmptyState";
 import { ExplorerItem } from "@/ui/components/ExplorerItem";
 import { IconButton } from "@/ui/components/IconButton";
@@ -7,8 +20,11 @@ import { Loader } from "@/ui/components/Loader";
 import { PageShell } from "@/ui/components/PageShell";
 import { PrimaryButton } from "@/ui/components/PrimaryButton";
 import { TabBar } from "@/ui/components/TabBar";
+import FolderOpenRounded from "@/ui/icons/FolderOpenRounded";
 import FolderRounded from "@/ui/icons/FolderRounded";
+import OutlineContentCopy from "@/ui/icons/OutlineContentCopy";
 import RoundAdd from "@/ui/icons/RoundAdd";
+import RoundArrowBack from "@/ui/icons/RoundArrowBack";
 import RoundDelete from "@/ui/icons/RoundDelete";
 import RoundInsertDriveFile from "@/ui/icons/RoundInsertDriveFile";
 import RoundModeEditOutline from "@/ui/icons/RoundModeEditOutline";
@@ -22,9 +38,14 @@ import { usePrompt } from "../components/PromptDialog";
 import type { FileEntry } from "../gen/tinker/v1/file_pb";
 import { errorMessage } from "../lib/agent";
 import { useAgent } from "../lib/AgentContext";
+import { copyText } from "../lib/external";
 import { useSelectedServer } from "../lib/hooks";
 import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
+
+const CodeEditor = lazy(() =>
+  import("../components/CodeEditor").then((mod) => ({ default: mod.CodeEditor })),
+);
 
 function sortEntries(entries: FileEntry[]): FileEntry[] {
   return [...entries].sort((a, b) => {
@@ -45,6 +66,14 @@ function parentPath(fullPath: string): string {
 function baseName(fullPath: string): string {
   const idx = fullPath.lastIndexOf("/");
   return idx === -1 ? fullPath : fullPath.slice(idx + 1);
+}
+
+function relativePathOf(fullPath: string, serverRoot: string): string {
+  if (!serverRoot) return fullPath;
+  if (fullPath === serverRoot) return "";
+  return fullPath.startsWith(`${serverRoot}/`)
+    ? fullPath.slice(serverRoot.length + 1)
+    : fullPath;
 }
 
 function formatBytes(size: bigint): string {
@@ -113,12 +142,10 @@ function clampDepth(depth: number): TreeDepth {
 }
 
 function Files({ onNavigate }: PageProps) {
-  const { clients, pending, restartServer } = useAgent();
+  const { clients, can } = useAgent();
   const { server } = useSelectedServer();
   const [prompt, ask] = usePrompt();
 
-  const running = server?.running ?? false;
-  const action = server ? pending[server.id] : undefined;
   const serverRoot = server?.id ?? "";
 
   const [childrenByPath, setChildrenByPath] = useState<Record<string, FileEntry[]>>({});
@@ -136,6 +163,7 @@ function Files({ onNavigate }: PageProps) {
   const [cursor, setCursor] = useState({ line: 1, col: 1 });
 
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadTargetDirRef = useRef<string | null>(null);
   const hasUnsavedChanges = selectedPath !== null && content !== originalContent;
 
   const loadDirectory = useCallback(
@@ -168,14 +196,22 @@ function Files({ onNavigate }: PageProps) {
     setContent("");
     setSearch("");
     setActiveDir(serverRoot);
-    if (serverRoot && clients) {
+    if (serverRoot && clients && can("files.view")) {
       void loadDirectory(serverRoot);
     }
-  }, [serverRoot, clients, loadDirectory]);
+  }, [serverRoot, clients, loadDirectory, can]);
 
   const openFileNow = useCallback(
-    async (filePath: string, entry?: FileEntry) => {
+    async (
+      filePath: string,
+      entry?: FileEntry,
+      options?: { keepActiveDir?: boolean },
+    ) => {
       if (!clients) return;
+      if (!can("files.read")) {
+        notify.error("You don't have permission", "Your role needs the Read files permission.");
+        return;
+      }
       setLoadingFile(true);
       try {
         const res = await clients.files.readFile({ path: filePath });
@@ -184,14 +220,16 @@ function Files({ onNavigate }: PageProps) {
         setOriginalContent(res.content);
         setContent(res.content);
         setCursor({ line: 1, col: 1 });
-        setActiveDir(parentPath(filePath) || serverRoot);
+        if (!options?.keepActiveDir) {
+          setActiveDir(parentPath(filePath) || serverRoot);
+        }
       } catch (err) {
         notify.error("Couldn't open file", errorMessage(err));
       } finally {
         setLoadingFile(false);
       }
     },
-    [clients, serverRoot],
+    [clients, serverRoot, can],
   );
 
   const handleSelectFile = useCallback(
@@ -203,6 +241,11 @@ function Files({ onNavigate }: PageProps) {
           description: `You have unsaved edits in ${baseName(selectedPath!)}. Opening ${baseName(filePath)} will discard them.`,
           confirmText: "Discard & Open",
           confirmColor: "gray-warning",
+          typeToConfirm: {
+            phrase: baseName(selectedPath!),
+            title: "Type the file name to confirm",
+            helper: `Type ${baseName(selectedPath!)} exactly to discard its unsaved edits.`,
+          },
           onConfirm: () => {
             void openFileNow(filePath, entry);
           },
@@ -228,6 +271,10 @@ function Files({ onNavigate }: PageProps) {
 
   const handleSave = useCallback(async () => {
     if (!clients || !selectedPath || !hasUnsavedChanges || saving) return;
+    if (!can("files.write")) {
+      notify.error("You don't have permission", "Your role needs the Edit files permission.");
+      return;
+    }
     setSaving(true);
     try {
       await clients.files.writeFile({ path: selectedPath, content });
@@ -240,12 +287,28 @@ function Files({ onNavigate }: PageProps) {
     } finally {
       setSaving(false);
     }
-  }, [clients, content, hasUnsavedChanges, loadDirectory, saving, selectedPath]);
+  }, [can, clients, content, hasUnsavedChanges, loadDirectory, saving, selectedPath]);
+
+  const copyToClipboard = useCallback(
+    async (value: string, title: string, description?: string) => {
+      try {
+        await copyText(value);
+        notify.success(title, description);
+      } catch (err) {
+        notify.error("Couldn't copy", errorMessage(err));
+      }
+    },
+    [],
+  );
 
   const handleCreate = useCallback(
-    (isDirectory: boolean) => {
+    (isDirectory: boolean, overrideDir?: string) => {
       if (!clients || !serverRoot) return;
-      const targetDir = activeDir || serverRoot;
+      if (!can("files.create")) {
+        notify.error("You don't have permission", "Your role needs the Create files permission.");
+        return;
+      }
+      const targetDir = overrideDir ?? (activeDir || serverRoot);
       const relDir = targetDir === serverRoot ? "" : targetDir.slice(serverRoot.length + 1);
       ask({
         title: isDirectory ? "New folder" : "New file",
@@ -261,21 +324,29 @@ function Files({ onNavigate }: PageProps) {
           const cleanName = name.replace(/^[/\\]+/, "");
           const fullPath = joinPath(targetDir, cleanName);
           await clients.files.createFile({ path: fullPath, isDirectory });
-          setExpandedPaths((prev) => ({ ...prev, [targetDir]: true }));
+          if (!overrideDir) {
+            setExpandedPaths((prev) => ({ ...prev, [targetDir]: true }));
+          }
           await loadDirectory(targetDir);
           notify.success(isDirectory ? "Folder created" : "File created", cleanName);
           if (!isDirectory) {
-            await openFileNow(fullPath);
+            await openFileNow(fullPath, undefined, {
+              keepActiveDir: Boolean(overrideDir),
+            });
           }
         },
       });
     },
-    [activeDir, ask, clients, loadDirectory, openFileNow, server?.name, serverRoot],
+    [activeDir, ask, can, clients, loadDirectory, openFileNow, server?.name, serverRoot],
   );
 
   const handleRename = useCallback(
     (targetPath: string) => {
       if (!clients || !targetPath || targetPath === serverRoot) return;
+      if (!can("files.rename")) {
+        notify.error("You don't have permission", "Your role needs the Rename files permission.");
+        return;
+      }
       const currentName = baseName(targetPath);
       const dir = parentPath(targetPath);
       ask({
@@ -303,21 +374,30 @@ function Files({ onNavigate }: PageProps) {
         },
       });
     },
-    [ask, clients, loadDirectory, selectedPath, serverRoot],
+    [ask, can, clients, loadDirectory, selectedPath, serverRoot],
   );
 
   const handleDelete = useCallback(
     (targetPath: string) => {
       if (!clients || !targetPath || targetPath === serverRoot) return;
+      if (!can("files.delete")) {
+        notify.error("You don't have permission", "Your role needs the Delete files permission.");
+        return;
+      }
       const name = baseName(targetPath);
       const dir = parentPath(targetPath);
       ask({
         title: `Delete ${name}?`,
-        description: "This permanently deletes the file or folder from the server.",
+        description: "This permanently deletes the file or folder from the server and can't be undone.",
         tone: "danger",
         confirmText: "Delete",
         confirmColor: "red",
         confirmIcon: <RoundDelete />,
+        typeToConfirm: {
+          phrase: name,
+          title: "Type the name to confirm",
+          helper: `Type ${name} exactly to delete it.`,
+        },
         onConfirm: async () => {
           await clients.files.deleteFile({ path: targetPath });
           await loadDirectory(dir || serverRoot);
@@ -331,14 +411,33 @@ function Files({ onNavigate }: PageProps) {
         },
       });
     },
-    [ask, clients, loadDirectory, selectedPath, serverRoot],
+    [ask, can, clients, loadDirectory, selectedPath, serverRoot],
+  );
+
+  const triggerUpload = useCallback(
+    (dir?: string) => {
+      if (!serverRoot) return;
+      if (!can("files.write")) {
+        notify.error("You don't have permission", "Your role needs the Edit files permission.");
+        return;
+      }
+      uploadTargetDirRef.current = dir ?? (activeDir || serverRoot);
+      uploadInputRef.current?.click();
+    },
+    [activeDir, can, serverRoot],
   );
 
   const handleUploadChange = useCallback(
     async (e: ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
       if (!files || files.length === 0 || !clients || !serverRoot) return;
-      const targetDir = activeDir || serverRoot;
+      if (!can("files.write")) {
+        e.target.value = "";
+        notify.error("You don't have permission", "Your role needs the Edit files permission.");
+        return;
+      }
+      const targetDir = uploadTargetDirRef.current ?? (activeDir || serverRoot);
+      uploadTargetDirRef.current = null;
       let uploaded = 0;
       for (const file of Array.from(files)) {
         try {
@@ -352,40 +451,223 @@ function Files({ onNavigate }: PageProps) {
       }
       e.target.value = "";
       if (uploaded > 0) {
-        setExpandedPaths((prev) => ({ ...prev, [targetDir]: true }));
         await loadDirectory(targetDir);
         notify.success(uploaded === 1 ? "File uploaded" : `${uploaded} files uploaded`);
       }
     },
-    [activeDir, clients, loadDirectory, serverRoot],
+    [activeDir, can, clients, loadDirectory, serverRoot],
   );
 
-  const updateCursorFromElement = (el: HTMLTextAreaElement) => {
-    const pos = el.selectionStart ?? 0;
-    const before = el.value.slice(0, pos);
-    const lines = before.split("\n");
-    setCursor({ line: lines.length, col: (lines[lines.length - 1]?.length ?? 0) + 1 });
-  };
+  // Keyboard shortcuts for the currently open file and active folder.
+  useEffect(() => {
+    if (!serverRoot) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, select, [contenteditable]")
+      ) {
+        return;
+      }
+      if (
+        document.querySelector("[data-tinker-context-menu]") ||
+        document.querySelector('[role="dialog"]')
+      ) {
+        return;
+      }
 
-  const handleEditorKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      void handleSave();
-      return;
-    }
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const el = e.currentTarget;
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
-      const next = content.slice(0, start) + "  " + content.slice(end);
-      setContent(next);
-      requestAnimationFrame(() => {
-        el.selectionStart = el.selectionEnd = start + 2;
-        updateCursorFromElement(el);
-      });
-    }
-  };
+      const mod = event.ctrlKey || event.metaKey;
+      if (event.key === "F2") {
+        if (!selectedPath) return;
+        event.preventDefault();
+        handleRename(selectedPath);
+        return;
+      }
+      if (event.key === "Delete" && !mod && !event.altKey) {
+        if (!selectedPath) return;
+        event.preventDefault();
+        handleDelete(selectedPath);
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        handleCreate(event.shiftKey);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleCreate, handleDelete, handleRename, selectedPath, serverRoot]);
+
+  function folderHeader(fullPath: string, entry: FileEntry): ContextMenuHeader {
+    const expanded = Boolean(expandedPaths[fullPath]);
+    const childEntries = childrenByPath[fullPath];
+    return {
+      icon: expanded ? <FolderOpenRounded /> : <FolderRounded />,
+      title: entry.name,
+      subtitle: loadingPaths[fullPath]
+        ? "Loading…"
+        : childEntries
+          ? `Folder · ${childEntries.length} ${childEntries.length === 1 ? "item" : "items"}`
+          : "Folder",
+    };
+  }
+
+  function fileHeader(entry: FileEntry): ContextMenuHeader {
+    const subtitle = [
+      fileTypeLabel(entry.name),
+      formatBytes(entry.size),
+      formatModified(entry),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return {
+      icon: <RoundInsertDriveFile />,
+      title: entry.name,
+      subtitle,
+    };
+  }
+
+  function copyPathMenuItems(fullPath: string, name: string): ContextMenuEntry[] {
+    const relative = relativePathOf(fullPath, serverRoot);
+    return [
+      {
+        label: "Copy relative path",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyToClipboard(relative, "Copied relative path", relative),
+      },
+      {
+        label: "Copy full path",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyToClipboard(fullPath, "Copied full path", fullPath),
+      },
+      {
+        label: "Copy name",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyToClipboard(name, "Copied name", name),
+      },
+    ];
+  }
+
+  function folderMenuItems(
+    fullPath: string,
+    entry: FileEntry,
+  ): ContextMenuEntry[] {
+    return [
+      {
+        label: "Open",
+        icon: <FolderOpenRounded />,
+        onSelect: () => handleToggleFolder(fullPath),
+      },
+      { type: "separator" },
+      {
+        label: "New file here",
+        icon: <RoundAdd />,
+        onSelect: () => handleCreate(false, fullPath),
+      },
+      {
+        label: "New folder here",
+        icon: <FolderRounded />,
+        onSelect: () => handleCreate(true, fullPath),
+      },
+      {
+        label: "Upload here",
+        icon: <RoundUpgrade />,
+        onSelect: () => triggerUpload(fullPath),
+      },
+      { type: "separator" },
+      ...copyPathMenuItems(fullPath, entry.name),
+      { type: "separator" },
+      {
+        label: "Refresh",
+        icon: <RoundRefresh />,
+        onSelect: () => void loadDirectory(fullPath),
+      },
+      {
+        label: "Rename",
+        icon: <RoundModeEditOutline />,
+        onSelect: () => handleRename(fullPath),
+      },
+      { type: "separator" },
+      {
+        label: "Delete",
+        icon: <RoundDelete />,
+        tone: "danger",
+        onSelect: () => handleDelete(fullPath),
+      },
+    ];
+  }
+
+  function fileMenuItems(fullPath: string, entry: FileEntry): ContextMenuEntry[] {
+    const isCurrent = selectedPath === fullPath;
+    return [
+      {
+        label: "Open",
+        icon: <RoundInsertDriveFile />,
+        onSelect: () => handleSelectFile(fullPath, entry),
+      },
+      { type: "separator" },
+      ...copyPathMenuItems(fullPath, entry.name),
+      { type: "separator" },
+      {
+        label: "Rename",
+        icon: <RoundModeEditOutline />,
+        shortcut: isCurrent ? "F2" : undefined,
+        onSelect: () => handleRename(fullPath),
+      },
+      { type: "separator" },
+      {
+        label: "Delete",
+        icon: <RoundDelete />,
+        tone: "danger",
+        shortcut: isCurrent ? "Del" : undefined,
+        onSelect: () => handleDelete(fullPath),
+      },
+    ];
+  }
+
+  function backgroundHeader(targetDir: string): ContextMenuHeader {
+    const isRoot = targetDir === serverRoot;
+    const path = relativePathOf(targetDir, serverRoot);
+    return {
+      icon: <FolderRounded />,
+      title: isRoot ? (server?.name ?? "Server folder") : baseName(targetDir),
+      subtitle: isRoot ? "Server folder" : path,
+    };
+  }
+
+  function backgroundMenuItems(targetDir: string): ContextMenuEntry[] {
+    return [
+      {
+        label: "New file",
+        icon: <RoundAdd />,
+        shortcut: "Ctrl+N",
+        onSelect: () => handleCreate(false, targetDir),
+      },
+      {
+        label: "New folder",
+        icon: <FolderRounded />,
+        shortcut: "Ctrl+Shift+N",
+        onSelect: () => handleCreate(true, targetDir),
+      },
+      {
+        label: "Upload",
+        icon: <RoundUpgrade />,
+        onSelect: () => triggerUpload(targetDir),
+      },
+      { type: "separator" },
+      {
+        label: "Refresh",
+        icon: <RoundRefresh />,
+        onSelect: () => void loadDirectory(targetDir),
+      },
+      {
+        label: "Collapse all",
+        icon: <RoundArrowBack />,
+        onSelect: () => setExpandedPaths({}),
+      },
+    ];
+  }
 
   const searchLower = search.trim().toLowerCase();
 
@@ -407,40 +689,23 @@ function Files({ onNavigate }: PageProps) {
       if (entry.isDirectory) {
         return (
           <div key={fullPath} className="flex w-full flex-col">
-            <div className="group/row relative flex w-full items-center">
-              <ExplorerItem
-                type="folder"
-                name={entry.name}
-                count={loadingPaths[fullPath] ? "…" : countText}
-                hideCount={!loadingPaths[fullPath] && !childEntries}
-                expanded={isExpanded}
-                showChevron={!isExpanded}
-                selected={activeDir === fullPath && selectedPath === null}
-                depth={clampDepth(depth)}
-                onClick={() => handleToggleFolder(fullPath)}
-              />
-              <div className="absolute right-1 hidden items-center gap-0.5 rounded bg-[#12151a]/95 px-0.5 group-hover/row:flex">
-                <IconButton
-                  tooltip="Rename"
-                  icon={<RoundModeEditOutline />}
-                  color="gray"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRename(fullPath);
-                  }}
+            <div className="relative flex w-full items-center">
+              <ContextMenu
+                items={() => folderMenuItems(fullPath, entry)}
+                header={() => folderHeader(fullPath, entry)}
+              >
+                <ExplorerItem
+                  type="folder"
+                  name={entry.name}
+                  count={loadingPaths[fullPath] ? "…" : countText}
+                  hideCount={!loadingPaths[fullPath] && !childEntries}
+                  expanded={isExpanded}
+                  showChevron={!isExpanded}
+                  selected={activeDir === fullPath && selectedPath === null}
+                  depth={clampDepth(depth)}
+                  onClick={() => handleToggleFolder(fullPath)}
                 />
-                <IconButton
-                  tooltip="Delete"
-                  icon={<RoundDelete />}
-                  color="gray-dangerous"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete(fullPath);
-                  }}
-                />
-              </div>
+              </ContextMenu>
             </div>
             {isExpanded ? renderTree(fullPath, depth + 1) : null}
           </div>
@@ -452,18 +717,21 @@ function Files({ onNavigate }: PageProps) {
       }
 
       return (
-        <div key={fullPath} className="group/row relative flex w-full items-center">
-          <ExplorerItem
-            type="file"
-            name={entry.name}
-            hideCount={true}
-            selected={isSelected}
-            unsavedChanges={isSelected && hasUnsavedChanges}
-            depth={clampDepth(depth)}
-            onClick={() => handleSelectFile(fullPath, entry)}
-          />
-          <div className="absolute right-1 hidden items-center gap-0.5 rounded bg-[#12151a]/95 px-0.5 group-hover/row:flex">
-          </div>
+        <div key={fullPath} className="relative flex w-full items-center">
+          <ContextMenu
+            items={() => fileMenuItems(fullPath, entry)}
+            header={() => fileHeader(entry)}
+          >
+            <ExplorerItem
+              type="file"
+              name={entry.name}
+              hideCount={true}
+              selected={isSelected}
+              unsavedChanges={isSelected && hasUnsavedChanges}
+              depth={clampDepth(depth)}
+              onClick={() => handleSelectFile(fullPath, entry)}
+            />
+          </ContextMenu>
         </div>
       );
     });
@@ -485,9 +753,10 @@ function Files({ onNavigate }: PageProps) {
   const modifiedLabel = formatModified(selectedEntry ?? undefined);
   const rootEntries = childrenByPath[serverRoot] ?? [];
   const isRootLoading = Boolean(loadingPaths[serverRoot]);
+  const backgroundTargetDir = activeDir || serverRoot;
 
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full font-['Inter']">
+    <div className="flex w-full flex-col items-start bg-app min-h-full font-['Inter']">
       {prompt}
       <input
         ref={uploadInputRef}
@@ -504,35 +773,41 @@ function Files({ onNavigate }: PageProps) {
         actions={
           server ? (
             <>
-              <PrimaryButton
-                icon={<RoundUpgrade />}
-                text="Upload"
-                color="gray"
-                size="sm"
-                onClick={() => uploadInputRef.current?.click()}
-              />
-              <PrimaryButton
-                icon={<FolderRounded />}
-                text="New folder"
-                color="gray"
-                size="sm"
-                onClick={() => handleCreate(true)}
-              />
-              <PrimaryButton
-                icon={<RoundAdd />}
-                text="New file"
-                size="sm"
-                onClick={() => handleCreate(false)}
-              />
+              {can("files.write") ? (
+                <PrimaryButton
+                  icon={<RoundUpgrade />}
+                  text="Upload"
+                  color="gray"
+                  size="sm"
+                  onClick={() => triggerUpload()}
+                />
+              ) : null}
+              {can("files.create") ? (
+                <>
+                  <PrimaryButton
+                    icon={<FolderRounded />}
+                    text="New folder"
+                    color="gray"
+                    size="sm"
+                    onClick={() => handleCreate(true)}
+                  />
+                  <PrimaryButton
+                    icon={<RoundAdd />}
+                    text="New file"
+                    size="sm"
+                    onClick={() => handleCreate(false)}
+                  />
+                </>
+              ) : null}
             </>
           ) : undefined
         }
       >
-        <ServerGate>
+        <ServerGate permission="files.view">
           <div className="flex w-full gap-6 items-stretch mobile:flex-col">
-            <aside className="flex w-[280px] flex-none flex-col items-start gap-2 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-2 py-2 mobile:w-full mobile:flex-none">
-              <div className="flex w-full items-center gap-1 border-b border-solid border-[#1f242b] px-1 pb-2">
-                <div className="flex h-8 min-w-0 grow items-center gap-1.5 rounded-[6px] border border-solid border-[#2a3038] bg-[#0b0d10] px-2 focus-within:border-[#22c55e]">
+            <aside className="flex w-[280px] flex-none flex-col items-start gap-2 rounded-xl border border-solid border-stroke bg-panel px-2 py-2 mobile:w-full mobile:flex-none">
+              <div className="flex w-full items-center gap-1 border-b border-solid border-stroke px-1 pb-2">
+                <div className="flex h-8 min-w-0 grow items-center gap-1.5 rounded-[6px] border border-solid border-stroke-strong bg-app px-2 focus-within:border-brand">
                   <RoundSearch className="font-['Inter'] text-[15px] font-[400] leading-[20px] text-[#7a828e]" />
                   <input
                     className="w-full min-w-0 bg-transparent font-['Inter'] text-[13px] font-[400] leading-[20px] text-[#ffffff] outline-none placeholder:text-[#7a828e]"
@@ -542,12 +817,14 @@ function Files({ onNavigate }: PageProps) {
                     type="search"
                   />
                 </div>
-                <IconButton
-                  tooltip="New file"
-                  icon={<RoundAdd />}
-                  color="gray"
-                  onClick={() => handleCreate(false)}
-                />
+                {can("files.create") ? (
+                  <IconButton
+                    tooltip="New file"
+                    icon={<RoundAdd />}
+                    color="gray"
+                    onClick={() => handleCreate(false)}
+                  />
+                ) : null}
                 <IconButton
                   tooltip="Refresh"
                   icon={<RoundRefresh />}
@@ -556,22 +833,27 @@ function Files({ onNavigate }: PageProps) {
                 />
               </div>
 
-              <div className="flex max-h-[520px] w-full flex-col items-start overflow-y-auto">
-                {isRootLoading && rootEntries.length === 0 ? (
-                  <div className="flex w-full items-center justify-center py-8">
-                    <Loader className="text-[20px] text-[#22c55e]" />
-                  </div>
-                ) : rootEntries.length === 0 ? (
-                  <div className="flex w-full flex-col items-center gap-2 py-8 text-center">
-                    <span className="text-[13px] text-[#7a828e]">This server folder is empty.</span>
-                  </div>
-                ) : (
-                  renderTree(serverRoot, 0)
-                )}
-              </div>
+              <ContextMenu
+                items={() => backgroundMenuItems(backgroundTargetDir)}
+                header={() => backgroundHeader(backgroundTargetDir)}
+              >
+                <div className="flex max-h-[520px] w-full flex-col items-start overflow-y-auto">
+                  {isRootLoading && rootEntries.length === 0 ? (
+                    <div className="flex w-full items-center justify-center py-8">
+                      <Loader className="text-[20px] text-[#22c55e]" />
+                    </div>
+                  ) : rootEntries.length === 0 ? (
+                    <div className="flex w-full flex-col items-center gap-2 py-8 text-center">
+                      <span className="text-[13px] text-[#7a828e]">This server folder is empty.</span>
+                    </div>
+                  ) : (
+                    renderTree(serverRoot, 0)
+                  )}
+                </div>
+              </ContextMenu>
             </aside>
 
-            <div className="flex min-h-[520px] grow shrink-0 basis-0 flex-col items-start overflow-hidden rounded-xl border border-solid border-[#232830] bg-[#0b0d10]">
+            <div className="flex min-h-[520px] grow shrink-0 basis-0 flex-col items-start overflow-hidden rounded-xl border border-solid border-stroke bg-app">
               {loadingFile ? (
                 <div className="flex w-full grow items-center justify-center">
                   <Loader className="text-[24px] text-[#22c55e]" />
@@ -595,11 +877,11 @@ function Files({ onNavigate }: PageProps) {
                 </div>
               ) : (
                 <>
-                  <div className="flex w-full items-center justify-between border-b border-solid border-[#232830] bg-[#101317] px-4 py-2 gap-3 mobile:flex-col mobile:items-start">
+                  <div className="flex w-full items-center justify-between border-b border-solid border-stroke bg-header px-4 py-2 gap-3 mobile:flex-col mobile:items-start">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <div
                         className={`flex h-2 w-2 flex-none rounded-full ${
-                          hasUnsavedChanges ? "bg-[#f59e0b]" : "bg-[#22c55e]"
+                          hasUnsavedChanges ? "bg-warning" : "bg-brand"
                         }`}
                       />
                       <span className="truncate font-['Inter'] text-[13px] font-[400] leading-[20px] text-[#7a828e]">
@@ -623,12 +905,14 @@ function Files({ onNavigate }: PageProps) {
                         tooltip="Rename file"
                         icon={<RoundModeEditOutline />}
                         color="gray"
+                        disabled={!can("files.rename")}
                         onClick={() => handleRename(selectedPath)}
                       />
                       <IconButton
                         tooltip="Delete file"
                         icon={<RoundDelete />}
                         color="gray-dangerous"
+                        disabled={!can("files.delete")}
                         onClick={() => handleDelete(selectedPath)}
                       />
                       <PrimaryButton
@@ -643,26 +927,31 @@ function Files({ onNavigate }: PageProps) {
                         icon={<RoundSaveAll />}
                         text={saving ? "Saving…" : "Save"}
                         size="sm"
-                        disabled={!hasUnsavedChanges || saving}
+                        disabled={!hasUnsavedChanges || saving || !can("files.write")}
+                        title={can("files.write") ? undefined : "Your role needs the Edit files permission"}
                         onClick={() => void handleSave()}
                       />
                     </div>
                   </div>
 
-                  <textarea
-                    className="w-full grow resize-none bg-[#0b0d10] px-4 py-3 font-mono text-[13px] leading-[20px] text-[#e2e5ea] outline-none selection:bg-[#22c55e33]"
-                    spellCheck={false}
-                    value={content}
-                    onChange={(e) => {
-                      setContent(e.target.value);
-                      updateCursorFromElement(e.target);
-                    }}
-                    onClick={(e) => updateCursorFromElement(e.currentTarget)}
-                    onKeyUp={(e) => updateCursorFromElement(e.currentTarget)}
-                    onKeyDown={handleEditorKeyDown}
-                  />
+                  <Suspense
+                    fallback={
+                      <div className="flex min-h-[420px] w-full grow items-center justify-center bg-app">
+                        <Loader className="text-[24px] text-[#22c55e]" />
+                      </div>
+                    }
+                  >
+                    <CodeEditor
+                      value={content}
+                      filePath={selectedPath}
+                      fileName={selectedName}
+                      onChange={setContent}
+                      onSave={() => void handleSave()}
+                      onCursorChange={setCursor}
+                    />
+                  </Suspense>
 
-                  <div className="flex w-full items-center gap-2 border-t border-solid border-[#1a1e23] bg-[#101317] px-4 py-1.5">
+                  <div className="flex w-full items-center gap-2 border-t border-solid border-stroke-subtle bg-header px-4 py-1.5">
                     <span className="grow shrink-0 basis-0 font-['Inter'] text-[11px] font-[400] leading-[16px] text-[#7a828e]">
                       UTF-8 · {fileTypeLabel(selectedName)} ·{" "}
                       {hasUnsavedChanges

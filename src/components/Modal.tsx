@@ -3,6 +3,7 @@
 import * as SubframeCore from "@subframe/core";
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactElement, ReactNode } from "react";
+import { ContextMenuProvider } from "@/ui/components/ContextMenu";
 import { DialogShell, type DialogShellColor } from "@/ui/components/DialogShell";
 
 export function Modal({
@@ -30,7 +31,18 @@ export function Modal({
             transition={{ duration: 0.16 }}
             className="fixed inset-0 z-60 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
           >
-            <SubframeCore.Dialog.Content asChild>
+            <SubframeCore.Dialog.Content
+              asChild
+              onPointerDownOutside={(event) => {
+                const target = event.target;
+                if (
+                  target instanceof Element &&
+                  target.closest("[data-tinker-context-menu]")
+                ) {
+                  event.preventDefault();
+                }
+              }}
+            >
               <motion.div
                 initial={{ opacity: 0, scale: 0.96, y: 8 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -38,7 +50,7 @@ export function Modal({
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className="outline-none"
               >
-                {children}
+                <ContextMenuProvider>{children}</ContextMenuProvider>
               </motion.div>
             </SubframeCore.Dialog.Content>
           </motion.div>

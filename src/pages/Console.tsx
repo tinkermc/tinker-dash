@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Checkbox } from "@/ui/components/Checkbox";
+import {
+  ContextMenu,
+  type ContextMenuEntry,
+} from "@/ui/components/ContextMenu";
 import { EmptyState } from "@/ui/components/EmptyState";
 import { IconButton } from "@/ui/components/IconButton";
 //import { Switch } from "@/ui/components/Switch";
@@ -10,11 +14,15 @@ import { SegmentedControl } from "@/ui/components/SegmentedControl";
 import { SelectField } from "@/ui/components/SelectField";
 import { StatusPill } from "@/ui/components/StatusPill";
 import { TabBar } from "@/ui/components/TabBar";
+import FolderOpenRounded from "@/ui/icons/FolderOpenRounded";
 import OutlineContentCopy from "@/ui/icons/OutlineContentCopy";
 import RoundAdd from "@/ui/icons/RoundAdd";
+import RoundArrowBack from "@/ui/icons/RoundArrowBack";
 import RoundDelete from "@/ui/icons/RoundDelete";
 import RoundDownload from "@/ui/icons/RoundDownload";
+import RoundModeEditOutline from "@/ui/icons/RoundModeEditOutline";
 import RoundPlayArrow from "@/ui/icons/RoundPlayArrow";
+import RoundRemoveRedEye from "@/ui/icons/RoundRemoveRedEye";
 import RoundSearch from "@/ui/icons/RoundSearch";
 import RoundTerminal from "@/ui/icons/RoundTerminal";
 import PlusSparkle from "@/ui/icons/PlusSparkle";
@@ -23,16 +31,29 @@ import { ServerGate } from "../components/PageStates";
 import { usePrompt } from "../components/PromptDialog";
 import { useAgent } from "../lib/AgentContext";
 import { errorMessage } from "../lib/agent";
+import { postAiTask } from "../lib/ai";
 import type { ConsoleLine } from "../lib/ConsoleContext";
-import { copyText, downloadText } from "../lib/external";
-import { useHostStats, useSelectedServer } from "../lib/hooks";
+import { copyText, downloadText, revealInFolder } from "../lib/external";
+import { useSelectedServer, useServerStats } from "../lib/hooks";
 import { formatClock, formatGB } from "../lib/minecraft";
 import { notify } from "../lib/notify";
 import { readPref, writePref } from "../lib/prefs";
 import type { PageProps } from "./types";
-import { fetch } from "@tauri-apps/plugin-http";
+import { isTauri } from "@tauri-apps/api/core";
+import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
+
+// plugin-http bypasses webview CORS in the app; the browser demo uses normal fetch.
+const aiFetch = isTauri() ? tauriFetch : fetch;
 
 type Filter = "all" | "info" | "warn" | "error";
+
+type CommandGenResult = {
+  command: string;
+  explanation: string;
+  assumptions: string[];
+  needs_missing_plugin: string | null;
+  accuracy: number | null;
+};
 
 // Buttons under the command box. A trailing "…" means "fill in the rest".
 const QUICK_COMMANDS = [
@@ -45,7 +66,7 @@ const QUICK_COMMANDS = [
 ];
 
 const HISTORY_KEY = "tinker.console.history";
-//const GENERATION_HISTORY_KEY = "tinker.console.genHistory";
+const GENERATION_HISTORY_KEY = "tinker.console.genHistory";
 const CUSTOM_KEY = "tinker.console.quickCommands";
 const DETAILED_KEY = "tinker.console.detailedTimestamps";
 
@@ -60,9 +81,10 @@ function timestampFor(
 }
 
 function Console({ onNavigate }: PageProps) {
-  const { startServer, pending } = useAgent();
+  const { startServer, pending, can } = useAgent();
   const { server, status, console: live } = useSelectedServer();
-  const stats = useHostStats();
+  const { stats: serverStats } = useServerStats(server?.id ?? null);
+  const canViewServerStats = can("servers.stats.view");
 
   const [filter, setFilter] = useState<Filter>("all");
   const [detailed, setDetailed] = useState(() => readPref(DETAILED_KEY, false));
@@ -76,20 +98,21 @@ function Console({ onNavigate }: PageProps) {
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
 
   //command gen
-  // const [commandGenerationPrompt, setCommandGenerationPrompt] = useState("");
-  // const [CommandGenerationHistory, setCommandGenerationHistory] = useState<string[]>(() =>
-  //   readPref<string[]>(GENERATION_HISTORY_KEY, []),
-  // );
-  // const [commandGenHistoryIndex, setCommandGenHistoryIndex] = useState<number | null>(null);
+  const [generationHistory, setGenerationHistory] = useState<string[]>(() =>
+    readPref<string[]>(GENERATION_HISTORY_KEY, []),
+  );
 
   const [custom, setCustom] = useState<string[]>(() =>
     readPref<string[]>(CUSTOM_KEY, []),
   );
 
   const [atBottom, setAtBottom] = useState(true);
+  const [highlightQuick, setHighlightQuick] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const commandRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const quickCommandsRef = useRef<HTMLDivElement>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   const running = server?.running ?? false;
   const online = Object.values(live.state.players).filter(
@@ -127,6 +150,15 @@ function Console({ onNavigate }: PageProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  useEffect(
+    () => () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    },
+    [],
+  );
+
   function jumpToLatest() {
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -136,6 +168,10 @@ function Console({ onNavigate }: PageProps) {
   async function submit(text: string) {
     const cmd = text.trim().replace(/^\//, "");
     if (!cmd) return;
+    if (!can("servers.command")) {
+      notify.error("You don't have permission", "Your role needs the Send commands permission.");
+      return;
+    }
     if (!running) {
       notify.error(
         "The server isn't running",
@@ -171,7 +207,7 @@ function Console({ onNavigate }: PageProps) {
     ask({
       title: "Add a quick command",
       description:
-        "It's saved on this computer and shows up next to the others. Right-click it to remove it.",
+        "It's saved on this computer and shows up next to the others. Right-click it for options.",
       icon: <RoundTerminal />,
       confirmText: "Add",
       confirmIcon: <RoundAdd />,
@@ -192,11 +228,59 @@ function Console({ onNavigate }: PageProps) {
     });
   }
 
+  function restoreQuickCommand(cmd: string, index: number) {
+    setCustom((old) => {
+      if (old.includes(cmd)) return old;
+      const next = [...old];
+      if (index >= 0 && index <= next.length) next.splice(index, 0, cmd);
+      else next.push(cmd);
+      writePref(CUSTOM_KEY, next);
+      return next;
+    });
+  }
+
+  function viewQuickCommands() {
+    quickCommandsRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    setHighlightQuick(true);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightQuick(false);
+      highlightTimerRef.current = null;
+    }, 1600);
+  }
+
   function removeQuickCommand(cmd: string) {
+    const index = custom.indexOf(cmd);
     setCustom((old) => {
       const next = old.filter((c) => c !== cmd);
       writePref(CUSTOM_KEY, next);
       return next;
+    });
+    notify.success({
+      title: "Removed quick command",
+      description: cmd,
+      actions: [
+        {
+          label: "Undo",
+          icon: <RoundArrowBack />,
+          color: "green",
+          onClick: () => {
+            restoreQuickCommand(cmd, index);
+            notify.success("Restored quick command", cmd);
+          },
+        },
+        {
+          label: "View",
+          icon: <RoundRemoveRedEye />,
+          color: "gray",
+          onClick: viewQuickCommands,
+        },
+      ],
     });
   }
 
@@ -211,19 +295,108 @@ function Console({ onNavigate }: PageProps) {
     }
   }
 
-  function downloadLog() {
+  async function downloadLog() {
     if (!server) return;
     const stamp = formatClock(Date.now(), true).replace(/[: ]/g, "-");
-    downloadText(
-      `${server.id}-console-${stamp}.txt`,
-      visible.map((l) => l.raw).join("\n"),
-    );
+    const fileName = `${server.id}-console-${stamp}.txt`;
+    try {
+      const path = await downloadText(fileName, visible.map((l) => l.raw).join("\n"));
+      notify.success({
+        title: "Log downloaded",
+        description: `${fileName} was downloaded.`,
+        actions: path
+          ? [
+              {
+                label: "Show in folder",
+                icon: <FolderOpenRounded />,
+                onClick: async () => {
+                  try {
+                    await revealInFolder(path);
+                  } catch (err) {
+                    notify.error("Couldn't open folder", errorMessage(err));
+                  }
+                },
+              },
+            ]
+          : undefined,
+      });
+    } catch (err) {
+      notify.error("Couldn't download log", errorMessage(err));
+    }
+  }
+
+  async function copyLine(line: ConsoleLine) {
+    try {
+      await copyText(line.raw);
+      notify.success("Copied line");
+    } catch (err) {
+      notify.error("Couldn't copy", errorMessage(err));
+    }
+  }
+
+  function logLineMenuItems(line: ConsoleLine): ContextMenuEntry[] {
+    return [
+      {
+        label: "Copy line",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyLine(line),
+      },
+      {
+        label: "Copy visible log",
+        icon: <OutlineContentCopy />,
+        disabled: visible.length === 0,
+        disabledReason: "No visible lines to copy",
+        onSelect: () => void copyLog(),
+      },
+      { type: "separator" },
+      {
+        label: "Download log",
+        icon: <RoundDownload />,
+        disabled: !server,
+        disabledReason: "Select a server first",
+        onSelect: () => void downloadLog(),
+      },
+    ];
+  }
+
+  function quickCommandMenuItems(
+    item: string,
+    isCustom: boolean,
+  ): ContextMenuEntry[] {
+    const isFill = item.endsWith("…");
+    const entries: ContextMenuEntry[] = [
+      {
+        label: isFill ? "Use prefix" : "Run command",
+        icon: isFill ? <RoundModeEditOutline /> : <RoundPlayArrow />,
+        disabled: !running && !isFill,
+        disabledReason: "Start the server first",
+        onSelect: () => runQuick(item),
+      },
+      {
+        label: "Edit command",
+        icon: <RoundModeEditOutline />,
+        disabled: true,
+        disabledReason: "Needs an Agent update",
+      },
+    ];
+    if (isCustom) {
+      entries.push(
+        { type: "separator" },
+        {
+          label: "Remove",
+          icon: <RoundDelete />,
+          tone: "danger",
+          onSelect: () => removeQuickCommand(item),
+        },
+      );
+    }
+    return entries;
   }
 
   const [prompt, ask] = usePrompt();
 
   const statBox =
-    "flex flex-col items-start gap-1 self-stretch rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-4 py-3";
+    "flex flex-col items-start gap-1 self-stretch rounded-xl border border-solid border-stroke bg-panel px-4 py-3";
   const statLabel =
     "font-['Inter'] text-[12px] font-[500] leading-[16px] text-[#7a828e]";
   const statValue =
@@ -231,7 +404,7 @@ function Console({ onNavigate }: PageProps) {
   const quickCommands = [...QUICK_COMMANDS, ...custom];
 
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full font-['Inter']">
+    <div className="flex w-full flex-col items-start bg-app min-h-full font-['Inter']">
       <PageShell
         header={<ConnectedHeader />}
         tabs={<TabBar selected="console" onNavigate={onNavigate} />}
@@ -247,7 +420,7 @@ function Console({ onNavigate }: PageProps) {
           ) : undefined
         }
       >
-        <ServerGate>
+        <ServerGate permission="servers.console.view">
           {server && (
             <>
               <div className="w-full items-start gap-3 grid grid-cols-4 mobile:grid mobile:grid-cols-2">
@@ -257,17 +430,33 @@ function Console({ onNavigate }: PageProps) {
                     —
                   </span>
                 </div>
-                <div className={statBox} title="The whole server PC">
-                  <span className={statLabel}>Host CPU</span>
+                <div
+                  className={statBox}
+                  title={
+                    canViewServerStats
+                      ? "This Minecraft server's Java process."
+                      : "Your role needs the View server stats permission."
+                  }
+                >
+                  <span className={statLabel}>Server CPU</span>
                   <span className={statValue}>
-                    {stats ? `${Math.round(stats.cpuPercent)}%` : "—"}
+                    {canViewServerStats && running && serverStats
+                      ? `${Math.round(serverStats.cpuPercent)}%`
+                      : "—"}
                   </span>
                 </div>
-                <div className={statBox} title="The whole server PC">
-                  <span className={statLabel}>Host memory</span>
+                <div
+                  className={statBox}
+                  title={
+                    canViewServerStats
+                      ? "This Minecraft server's Java process."
+                      : "Your role needs the View server stats permission."
+                  }
+                >
+                  <span className={statLabel}>Server memory</span>
                   <span className={statValue}>
-                    {stats
-                      ? `${formatGB(stats.memUsedBytes)} / ${formatGB(stats.memTotalBytes)} GB`
+                    {canViewServerStats && running && serverStats
+                      ? `${formatGB(serverStats.memRssBytes)} / ${formatGB(serverStats.memLimitBytes)} GB`
                       : "—"}
                   </span>
                 </div>
@@ -321,7 +510,7 @@ function Console({ onNavigate }: PageProps) {
                   </span>
                 </div>
                 <div className="flex grow shrink-0 basis-0 items-center justify-end gap-2 mobile:justify-start">
-                  <div className="flex h-8 w-56 flex-none items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-2.5 focus-within:border-[#22c55e]">
+                  <div className="flex h-8 w-56 flex-none items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-app px-2.5 focus-within:border-brand">
                     <RoundSearch className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#7a828e]" />
                     <input
                       ref={searchRef}
@@ -340,7 +529,7 @@ function Console({ onNavigate }: PageProps) {
                     title="Download log"
                     icon={<RoundDownload />}
                     color="gray"
-                    onClick={downloadLog}
+                    onClick={() => void downloadLog()}
                   />
                   <IconButton
                     className="h-8 w-8 flex-none cursor-pointer"
@@ -358,7 +547,7 @@ function Console({ onNavigate }: PageProps) {
                   />
                 </div>
               </div>
-              <div className="relative w-full rounded-xl border border-solid border-[#1f242b] bg-[#07090b]">
+              <div className="relative w-full rounded-xl border border-solid border-stroke bg-inset">
                 <div
                   ref={logRef}
                   className="flex h-[min(60vh,640px)] min-h-[440px] w-full flex-col items-start gap-0.5 overflow-auto px-3 py-3"
@@ -371,14 +560,18 @@ function Console({ onNavigate }: PageProps) {
                 >
                   {visible.length > 0 ? (
                     visible.map((line) => (
-                      <LogEntry
+                      <ContextMenu
                         key={line.id}
-                        className={line.local ? "bg-[#22c55e0d]" : undefined}
-                        type={line.level}
-                        timestamp={timestampFor(line, detailed)}
-                        source={line.source ?? undefined}
-                        message={line.message || " "}
-                      />
+                        items={() => logLineMenuItems(line)}
+                      >
+                        <LogEntry
+                          className={line.local ? "bg-brand-ghost" : undefined}
+                          type={line.level}
+                          timestamp={timestampFor(line, detailed)}
+                          source={line.source ?? undefined}
+                          message={line.message || " "}
+                        />
+                      </ContextMenu>
                     ))
                   ) : !running && live.lines.length === 0 ? (
                     <EmptyState
@@ -395,9 +588,10 @@ function Console({ onNavigate }: PageProps) {
                               ? "Starting…"
                               : "Start server"
                           }
-                          disabled={pending[server.id] !== undefined}
+                          disabled={pending[server.id] !== undefined || !can("servers.start")}
+                          title={can("servers.start") ? undefined : "Your role needs the Start servers permission"}
                           onClick={() => {
-                            if (pending[server.id] === undefined)
+                            if (pending[server.id] === undefined && can("servers.start"))
                               void startServer(server.id);
                           }}
                         />
@@ -425,7 +619,7 @@ function Console({ onNavigate }: PageProps) {
                 </div>
                 {!atBottom && visible.length > 0 ? (
                   <div
-                    className="flex cursor-pointer items-center gap-1.5 rounded-[9999px] border border-solid border-[#22c55e80] bg-[#0f2418] px-3 py-1.5 shadow-[0px_8px_24px_0px_#00000080] absolute bottom-3 right-3 hover:bg-[#123321]"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-[9999px] border border-solid border-brand/50 bg-success-soft px-3 py-1.5 shadow-[0px_8px_24px_0px_#00000080] absolute bottom-3 right-3 hover:bg-success-soft-strong"
                     onClick={jumpToLatest}
                   >
                     <RoundDownload className="font-['Inter'] text-[14px] font-[400] leading-[16px] text-[#86efac]" />
@@ -437,7 +631,7 @@ function Console({ onNavigate }: PageProps) {
               </div>
               <div className="flex w-full flex-col items-start gap-3">
                 <div className="flex w-full items-center gap-2">
-                  <div className="flex h-10 grow shrink-0 basis-0 items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#07090b] px-3 focus-within:border-[#22c55e]">
+                  <div className="flex h-10 grow shrink-0 basis-0 items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-inset px-3 focus-within:border-brand">
                     <span className="font-['Obel_Mono_Italic'] text-[14px] font-[700] leading-[20px] text-[#22c55e]">
                       &gt;
                     </span>
@@ -445,10 +639,13 @@ function Console({ onNavigate }: PageProps) {
                       ref={commandRef}
                       className="min-w-0 grow shrink-0 basis-0 self-stretch bg-transparent font-['Obel_Mono'] text-[13px] font-[400] leading-[20px] text-[#e5e7eb] outline-none placeholder:text-[#5b636e]"
                       placeholder={
-                        running
-                          ? "Type a command, e.g. say Hello everyone"
-                          : "Start the server to send commands"
+                        !can("servers.command")
+                          ? "Your role can't send commands"
+                          : running
+                            ? "Type a command, e.g. say Hello everyone"
+                            : "Start the server to send commands"
                       }
+                      disabled={!can("servers.command")}
                       value={command}
                       type="text"
                       spellCheck={false}
@@ -511,51 +708,69 @@ function Console({ onNavigate }: PageProps) {
                             placeholder: "e.g. give me a diamond sword",
                             required: true,
                             helper: "Tip: using ↑/↓ will cycle through your previous generation requests",
+                            history: generationHistory,
                           },
 
                           icon: <PlusSparkle />,
                           onConfirm: async (description) => {
+                            setGenerationHistory((old) => {
+                              const next = [...old.filter((item) => item !== description), description].slice(-50);
+                              writePref(GENERATION_HISTORY_KEY, next);
+                              return next;
+                            });
                             try {
-                              const response = await fetch(
-                                "https://command-gen.tinkermc.com/",
+                              const result = await postAiTask<CommandGenResult>(
                                 {
-                                  method: "POST",
-                                  headers: {
-                                    "Content-Type": "application/json",
-                                  },
-                                  body: JSON.stringify({
-                                    message: description
-                                  }),
+                                  task: "command-gen",
+                                  message: description,
                                 },
+                                aiFetch,
                               );
-                              const data = await response.json();
-                              const result = JSON.parse(data.choices[0].message.content);
+                              if (typeof result?.command !== "string") {
+                                throw new Error("The AI response didn't include a command.");
+                              }
                               setCommand(result.command);
 
-                              const getType = (accuracy: number): "success" | "info" | "warn" | "error" => {
-                                if (accuracy >= 90) return "success";
-                                if (accuracy >= 75) return "info";
-                                if (accuracy >= 50) return "warn";
+                              const accuracy =
+                                typeof result.accuracy === "number"
+                                  ? Math.max(0, Math.min(100, Math.round(result.accuracy)))
+                                  : null;
+                              const getType = (
+                                value: number,
+                              ): "success" | "info" | "warn" | "error" => {
+                                if (value >= 90) return "success";
+                                if (value >= 75) return "info";
+                                if (value >= 50) return "warn";
                                 return "error";
                               };
-                              const type: "success" | "info" | "warn" | "error" = getType(result.accuracy);
+                              const type = accuracy === null ? "info" : getType(accuracy);
 
                               notify[type](
-                                "Command generated • " + result.accuracy + "% accuracy",
+                                accuracy === null
+                                  ? "Command generated"
+                                  : `Command generated • ${accuracy}% accuracy`,
                                 result.explanation,
-                                <PrimaryButton text="Add to Quick Commands" icon={<RoundAdd />} size="sm" color="green" onClick={() => {
-                                  setCustom((old) => {
-                                    const next = [...old.filter((c) => c !== result.command), result.command];
-                                    writePref(CUSTOM_KEY, next);
-                                    return next;
-                                  });
-                                }} />
+                                <PrimaryButton
+                                  text="Add to Quick Commands"
+                                  icon={<RoundAdd />}
+                                  size="sm"
+                                  color="green"
+                                  onClick={() => {
+                                    setCustom((old) => {
+                                      const next = [
+                                        ...old.filter((c) => c !== result.command),
+                                        result.command,
+                                      ];
+                                      writePref(CUSTOM_KEY, next);
+                                      return next;
+                                    });
+                                  }}
+                                />,
                               );
-
                             } catch (err) {
                               notify.error(
                                 "Failed to generate command",
-                                errorMessage(err),
+                                err instanceof Error ? err.message : errorMessage(err),
                               );
                             }
                           },
@@ -571,28 +786,34 @@ function Console({ onNavigate }: PageProps) {
                     onClick={() => void submit(command)}
                   />
                 </div>
-                <div className="flex w-full flex-wrap items-center gap-2">
+                <div
+                  ref={quickCommandsRef}
+                  className={`flex w-full flex-wrap items-center gap-2 rounded-lg transition-shadow duration-300 ${
+                    highlightQuick
+                      ? "ring-2 ring-brand ring-offset-2 ring-offset-[#0b0d10]"
+                      : ""
+                  }`}
+                >
                   <span className="font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#7a828e]">
                     Quick commands
                   </span>
                   {quickCommands.map((item, index) => {
                     const isCustom = index >= QUICK_COMMANDS.length;
                     return (
-                      <PrimaryButton
+                      <ContextMenu
                         key={`${isCustom ? "custom" : "built-in"}:${item}`}
-                        icon={null}
-                        text={item}
-                        color="gray"
-                        size="sm"
-                        disabled={!running && !item.endsWith("…")}
-                        title={isCustom ? "Right-click to remove" : undefined}
-                        onClick={() => runQuick(item)}
-                        onContextMenu={(event) => {
-                          if (!isCustom) return;
-                          event.preventDefault();
-                          removeQuickCommand(item);
-                        }}
-                      />
+                        items={() => quickCommandMenuItems(item, isCustom)}
+                      >
+                        <PrimaryButton
+                          icon={null}
+                          text={item}
+                          color="gray"
+                          size="sm"
+                          disabled={!running && !item.endsWith("…")}
+                          title="Right-click for options"
+                          onClick={() => runQuick(item)}
+                        />
+                      </ContextMenu>
                     );
                   })}
                   <PrimaryButton

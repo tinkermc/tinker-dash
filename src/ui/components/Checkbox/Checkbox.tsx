@@ -22,9 +22,9 @@ const CheckboxRoot = React.forwardRef<HTMLDivElement, CheckboxRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/4dd0318f flex h-4 w-4 items-center justify-center rounded-[4px] border border-solid border-[#2a3038] bg-[#0b0d10]",
+          "group/4dd0318f flex h-4 w-4 items-center justify-center rounded-[4px] border border-solid border-stroke-strong bg-app",
           {
-            "flex-col border border-solid border-[#22c55e] bg-[#22c55e]":
+            "flex-col border border-solid border-brand bg-brand":
               checked,
           },
           className

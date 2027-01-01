@@ -330,7 +330,7 @@ export function ImportServerDialog({ open, onClose }: { open: boolean; onClose: 
           }
         />
       ) : found ? (
-        <div className="flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-[#1f242b] bg-[#0e1114]">
+        <div className="flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-stroke bg-panel-deep">
           {found.map((server, index) => (
             <SettingRow
               key={server.path}

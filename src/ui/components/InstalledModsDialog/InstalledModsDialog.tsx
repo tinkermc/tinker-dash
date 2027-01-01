@@ -47,14 +47,14 @@ const InstalledModsDialogRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex min-w-[600px] flex-col items-start rounded-2xl border border-solid border-[#1f242b] bg-[#111418] shadow-[0px_24px_64px_-12px_#000000] max-w-full relative z-50 mobile:w-full",
+        "flex min-w-[600px] flex-col items-start rounded-2xl border border-solid border-stroke bg-card shadow-[0px_24px_64px_-12px_#000000] max-w-full relative z-50 mobile:w-full",
         className
       )}
       ref={ref}
       {...otherProps}
     >
-      <div className="flex w-full max-w-[718px] items-start gap-3 border-b border-solid border-[#1f242b] px-6 py-4 mobile:px-4">
-        <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-[#22c55e80] bg-[#0f2418]">
+      <div className="flex w-full max-w-[718px] items-start gap-3 border-b border-solid border-stroke px-6 py-4 mobile:px-4">
+        <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-brand/50 bg-success-soft">
           <RoundList className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#86efac]" />
         </div>
         <div className="flex min-w-[0px] grow shrink-0 basis-0 flex-col items-start gap-0.5">
@@ -90,7 +90,7 @@ const InstalledModsDialogRoot = React.forwardRef<
       </div>
       <div className="flex w-full max-w-[718px] flex-col items-start gap-3 px-6 py-4 mobile:px-4">
         <div className="flex w-full items-center gap-3 mobile:flex-col mobile:items-stretch">
-          <div className="flex h-10 grow shrink-0 basis-0 items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 focus-within:border-[#22c55e]">
+          <div className="flex h-10 grow shrink-0 basis-0 items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 focus-within:border-brand">
             <RoundSearch className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#7a828e]" />
             {searchInput ? (
               <div className="flex grow shrink-0 basis-0 items-center self-stretch">
@@ -109,7 +109,7 @@ const InstalledModsDialogRoot = React.forwardRef<
             {filters}
           </div>
         ) : null}
-        <div className="flex h-[380px] w-full flex-none flex-col items-start gap-2 rounded-xl border border-solid border-[#1f242b] bg-[#0d1013] px-2.5 py-2.5 overflow-auto">
+        <div className="flex h-[380px] w-full flex-none flex-col items-start gap-2 rounded-xl border border-solid border-stroke bg-well px-2.5 py-2.5 overflow-auto">
           {children ? (
             <div className="flex w-full flex-col items-start gap-2">
               {children}
@@ -117,7 +117,7 @@ const InstalledModsDialogRoot = React.forwardRef<
           ) : null}
         </div>
       </div>
-      <div className="flex w-full max-w-[718px] items-center justify-between border-t border-solid border-[#1f242b] px-6 py-4 gap-3 mobile:flex-col mobile:px-4 mobile:items-stretch">
+      <div className="flex w-full max-w-[718px] items-center justify-between border-t border-solid border-stroke px-6 py-4 gap-3 mobile:flex-col mobile:px-4 mobile:items-stretch">
         {footerSummary ? (
           <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
             {footerSummary}

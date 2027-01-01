@@ -41,7 +41,7 @@ const UserListRowRoot = React.forwardRef<HTMLDivElement, UserListRowRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/a50ba24a flex w-full items-center gap-3 border-b border-solid border-[#1f242b] px-4 py-3 hover:bg-[#111418]",
+          "group/a50ba24a flex w-full items-center gap-3 border-b border-solid border-stroke px-4 py-3 hover:bg-card",
           className
         )}
         ref={ref}
@@ -70,8 +70,8 @@ const UserListRowRoot = React.forwardRef<HTMLDivElement, UserListRowRootProps>(
         >
           <div
             className={SubframeUtils.twClassNames(
-              "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
-              { "bg-[#c4c9d1]": variant === "offline" }
+              "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-brand",
+              { "bg-gray-light": variant === "offline" }
             )}
           />
           <div

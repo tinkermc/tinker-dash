@@ -1,20 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@/ui/components/Badge";
 import { PrimaryButton } from "@/ui/components/PrimaryButton";
-import { SectionCard } from "@/ui/components/SectionCard";
-import { SettingRow } from "@/ui/components/SettingRow";
-import { Switch } from "@/ui/components/Switch";
 import RoundCheckCircleOutline from "@/ui/icons/RoundCheckCircleOutline";
-import RoundLock from "@/ui/icons/RoundLock";
 import RoundLogIn from "@/ui/icons/RoundLogIn";
-import RoundNewLabel from "@/ui/icons/RoundNewLabel";
-import RoundPersonAddAlt1 from "@/ui/icons/RoundPersonAddAlt1";
-import RoundStarFilled from "@/ui/icons/RoundStarFilled";
 import { useAgent } from "../../lib/AgentContext";
-import { errorMessage, isUnauthenticated, saveAutoConnect } from "../../lib/agent";
-import { notify } from "../../lib/notify";
+import { errorMessage, isUnauthenticated, loginToAgent, saveAutoConnect } from "../../lib/agent";
+
+type Mode = "master" | "user";
 
 function OnboardingSignIn({
   address,
@@ -40,26 +33,60 @@ function OnboardingSignIn({
   onSkip: () => void;
 }) {
   const { connect } = useAgent();
+  const [mode, setMode] = useState<Mode>("master");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function switchMode(next: Mode) {
+    if (busy || next === mode) return;
+    setMode(next);
+    setError(null);
+  }
+
   async function handleSignIn() {
     if (busy) return;
-    const cleanToken = token.trim();
-    if (!cleanToken) {
-      setError("Paste the Agent token from your server PC.");
+
+    if (mode === "master") {
+      const cleanToken = token.trim();
+      if (!cleanToken) {
+        setError("Paste the Agent token from your server PC.");
+        return;
+      }
+      setError(null);
+      setBusy(true);
+      try {
+        await connect({ address, port, token: cleanToken });
+        saveAutoConnect(autoConnect);
+        onNext();
+      } catch (err) {
+        if (isUnauthenticated(err)) {
+          setError("That token didn't work. Copy it again from your server PC.");
+        } else {
+          setError(errorMessage(err));
+        }
+      } finally {
+        setBusy(false);
+      }
       return;
     }
 
+    const cleanUsername = username.trim();
+    if (!cleanUsername || !password) {
+      setError("Enter your username and password.");
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
-      await connect({ address, port, token: cleanToken });
+      const sessionToken = await loginToAgent(address, port, cleanUsername, password);
+      await connect({ address, port, token: sessionToken });
       saveAutoConnect(autoConnect);
       onNext();
     } catch (err) {
       if (isUnauthenticated(err)) {
-        setError("That token didn't work. Copy it again from your server PC.");
+        setError("That username or password didn't work.");
       } else {
         setError(errorMessage(err));
       }
@@ -69,12 +96,12 @@ function OnboardingSignIn({
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0b0d10] px-6 py-12 min-h-full mobile:px-4">
-      <section className="flex w-full max-w-[560px] flex-col items-start gap-6 rounded-3xl border border-solid border-[#1f242b] bg-[#111418] px-10 py-10 mobile:px-5 mobile:py-8">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-app px-6 py-12 min-h-full mobile:px-4">
+      <section className="flex w-full max-w-[560px] flex-col items-start gap-6 rounded-3xl border border-solid border-stroke bg-card px-10 py-10 mobile:px-5 mobile:py-8">
         <div className="flex w-full items-center gap-2">
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#22c55e]" />
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#22c55e]" />
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#232830]" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-brand" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-brand" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-skeleton" />
         </div>
         <div className="flex w-full flex-col items-start gap-2">
           <span className="font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#22c55e]">
@@ -84,114 +111,134 @@ function OnboardingSignIn({
             Sign in to your Agent
           </h1>
           <span className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#9ca3af]">
-            Use the pairing token from your server PC. Run &quot;sudo cat
-            /etc/tinker-agent.env&quot; there to get it.
+            Use your user account, or the pairing token from your server PC. Run
+            &quot;sudo cat /etc/tinker-agent.env&quot; there to get the master token.
           </span>
         </div>
-        <div className="flex w-full items-center gap-2 rounded-[8px] border border-solid border-[#22c55e40] bg-[#0f2418] px-3 py-2">
+        <div className="flex w-full items-center gap-2 rounded-[8px] border border-solid border-brand/25 bg-success-soft px-3 py-2">
           <RoundCheckCircleOutline className="font-['Inter'] text-[16px] font-[400] leading-[16px] text-[#86efac]" />
           <span className="font-['Inter'] text-[12px] font-[500] leading-[16px] text-[#86efac]">
             Found Tinker Agent at {address}:{port}
             {latencyMs !== null ? ` · ${latencyMs} ms` : ""}
           </span>
         </div>
-        <div className="flex w-full flex-col items-start gap-4">
-          <div className="flex w-full flex-col items-start gap-2">
-            <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#c4c9d1]">
-              Agent Token
-            </span>
-            <input
-              autoFocus
-              className="h-10 w-full flex-none rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]"
-              placeholder="e.g. d1bce..."
-              value={token}
-              onChange={(e) => {
-                onTokenChange(e.target.value);
-                if (error) setError(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void handleSignIn();
-              }}
-              type="password"
-              autoComplete="off"
-            />
-            {error ? (
-              <span className="font-['Inter'] text-[12px] font-[500] leading-[16px] text-[#fca5a5]">
-                {error}
-              </span>
-            ) : null}
-          </div>
-          <SectionCard
-            title="Users"
-            description="Tinker needs at least one user to connect."
+
+        <div className="grid w-full grid-cols-2 gap-1 rounded-[10px] border border-solid border-stroke bg-app p-1">
+          <button
+            type="button"
+            onClick={() => switchMode("master")}
+            className={`h-9 cursor-pointer rounded-[7px] font-['Inter'] text-[13px] font-[600] transition-colors ${
+              mode === "master" ? "bg-hover text-[#ffffff]" : "text-[#9ca3af] hover:text-[#ffffff]"
+            }`}
           >
-            <div className="flex w-full items-center gap-3 border-b border-solid border-[#1f242b] bg-[#111418] px-4 py-2">
-              <span className="grow shrink-0 basis-0 font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#9ca3af]">
-                User
-              </span>
-            </div>
-            <div className="flex w-full grow shrink-0 basis-0 items-center justify-center py-2">
-              <PrimaryButton
-                tooltip=""
-                icon={<RoundPersonAddAlt1 />}
-                text="Create user"
-                onClick={() =>
-                  notify.info(
-                    "Multi-user accounts are coming soon. Use your Agent token above to sign in."
-                  )
-                }
-              />
-            </div>
-          </SectionCard>
-          <SectionCard
-            title="Roles"
-            description="Tinker comes shipped with one default role, the Administrator."
+            Master key
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode("user")}
+            className={`h-9 cursor-pointer rounded-[7px] font-['Inter'] text-[13px] font-[600] transition-colors ${
+              mode === "user" ? "bg-hover text-[#ffffff]" : "text-[#9ca3af] hover:text-[#ffffff]"
+            }`}
           >
-            <SettingRow
-              title="Administrator"
-              description="26 of 26 permissions · can't be edited"
-              badge={
-                <Badge
-                  label="Administrator"
-                  icon={<RoundStarFilled />}
-                  variant="amber"
-                />
-              }
-              control={
-                <Badge label="Locked" icon={<RoundLock />} variant="gray" />
-              }
-              divider={true}
-            />
-            <div className="flex w-full grow shrink-0 basis-0 items-center justify-center py-2">
-              <PrimaryButton
-                tooltip=""
-                icon={<RoundNewLabel />}
-                text="Create role"
-                onClick={() =>
-                  notify.info("Custom roles are coming soon.")
-                }
-              />
-            </div>
-          </SectionCard>
-          <div className="flex w-full items-center gap-4 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-4 py-3">
-            <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
-              <span className="font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#ffffff]">
-                Auto connect next time
-              </span>
-              <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
-                Remember this Agent when Tinker opens.
-              </span>
-            </div>
-            <Switch
-              checked={autoConnect}
-              onCheckedChange={(checked: boolean) => {
-                onAutoConnectChange(checked);
-                saveAutoConnect(checked);
-              }}
-            />
-          </div>
+            Username &amp; password
+          </button>
         </div>
-        <div className="flex w-full items-center justify-between border-t border-solid border-[#1f242b] pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
+
+        <div className="flex w-full flex-col items-start gap-4">
+          {mode === "master" ? (
+            <div className="flex w-full flex-col items-start gap-2">
+              <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#c4c9d1]">
+                Agent master key
+              </span>
+              <input
+                autoFocus
+                className="h-10 w-full flex-none rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
+                placeholder="e.g. d1bce..."
+                value={token}
+                onChange={(e) => {
+                  onTokenChange(e.target.value);
+                  if (error) setError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void handleSignIn();
+                }}
+                type="password"
+                autoComplete="off"
+              />
+              <span className="font-['Inter'] text-[12px] leading-[16px] text-[#7a828e]">
+                The master key grants every permission, works on every Agent restart, and is saved under
+                Connection → Saved Agents.
+              </span>
+            </div>
+          ) : (
+            <>
+              <div className="flex w-full flex-col items-start gap-2">
+                <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#c4c9d1]">
+                  Username
+                </span>
+                <input
+                  autoFocus
+                  className="h-10 w-full flex-none rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
+                  placeholder="Your username"
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  autoComplete="username"
+                  type="text"
+                />
+              </div>
+              <div className="flex w-full flex-col items-start gap-2">
+                <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#c4c9d1]">
+                  Password
+                </span>
+                <input
+                  className="h-10 w-full flex-none rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
+                  placeholder="Your password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void handleSignIn();
+                  }}
+                  type="password"
+                  autoComplete="current-password"
+                />
+              </div>
+              <span className="font-['Inter'] text-[12px] leading-[16px] text-[#7a828e]">
+                Use the account an administrator created for you in the Tinker tab.
+              </span>
+            </>
+          )}
+          {error ? (
+            <span className="font-['Inter'] text-[12px] font-[500] leading-[16px] text-[#fca5a5]">
+              {error}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex w-full items-center gap-4 rounded-xl border border-solid border-stroke bg-panel px-4 py-3">
+          <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
+            <span className="font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#ffffff]">
+              Auto connect next time
+            </span>
+            <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
+              Remember this Agent when Tinker opens.
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[color:var(--color-brand,#22c55e)]"
+            checked={autoConnect}
+            onChange={(e) => {
+              onAutoConnectChange(e.target.checked);
+              saveAutoConnect(e.target.checked);
+            }}
+          />
+        </div>
+        <div className="flex w-full items-center justify-between border-t border-solid border-stroke pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
           <button
             type="button"
             onClick={onSkip}

@@ -1,12 +1,12 @@
 import * as SubframeCore from "@subframe/core";
 import { useRef, useState } from "react";
-import { platform } from "@tauri-apps/plugin-os";
 import { ServerSwitcherMenu } from "@/ui/components/ServerSwitcherMenu";
 import { ServerSwitcherRow } from "@/ui/components/ServerSwitcherRow";
 import type { Server } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "../lib/AgentContext";
 import { DEFAULT_SERVER_ICON, serverTypeLabel } from "../lib/agent";
 import { useServerConsole } from "../lib/ConsoleContext";
+import { getPlatform } from "../lib/platform";
 import { serverStatus } from "../lib/status";
 import { useUi } from "../lib/UiContext";
 import type { TabId } from "../pages/types";
@@ -43,14 +43,14 @@ export function SiteHeader({ currentTab }: SiteHeaderProps) {
   const current = selectedServer;
   const currentStatus = serverStatus(current, current ? pending[current.id] : undefined, state);
   const connected = status === "connected";
-  const isWindows = platform() === "windows";
+  const hasOverlayControls = getPlatform() === "windows" || getPlatform() === "linux";
 
   return (
     <SubframeCore.Popover.Root open={open} onOpenChange={setOpen}>
       <SubframeCore.Popover.Anchor virtualRef={anchor} />
       <header
-        className={`sticky top-0 z-10 flex h-[60px] shrink-0 items-center gap-2 border-b border-[#1a1e23] bg-[#101317]/95 px-6 backdrop-blur-md ${
-          isWindows ? "pr-[168px]" : ""
+        className={`sticky top-0 z-10 flex h-[60px] shrink-0 items-center gap-2 border-b border-stroke-subtle bg-header/95 px-6 backdrop-blur-md ${
+          hasOverlayControls ? "pr-[168px]" : ""
         }`}
       >
         <h1 className="select-none font-['Inter'] text-[14px] font-semibold text-white">
@@ -66,13 +66,13 @@ export function SiteHeader({ currentTab }: SiteHeaderProps) {
             onClick={() => navigate("Connection")}
             className={`flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
               connected
-                ? "border-[#22c55e40] bg-[#0f2418] text-[#86efac] hover:bg-[#132e1f]"
-                : "border-[#2a3038] bg-[#1a1e23] text-[#c4c9d1] hover:bg-[#20252c]"
+                ? "border-brand/25 bg-success-soft text-[#86efac] hover:bg-success-soft-hover-alt"
+                : "border-stroke-strong bg-hover text-[#c4c9d1] hover:bg-hover-strong"
             }`}
           >
             <span
               className={`size-2 rounded-full ${
-                connected ? "bg-[#22c55e]" : "bg-[#c4c9d1]"
+                connected ? "bg-brand" : "bg-gray-light"
               }`}
             />
             <span className="mobile:hidden">
@@ -96,7 +96,7 @@ export function SiteHeader({ currentTab }: SiteHeaderProps) {
               if (clients) setOpen((isOpen) => !isOpen);
               else navigate("Connection");
             }}
-            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#2a3038] bg-[#1a1e23] px-2.5 py-1.5 transition-colors hover:border-[#3a414b] hover:bg-[#20252c]"
+            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-stroke-strong bg-hover px-2.5 py-1.5 transition-colors hover:border-stroke-hover hover:bg-hover-strong"
           >
             <img
               className="size-6 flex-none rounded-[6px] object-cover"

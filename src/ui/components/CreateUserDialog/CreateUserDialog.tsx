@@ -39,14 +39,14 @@ const CreateUserDialogRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex w-[480px] flex-col items-start rounded-2xl border border-solid border-[#1f242b] bg-[#111418] shadow-[0px_24px_64px_1px_#000000] relative z-50",
+        "flex w-[480px] flex-col items-start rounded-2xl border border-solid border-stroke bg-card shadow-[0px_24px_64px_1px_#000000] relative z-50",
         className
       )}
       ref={ref}
       {...otherProps}
     >
-      <div className="flex w-full items-center gap-3 border-b border-solid border-[#1f242b] px-6 py-4">
-        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-[#123321]">
+      <div className="flex w-full items-center gap-3 border-b border-solid border-stroke px-6 py-4">
+        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-success-soft-strong">
           <RoundPersonAddAlt1 className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#22c55e]" />
         </div>
         <h2 className="grow shrink-0 basis-0 font-['Inter'] text-[20px] font-[700] leading-[28px] text-[#ffffff]">
@@ -55,7 +55,7 @@ const CreateUserDialogRoot = React.forwardRef<
         <CloseButtonContainer
           closeButton={
             <div className="flex items-center justify-between">
-              <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] hover:border-[#3a414b]">
+              <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-app hover:border-stroke-hover">
                 <OutlineCancel className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#aeb4bd]" />
               </div>
             </div>
@@ -69,7 +69,7 @@ const CreateUserDialogRoot = React.forwardRef<
           </span>
           <div className="flex w-full flex-col items-start gap-2">
             <input
-              className="h-10 w-full flex-none rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]"
+              className="h-10 w-full flex-none rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
               placeholder="e.g. RedstoneRita"
               value=""
               type="text"
@@ -81,13 +81,13 @@ const CreateUserDialogRoot = React.forwardRef<
           input={
             <>
               <input
-                className="h-10 grow shrink-0 basis-0 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]"
+                className="h-10 grow shrink-0 basis-0 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
                 placeholder="Username only"
                 value=""
                 type="text"
               />
               <input
-                className="hidden h-10 grow shrink-0 basis-0 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]"
+                className="hidden h-10 grow shrink-0 basis-0 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
                 placeholder="Username or UUID"
                 value=""
                 type="text"
@@ -102,7 +102,7 @@ const CreateUserDialogRoot = React.forwardRef<
             </span>
             <div className="flex w-full flex-col items-start gap-2">
               <input
-                className="h-10 w-full flex-none rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]"
+                className="h-10 w-full flex-none rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
                 placeholder="••••••••"
                 value=""
                 type="password"
@@ -115,7 +115,7 @@ const CreateUserDialogRoot = React.forwardRef<
             </span>
             <div className="flex w-full flex-col items-start gap-2">
               <input
-                className="h-10 w-full flex-none rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]"
+                className="h-10 w-full flex-none rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand"
                 placeholder="••••••••"
                 value=""
                 type="password"
@@ -123,7 +123,7 @@ const CreateUserDialogRoot = React.forwardRef<
             </div>
           </div>
         </div>
-        <div className="flex h-px w-full flex-none items-start bg-[#232830]" />
+        <div className="flex h-px w-full flex-none items-start bg-skeleton" />
         <SectionCard
           title="Role"
           description="Tinker comes shipped with one default role, the Administrator."
@@ -153,7 +153,7 @@ const CreateUserDialogRoot = React.forwardRef<
         </SectionCard>
         <div className="flex flex-col items-start gap-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-4 w-4 flex-none items-center justify-center rounded-[4px] border border-solid border-[#22c55e] bg-[#22c55e]">
+            <div className="flex h-4 w-4 flex-none items-center justify-center rounded-[4px] border border-solid border-brand bg-brand">
               <svg
                 className="font-['Inter'] text-[12px] font-[400] leading-[18px] text-[#ffffff]"
                 width="1em"
@@ -172,14 +172,14 @@ const CreateUserDialogRoot = React.forwardRef<
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex h-4 w-4 flex-none items-start rounded-[4px] border border-solid border-[#2a3038] bg-[#0b0d10]" />
+            <div className="flex h-4 w-4 flex-none items-start rounded-[4px] border border-solid border-stroke-strong bg-app" />
             <span className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#aeb4bd]">
               Require password change on first login
             </span>
           </div>
         </div>
       </div>
-      <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-[#1f242b] px-6 py-4">
+      <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-stroke px-6 py-4">
         <div className="flex items-center justify-end gap-2">
           <PrimaryButton
             tooltip=""

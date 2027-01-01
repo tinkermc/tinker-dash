@@ -34,14 +34,14 @@ const TinkerLoginRoot = React.forwardRef<HTMLDivElement, TinkerLoginRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/ad2d6d99 flex min-w-[440px] flex-col items-start rounded-2xl border border-solid border-[#1f242b] bg-[#111418] shadow-[0px_24px_64px_1px_#000000]",
+          "group/ad2d6d99 flex min-w-[440px] flex-col items-start rounded-2xl border border-solid border-stroke bg-card shadow-[0px_24px_64px_1px_#000000]",
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <div className="flex w-full items-center gap-3 border-b border-solid border-[#1f242b] px-6 py-4">
-          <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-[#123321]">
+        <div className="flex w-full items-center gap-3 border-b border-solid border-stroke px-6 py-4">
+          <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-success-soft-strong">
             <RoundLogIn className="font-['Inter'] text-[18px] font-[400] leading-[27px] text-[#22c55e]" />
           </div>
           <h2 className="grow shrink-0 basis-0 font-['Inter'] text-[20px] font-[700] leading-[28px] text-[#ffffff]">
@@ -65,7 +65,7 @@ const TinkerLoginRoot = React.forwardRef<HTMLDivElement, TinkerLoginRootProps>(
               (optional)
             </span>
           </div>
-          <div className="flex h-10 w-full flex-none items-center justify-between rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3">
+          <div className="flex h-10 w-full flex-none items-center justify-between rounded-[8px] border border-solid border-stroke-strong bg-app px-3">
             <span className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#5b636e]">
               Password, Passkey, Rotating Code, etc...
             </span>
@@ -74,7 +74,7 @@ const TinkerLoginRoot = React.forwardRef<HTMLDivElement, TinkerLoginRootProps>(
             </span>
           </div>
         </div>
-        <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-[#1f242b] px-6 py-4">
+        <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-stroke px-6 py-4">
           {confirmButton ? (
             <div className="flex items-center justify-end gap-2">
               {confirmButton}

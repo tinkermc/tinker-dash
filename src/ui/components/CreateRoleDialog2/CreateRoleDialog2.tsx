@@ -44,14 +44,14 @@ const CreateRoleDialog2Root = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex w-[720px] flex-col items-start rounded-2xl border border-solid border-[#1f242b] bg-[#111418] shadow-[0px_24px_64px_-12px_#000000] max-w-full relative z-50",
+        "flex w-[720px] flex-col items-start rounded-2xl border border-solid border-stroke bg-card shadow-[0px_24px_64px_-12px_#000000] max-w-full relative z-50",
         className
       )}
       ref={ref}
       {...otherProps}
     >
-      <div className="flex w-full items-center border-b border-solid border-[#1f242b] px-6 py-4 gap-4">
-        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-[#123321]">
+      <div className="flex w-full items-center border-b border-solid border-stroke px-6 py-4 gap-4">
+        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] bg-success-soft-strong">
           <RoundNewLabel className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#22c55e]" />
         </div>
         <div className="flex grow shrink-0 basis-0 items-center justify-between">
@@ -97,7 +97,7 @@ const CreateRoleDialog2Root = React.forwardRef<
               Preview
             </span>
             <div className="flex flex-col items-start gap-2">
-              <div className="flex h-10 flex-none items-center rounded-[8px] border border-dashed border-[#2a3038] bg-[#0b0d10] px-3">
+              <div className="flex h-10 flex-none items-center rounded-[8px] border border-dashed border-stroke-strong bg-app px-3">
                 {rolePreview ? (
                   <div className="flex items-center">{rolePreview}</div>
                 ) : null}
@@ -105,7 +105,7 @@ const CreateRoleDialog2Root = React.forwardRef<
             </div>
           </div>
         </div>
-        <div className="flex h-px w-full flex-none items-start bg-[#232830]" />
+        <div className="flex h-px w-full flex-none items-start bg-skeleton" />
         <div className="flex w-full items-start gap-6">
           <div className="flex w-56 flex-none flex-col items-start gap-2">
             <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#c4c9d1]">
@@ -125,7 +125,7 @@ const CreateRoleDialog2Root = React.forwardRef<
               <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#c4c9d1]">
                 Permissions
               </span>
-              <div className="flex items-center rounded-[9999px] border border-solid border-[#22c55e] bg-[#0f2418] px-2 py-0.5">
+              <div className="flex items-center rounded-[9999px] border border-solid border-brand bg-success-soft px-2 py-0.5">
                 {permissionsSummary ? (
                   <span className="font-['Inter'] text-[11px] font-[600] leading-[14px] text-[#86efac]">
                     {permissionsSummary}
@@ -140,7 +140,7 @@ const CreateRoleDialog2Root = React.forwardRef<
                 ) : null}
               </div>
             </div>
-            <div className="flex h-[380px] w-full flex-none flex-col items-start gap-3 rounded-[8px] border border-solid border-[#1f242b] bg-[#0d1013] px-3 py-3 overflow-auto">
+            <div className="flex h-[380px] w-full flex-none flex-col items-start gap-3 rounded-[8px] border border-solid border-stroke bg-well px-3 py-3 overflow-auto">
               {permissionGroups ? (
                 <div className="flex w-full flex-col items-start gap-3">
                   {permissionGroups}
@@ -150,7 +150,7 @@ const CreateRoleDialog2Root = React.forwardRef<
           </div>
         </div>
       </div>
-      <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-[#1f242b] px-6 py-4">
+      <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-stroke px-6 py-4">
         {actions ? (
           <div className="flex items-center justify-end gap-2">{actions}</div>
         ) : null}

@@ -12,7 +12,7 @@ import RoundCheckCircleOutline from "../../icons/RoundCheckCircleOutline";
 import RoundDelete from "../../icons/RoundDelete";
 import RoundDownload from "../../icons/RoundDownload";
 import * as SubframeUtils from "../../utils";
-import { Badge } from "../Badge";
+import PlusBadge from "../PlusBadge";
 import { Loader } from "../Loader";
 
 export interface InstallButtonRootProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -50,11 +50,11 @@ const InstallButtonRoot = React.forwardRef<
     >
       <div
         className={SubframeUtils.twClassNames(
-          "cursor-pointer flex min-h-[30px] items-center justify-center gap-1 rounded-l-[8px] border border-solid border-[#22c55e] bg-[#22c55e] pl-[5px] pr-1.5 py-1 hover:bg-[#16a34a]",
+          "cursor-pointer flex min-h-[30px] items-center justify-center gap-1 rounded-l-[8px] border border-solid border-brand bg-brand pl-[5px] pr-1.5 py-1 hover:bg-brand-hover",
           {
-            "hidden border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#1A1E23]":
+            "hidden border border-solid border-stroke-strong bg-hover hover:bg-hover":
               state === "installed",
-            "max-h-[30px] flex-none rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] pl-1.5 hover:bg-[#1A1E23]":
+            "max-h-[30px] flex-none rounded-[8px] border border-solid border-stroke-strong bg-hover pl-1.5 hover:bg-hover":
               state === "installing",
           },
         )}
@@ -94,15 +94,15 @@ const InstallButtonRoot = React.forwardRef<
             </span>
           ) : null}
         </div>
-        <Badge className="hidden" label="Plus" variant="plus" />
+        <PlusBadge className="hidden" />
       </div>
       <div
         className={SubframeUtils.twClassNames(
-          "cursor-pointer flex max-h-[30px] min-h-[30px] items-center justify-center gap-1 rounded-r-[8px] border border-solid border-[#22c55e] bg-[#22c55e] px-1 py-1.5 hover:bg-[#16a34a]",
+          "cursor-pointer flex max-h-[30px] min-h-[30px] items-center justify-center gap-1 rounded-r-[8px] border border-solid border-brand bg-brand px-1 py-1.5 hover:bg-brand-hover",
           {
-            "min-h-0 flex-none gap-0.5 rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] pr-[7px] select-none hover:border-[#ef4444] hover:bg-[#2A1215]":
+            "min-h-0 flex-none gap-0.5 rounded-[8px] border border-solid border-stroke-strong bg-hover pr-[7px] select-none hover:border-danger hover:bg-danger-soft":
               state === "installed",
-            "hidden border border-solid border-[#2a3038] bg-[#1a1e23]":
+            "hidden border border-solid border-stroke-strong bg-hover":
               state === "installing",
           },
         )}
@@ -132,14 +132,14 @@ const InstallButtonRoot = React.forwardRef<
           </span>
         ) : null}
       </div>
-      <div className="hidden items-center justify-center gap-1 rounded-l-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] px-3 py-1 opacity-100">
+      <div className="hidden items-center justify-center gap-1 rounded-l-[8px] border border-solid border-stroke-strong bg-hover px-3 py-1 opacity-100">
         <RoundCheckCircleOutline className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#ffffff] select-none" />
         <span className="font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#ffffff] select-none">
           Confirm
         </span>
-        <Badge className="hidden" label="Plus" variant="plus" />
+        <PlusBadge className="hidden" />
       </div>
-      <div className="hidden items-center justify-center gap-1 rounded-r-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] px-1 py-1.5 hover:bg-[#2A1215] hover:border-[#ef4444]">
+      <div className="hidden items-center justify-center gap-1 rounded-r-[8px] border border-solid border-stroke-strong bg-hover px-1 py-1.5 hover:bg-danger-soft hover:border-danger">
         <ChevronDown12Filled className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#ffffff]" />
       </div>
     </div>

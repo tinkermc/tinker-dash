@@ -34,9 +34,9 @@ const FilterChipRoot = React.forwardRef<HTMLDivElement, FilterChipRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/503c9482 flex h-8 cursor-pointer items-center gap-1.5 rounded-[9999px] border border-solid border-[#2a3038] bg-[#12151a] px-3 hover:bg-[#1a1e23] hover:border-[#3a414b]",
+          "group/503c9482 flex h-8 cursor-pointer items-center gap-1.5 rounded-[9999px] border border-solid border-stroke-strong bg-panel px-3 hover:bg-hover hover:border-stroke-hover",
           {
-            "border border-solid border-[#22c55e] bg-[#0f2418] hover:bg-[#123020] hover:border-[#22c55e]":
+            "border border-solid border-brand bg-success-soft hover:bg-success-soft-hover hover:border-brand":
               selected,
           },
           className
@@ -46,12 +46,12 @@ const FilterChipRoot = React.forwardRef<HTMLDivElement, FilterChipRootProps>(
       >
         <div
           className={SubframeUtils.twClassNames(
-            "hidden h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+            "hidden h-2 w-2 flex-none items-start rounded-[9999px] bg-brand",
             {
-              "flex bg-[#7a828e]": dot === "gray",
-              "flex bg-[#ef4444]": dot === "red",
-              "flex bg-[#ff7b00]": dot === "orange",
-              "flex bg-[#f59e0b]": dot === "amber",
+              "flex bg-gray-base": dot === "gray",
+              "flex bg-danger": dot === "red",
+              "flex bg-orange": dot === "orange",
+              "flex bg-warning": dot === "amber",
               flex: dot === "green",
             }
           )}

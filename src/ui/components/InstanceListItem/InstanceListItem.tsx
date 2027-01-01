@@ -38,14 +38,14 @@ const InstanceListItemRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/e2391eeb flex w-full items-center gap-3 rounded-[8px] border border-solid border-[#1f242b] bg-[#12151a] px-4 py-3",
-        { "border border-solid border-[#22c55e40]": active },
+        "group/e2391eeb flex w-full items-center gap-3 rounded-[8px] border border-solid border-stroke bg-panel px-4 py-3",
+        { "border border-solid border-brand/25": active },
         className
       )}
       ref={ref}
       {...otherProps}
     >
-      <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23]">
+      <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-hover">
         <RoundLayers className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#c4c9d1]" />
       </div>
       <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
@@ -62,7 +62,7 @@ const InstanceListItemRoot = React.forwardRef<
           ) : null}
           <div
             className={SubframeUtils.twClassNames(
-              "hidden items-center rounded-[9999px] border border-solid border-[#22c55e80] bg-[#0f2418] px-2 py-0.5",
+              "hidden items-center rounded-[9999px] border border-solid border-brand/50 bg-success-soft px-2 py-0.5",
               { flex: active }
             )}
           >

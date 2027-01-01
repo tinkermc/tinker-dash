@@ -27,6 +27,7 @@ import { ConnectedHeader } from "../components/ConnectedHeader";
 import { inputClass, previewClass } from "../components/fields";
 import { ServerGate, SoonBadge } from "../components/PageStates";
 import { usePrompt } from "../components/PromptDialog";
+import { useAgent } from "../lib/AgentContext";
 import { errorMessage } from "../lib/agent";
 import { copyText } from "../lib/external";
 import { useSelectedServer } from "../lib/hooks";
@@ -40,6 +41,8 @@ const NO_BORDER = 59_999_968; // Minecraft's default: effectively no border
 const isChunkyReply = (m: string) => /\[Chunky\]/.test(m) || RX.chunkyTask.test(m) || /^Radius changed/i.test(m);
 
 function World({ onNavigate }: PageProps) {
+  const { can } = useAgent();
+  const canCommand = can("servers.command") && can("servers.console.view");
   const { server, console: live } = useSelectedServer();
   const [prompt, ask] = usePrompt();
 
@@ -51,15 +54,19 @@ function World({ onNavigate }: PageProps) {
   // Read the seed and world border once the server is up.
   const probedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!server || !running || !settled || starting) return;
+    if (!canCommand || !server || !running || !settled || starting) return;
     const key = `${server.id}:${startedAt ?? ""}`;
     if (probedFor.current === key) return;
     probedFor.current = key;
     if (seed === null) askServer("seed", { match: (m) => RX.seed.test(m) }).catch(() => {});
     askServer("worldborder get", { match: (m) => RX.worldBorder.test(m) }).catch(() => {});
-  }, [server, running, settled, starting, startedAt, seed, askServer]);
+  }, [canCommand, server, running, settled, starting, startedAt, seed, askServer]);
 
   function requireRunning(): boolean {
+    if (!canCommand) {
+      notify.error("You don't have permission", "Your role needs the Send commands permission.");
+      return false;
+    }
     if (running) return true;
     notify.error("The server isn't running", "Start it first. World commands are sent through the server console.");
     return false;
@@ -164,7 +171,7 @@ function World({ onNavigate }: PageProps) {
           .join(" · ");
 
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full">
+    <div className="flex w-full flex-col items-start bg-app min-h-full">
       <PageShell
         header={<ConnectedHeader />}
         tabs={<TabBar selected="world" onNavigate={onNavigate} />}
@@ -177,13 +184,13 @@ function World({ onNavigate }: PageProps) {
           </>
         }
       >
-        <ServerGate>
+        <ServerGate permission="servers.console.view">
           {server && (
             <>
-              <div className="flex w-full flex-col items-start gap-4 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-5 py-5 mobile:px-4">
+              <div className="flex w-full flex-col items-start gap-4 rounded-xl border border-solid border-stroke bg-panel px-5 py-5 mobile:px-4">
                 <div className="flex w-full flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-[#22c55e80] bg-[#0f2418]">
+                    <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-brand/50 bg-success-soft">
                       <RoundLayers className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#86efac]" />
                     </div>
                     <span className="font-['Inter'] text-[18px] font-[700] leading-[26px] text-[#ffffff]">world</span>
@@ -222,13 +229,13 @@ function World({ onNavigate }: PageProps) {
               >
                 <div className="w-full items-start gap-3 px-3 py-3 grid grid-cols-3 mobile:grid mobile:grid-cols-1">
                   {[
-                    { name: "Overworld", id: "minecraft:overworld", color: "border-t-[#0095fc]" },
-                    { name: "The Nether", id: "minecraft:the_nether", color: "border-t-[#ef4444]" },
-                    { name: "The End", id: "minecraft:the_end", color: "border-t-[#a855f7]" },
+                    { name: "Overworld", id: "minecraft:overworld", color: "border-t-stroke-info-bright" },
+                    { name: "The Nether", id: "minecraft:the_nether", color: "border-t-danger" },
+                    { name: "The End", id: "minecraft:the_end", color: "border-t-purple" },
                   ].map((dimension) => (
                     <div
                       key={dimension.id}
-                      className={`flex flex-col items-start gap-4 self-stretch rounded-xl bg-[#12151a] px-4 py-4 border border-solid border-[#1f242b] border-t-4 ${dimension.color}`}
+                      className={`flex flex-col items-start gap-4 self-stretch rounded-xl bg-panel px-4 py-4 border border-solid border-stroke border-t-4 ${dimension.color}`}
                     >
                       <div className="flex w-full items-center gap-2">
                         <span className="grow shrink-0 basis-0 font-['Inter'] text-[15px] font-[600] leading-[22px] text-[#ffffff]">
@@ -244,7 +251,7 @@ function World({ onNavigate }: PageProps) {
                           </div>
                         ))}
                       </div>
-                      <div className="flex w-full items-center justify-between border-t border-solid border-[#1f242b] pt-3">
+                      <div className="flex w-full items-center justify-between border-t border-solid border-stroke pt-3">
                         <PrimaryButton icon={<RoundRefresh />} text="Reset" color="gray-dangerous" size="sm" disabled={true} />
                         <div className="flex items-center gap-2">
                           <span className="font-['Inter'] text-[13px] font-[500] leading-[18px] text-[#e5e7eb]">Enabled</span>
@@ -261,7 +268,7 @@ function World({ onNavigate }: PageProps) {
                 description="Changes apply on the next server restart."
                 headerAction={<SoonBadge />}
               >
-                <div className="w-full items-start gap-4 border-b border-solid border-[#1f242b] px-5 py-5 grid grid-cols-3 mobile:px-4 mobile:grid mobile:grid-cols-1">
+                <div className="w-full items-start gap-4 border-b border-solid border-stroke px-5 py-5 grid grid-cols-3 mobile:px-4 mobile:grid mobile:grid-cols-1">
                   <InputField
                     required={true}
                     title="Seed"
@@ -309,7 +316,8 @@ function World({ onNavigate }: PageProps) {
                       text="Edit"
                       color="gray"
                       size="sm"
-                      disabled={!running}
+                      disabled={!running || !canCommand}
+                      title={canCommand ? undefined : "Your role needs the Send commands permission"}
                       onClick={editBorder}
                     />
                   }
@@ -317,7 +325,7 @@ function World({ onNavigate }: PageProps) {
                 />
                 <div className="flex w-full flex-col items-start gap-3 px-5 py-4 mobile:px-4">
                   <div className="flex w-full items-center gap-4">
-                    <div className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] border border-solid border-[#22c55e80] bg-[#0f2418]">
+                    <div className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] border border-solid border-brand/50 bg-success-soft">
                       <RoundHourglassTop className="font-['Inter'] text-[24px] font-[400] leading-[20px] text-[#86efac]" />
                     </div>
                     <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
@@ -335,7 +343,8 @@ function World({ onNavigate }: PageProps) {
                         text="Pause"
                         color="gray"
                         size="sm"
-                        disabled={!running}
+                        disabled={!running || !canCommand}
+                        title={canCommand ? undefined : "Your role needs the Send commands permission"}
                         onClick={() => void pauseOrContinue("chunky pause")}
                       />
                     ) : chunky?.state === "paused" ? (
@@ -344,7 +353,8 @@ function World({ onNavigate }: PageProps) {
                         text="Continue"
                         color="gray"
                         size="sm"
-                        disabled={!running}
+                        disabled={!running || !canCommand}
+                        title={canCommand ? undefined : "Your role needs the Send commands permission"}
                         onClick={() => void pauseOrContinue("chunky continue")}
                       />
                     ) : (
@@ -353,15 +363,16 @@ function World({ onNavigate }: PageProps) {
                         text={chunky?.state === "finished" ? "Start again" : "Start"}
                         color="gray"
                         size="sm"
-                        disabled={!running}
+                        disabled={!running || !canCommand}
+                        title={canCommand ? undefined : "Your role needs the Send commands permission"}
                         onClick={startChunky}
                       />
                     )}
                   </div>
                   {chunky !== null ? (
-                    <div className="flex h-2 w-full flex-none items-start overflow-hidden rounded-[9999px] bg-[#1f242b]">
+                    <div className="flex h-2 w-full flex-none items-start overflow-hidden rounded-[9999px] bg-divider">
                       <div
-                        className="flex items-start self-stretch rounded-[9999px] bg-[#22c55e]"
+                        className="flex items-start self-stretch rounded-[9999px] bg-brand"
                         style={{ width: `${Math.min(100, Math.max(0, percent ?? 0))}%` }}
                       />
                     </div>

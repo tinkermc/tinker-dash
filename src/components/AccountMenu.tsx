@@ -9,15 +9,15 @@ import { useUi } from "../lib/UiContext";
 import { twClassNames } from "@/ui/utils";
 import PlusSparkle from "@/ui/icons/PlusSparkle";
 import SignOut from "@/ui/icons/RoundLogOut";
-import User from "@/ui/icons/RoundPerson";  
+import User from "@/ui/icons/RoundPerson";
 import Check from "@/ui/icons/RoundCheck";
 import Cloud from "@/ui/icons/TinkerCloud";
 import Login from "@/ui/icons/RoundLogIn";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { MoreVerticalIcon } from "@hugeicons/core-free-icons";
 import { Gear, RoundUpgrade } from "@/ui/index";
 import { onSettingsClick } from "@/ui/components/AppHeader/AppHeader";
 import RoundCompareArrows from "@/ui/icons/RoundCompareArrows";
+import RoundImage from "@/ui/icons/RoundImage";
+import RoundRemoveRedEye from "@/ui/icons/RoundRemoveRedEye";
 
 
 const Menu = SubframeCore.DropdownMenu;
@@ -47,7 +47,7 @@ export function AccountAvatar({ account, size }: { account: AccountProfile | nul
   const image = account?.image && failed !== account.image ? account.image : null;
   return (
     <span
-      className={`flex ${box} flex-none items-center justify-center overflow-hidden rounded-full bg-[#232830] text-[#c4c9d1]`}
+      className={`flex ${box} flex-none items-center justify-center overflow-hidden rounded-full bg-skeleton text-[#c4c9d1]`}
     >
       {image ? (
         <img
@@ -66,7 +66,7 @@ export function AccountAvatar({ account, size }: { account: AccountProfile | nul
 
 const itemClass =
   "flex h-9 w-full cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-2.5 font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#e5e7eb] outline-none " +
-  "data-[highlighted]:bg-[#1a1e23] data-[state=open]:bg-[#1a1e23] active:bg-[#20252c] data-[disabled]:cursor-default data-[disabled]:text-[#7a828e]";
+  "data-[highlighted]:bg-hover data-[state=open]:bg-hover active:bg-hover-strong data-[disabled]:cursor-default data-[disabled]:text-[#7a828e]";
 
 function Item({
   icon,
@@ -89,10 +89,10 @@ function Item({
       onSelect={onSelect}
       className={twClassNames(
         itemClass,
-        { "text-[#fca5a5] data-[highlighted]:bg-[#2a1416]": tone === "danger" },
-        { "text-[#C4B5FD] data-[highlighted]:bg-[#2e1846]": tone === "purple" },
-        { "text-[#7DD3FC] data-[highlighted]:bg-[#10243a]": tone === "sky" },
-        { "text-[#4ade80] data-[highlighted]:bg-[#0f2418]": tone === "emerald" }
+        { "text-[#fca5a5] data-[highlighted]:bg-danger-soft-hover": tone === "danger" },
+        { "text-[#C4B5FD] data-[highlighted]:bg-purple-hover": tone === "purple" },
+        { "text-[#7DD3FC] data-[highlighted]:bg-info-hover": tone === "sky" },
+        { "text-[#4ade80] data-[highlighted]:bg-success-soft": tone === "emerald" }
       )}
     >
       {icon}
@@ -102,10 +102,10 @@ function Item({
   );
 }
 
-const Divider = () => <Menu.Separator className="my-1 h-px bg-[#1f242b]" />;
+const Divider = () => <Menu.Separator className="my-1 h-px bg-divider" />;
 
 const contentClass =
-  "z-50 flex flex-col rounded-xl border border-solid border-[#2a3038] bg-[#111418] p-1.5 shadow-[0px_16px_48px_-8px_#000000] outline-none";
+  "z-50 flex flex-col rounded-xl border border-solid border-stroke-strong bg-card p-1.5 shadow-[0px_16px_48px_-8px_#000000] outline-none";
 
 // ---- Menu --------------------------------------------------------------------
 
@@ -124,7 +124,7 @@ export function AccountMenu({
   onSignOut,
 }: AccountMenuProps) {
   // Moved inside the component so React hooks work properly
-  const { hasUpdate, updateVersion, isDownloadingUpdate, triggerUpdateNow } = useUi();
+  const { hasUpdate, updateVersion, isDownloadingUpdate, triggerUpdateNow, openThemes, streamerMode, setStreamerMode } = useUi();
 
   const signedIn = status === "signed-in" && account !== null;
   const label = signedIn ? `Account menu, signed in as ${account.name}` : "Account menu, not signed in";
@@ -135,29 +135,29 @@ export function AccountMenu({
       {isSidebar ? (
         <Menu.Trigger
           aria-label={label}
-          title={signedIn ? account.email : "Not signed in"}
-          className="group relative flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2 text-left outline-none transition-colors hover:bg-[#1a1e23] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:bg-[#1d232b]"
+          title={signedIn ? (streamerMode ? "Account menu" : account.email) : "Not signed in"}
+          className="group relative flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2 text-left outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=open]:bg-nav-active"
         >
           <div className="relative flex-none">
             {status === "loading" ? (
-              <span className="block h-8 w-8 animate-pulse rounded-full bg-[#232830]" />
+              <span className="block h-8 w-8 animate-pulse rounded-full bg-skeleton" />
             ) : (
               <AccountAvatar account={signedIn ? account : null} size="md" />
             )}
             {hasUpdate && (
               <span
                 aria-label="1 update available"
-                className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#22c55e] font-['Inter'] text-[9px] font-[700] leading-none text-[#052e16] ring-2 ring-[#101317]"
+                className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand font-['Inter'] text-[9px] font-[700] leading-none text-[#052e16] ring-2 ring-app"
               >
                 1
               </span>
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col leading-tight">
-            <span className="truncate font-['Inter'] text-[13px] font-[600] text-[#ffffff]">
+            <span className="truncate font-['Inter'] text-[13px] font-[600] text-[#ffffff] sensitive-blur">
               {signedIn ? account.name : status === "loading" ? "Checking account…" : "Not signed in"}
             </span>
-            <span className="truncate font-['Inter'] text-[11px] font-[400] text-[#7a828e]">
+            <span className="truncate font-['Inter'] text-[11px] font-[400] text-[#7a828e] sensitive-blur">
               {signedIn ? account.email : "Click to sign in"}
             </span>
           </div>
@@ -165,20 +165,20 @@ export function AccountMenu({
       ) : (
         <Menu.Trigger
           aria-label={label}
-          title={signedIn ? account.email : "Not signed in"}
-          className="group relative ml-1 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-[#2a3038] bg-[#1a1e23] outline-none transition-[border-color,transform] hover:border-[#3a414b] active:scale-95 focus-visible:border-[#22c55e] focus-visible:ring-2 focus-visible:ring-[#22c55e66] data-[state=open]:border-[#22c55e]"
+          title={signedIn ? (streamerMode ? "Account menu" : account.email) : "Not signed in"}
+          className="group relative ml-1 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-stroke-strong bg-hover outline-none transition-[border-color,transform] hover:border-stroke-hover active:scale-95 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=open]:border-brand"
         >
           {status === "loading" ? (
-            <span className="h-10 w-10 animate-pulse rounded-full bg-[#232830]" />
+            <span className="h-10 w-10 animate-pulse rounded-full bg-skeleton" />
           ) : (
             <AccountAvatar account={signedIn ? account : null} size="lg" />
           )}
 
-          {/* Apple-style bottom-right green circle badge */}
+          {}
           {hasUpdate && (
             <span
               aria-label="1 update available"
-              className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#22c55e] font-['Inter'] text-[11px] font-[700] leading-none text-[#052e16] ring-2 ring-[#111418]"
+              className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-brand font-['Inter'] text-[11px] font-[700] leading-none text-[#052e16] ring-2 ring-card"
             >
               1
             </span>
@@ -198,10 +198,10 @@ export function AccountMenu({
           <Menu.Label className="flex items-center gap-3 px-2.5 pt-2 pb-2.5">
             <AccountAvatar account={signedIn ? account : null} size="lg" />
             <div className="flex min-w-0 grow flex-col">
-              <span className="truncate font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#ffffff]">
+              <span className="truncate font-['Inter'] text-[14px] font-[600] leading-[20px] text-[#ffffff] sensitive-blur">
                 {signedIn ? account.name : status === "loading" ? "Checking your account…" : "Not signed in"}
               </span>
-              <span className="truncate font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
+              <span className="truncate font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e] sensitive-blur">
                 {signedIn ? account.email : "Sign in to use your Tinker account"}
               </span>
             </div>
@@ -276,6 +276,25 @@ export function AccountMenu({
               {busy ? "Opening your browser…" : "Sign in"}
             </Item>
           )}
+
+          <Divider />
+
+          {/* Appearance */}
+          <Item icon={<RoundImage />} onSelect={openThemes}>
+            Theme
+          </Item>
+          <Menu.CheckboxItem
+            checked={streamerMode}
+            onCheckedChange={(checked) => setStreamerMode(checked === true)}
+            title="Blur sensitive text until you hover over it"
+            className={twClassNames(itemClass)}
+          >
+            <RoundRemoveRedEye />
+            <span className="grow truncate">Streamer mode</span>
+            <Menu.ItemIndicator className="flex flex-none text-[16px] text-[#22c55e]">
+              <Check />
+            </Menu.ItemIndicator>
+          </Menu.CheckboxItem>
 
           <Divider />
 

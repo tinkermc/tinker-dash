@@ -35,9 +35,9 @@ const SelectableOptionCardRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/7844bdfc flex h-full flex-col items-start gap-2 rounded-xl border-2 border-solid border-[#1f242b] bg-[#12151a] px-4 py-4 cursor-pointer transition-all duration-150 hover:border-[#2a3038] active:scale-[0.99]",
+        "group/7844bdfc flex h-full flex-col items-start gap-2 rounded-xl border-2 border-solid border-stroke bg-panel px-4 py-4 cursor-pointer transition-all duration-150 hover:border-stroke-strong active:scale-[0.99]",
         {
-          "border-2 border-solid border-[#22c55e] bg-[#0f2418] hover:border-[#22C55E]":
+          "border-2 border-solid border-brand bg-success-soft hover:border-brand":
             isActive,
         },
         className

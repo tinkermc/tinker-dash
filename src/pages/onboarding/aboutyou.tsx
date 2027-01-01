@@ -31,8 +31,8 @@ function OnboardingAboutYou({
   onSkip: () => void;
 }) {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0b0d10] px-6 py-12 min-h-full mobile:px-4">
-      <section className="flex w-full max-w-[720px] flex-col items-start gap-8 rounded-3xl border border-solid border-[#1f242b] bg-[#111418] px-10 py-10 mobile:gap-6 mobile:px-5 mobile:py-8">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-app px-6 py-12 min-h-full mobile:px-4">
+      <section className="flex w-full max-w-[720px] flex-col items-start gap-8 rounded-3xl border border-solid border-stroke bg-card px-10 py-10 mobile:gap-6 mobile:px-5 mobile:py-8">
         <div className="flex w-full flex-col items-start gap-2">
           <span className="font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#22c55e]">
             ABOUT YOU · 30 SECONDS
@@ -117,7 +117,7 @@ function OnboardingAboutYou({
             />
           </OptionList>
         </div>
-        <div className="flex w-full items-center justify-between border-t border-solid border-[#1f242b] pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
+        <div className="flex w-full items-center justify-between border-t border-solid border-stroke pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
         <PrimaryButton
           tooltip=""
           icon={null}

@@ -29,17 +29,17 @@ const BadgeRoot = React.forwardRef<HTMLDivElement, BadgeRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/c5ada507 flex items-center gap-1 rounded-[9999px] border border-solid border-[#a855f7] bg-[#2e1450] px-2 py-0.5 group/badge",
+          "group/c5ada507 flex items-center gap-1 rounded-[9999px] border border-solid border-purple bg-purple-soft-strong px-2 py-0.5 group/badge",
           {
-            "border border-solid border-[#3b9eff80] bg-[#0b2340]":
+            "border border-solid border-info/50 bg-info-soft":
               variant === "blue",
-            "border border-solid border-[#f59e0b80] bg-[#2a1f0a]":
+            "border border-solid border-warning/50 bg-warning-soft":
               variant === "amber",
-            "border border-solid border-[#ef444480] bg-[#2a1215]":
+            "border border-solid border-danger/50 bg-danger-soft":
               variant === "red",
-            "border border-solid border-[#2a3038] bg-[#1a1e23]":
+            "border border-solid border-stroke-strong bg-hover":
               variant === "gray",
-            "border border-solid border-[#22c55e80] bg-[#0f2418]":
+            "border border-solid border-brand/50 bg-success-soft":
               variant === "green",
           },
           className

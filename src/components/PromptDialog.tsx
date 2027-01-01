@@ -1,8 +1,9 @@
 // A small "are you sure?" / "type a value" window.
 //   const [prompt, ask] = usePrompt();
-//   ask({ title: "Kick Steve?", confirmText: "Kick", input: { title: "Reason" }, onConfirm: (reason) => … });
+//   ask({ title: "Rename file", confirmText: "Rename", input: { title: "Name" }, onConfirm: (name) => … });
+//   ask({ title: "Delete notes.txt?", confirmText: "Delete", typeToConfirm: { phrase: "notes.txt" }, onConfirm: () => … });
 //   …and render {prompt} somewhere in the page.
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Banner } from "@/ui/components/Banner";
 import { InputField } from "@/ui/components/InputField";
 import { PrimaryButton } from "@/ui/components/PrimaryButton";
@@ -31,6 +32,16 @@ export type PromptOptions = {
     type?: "text" | "number";
     trailing?: ReactNode;
     color?: ButtonColor;
+    // Oldest first; ↑/↓ cycles through them in the input.
+    history?: string[];
+  };
+  // For dangerous/important actions: the user must type `phrase` exactly
+  // before the confirm button becomes available.
+  typeToConfirm?: {
+    phrase: string;
+    title?: ReactNode;
+    placeholder?: string;
+    helper?: ReactNode;
   };
   // Throw to keep the window open; the error is shown inside it.
   onConfirm: (value: string) => Promise<unknown> | unknown;
@@ -44,12 +55,24 @@ export function usePrompt(): [ReactNode, (options: PromptOptions) => void] {
 
 function PromptDialog({ options, onClose }: { options: PromptOptions; onClose: () => void }) {
   const [value, setValue] = useState(options.input?.initial ?? "");
+  const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const valid = !options.input?.required || value.trim() !== "";
+  const history = options.input?.history ?? [];
+  const [historyIndex, setHistoryIndex] = useState<number | null>(null);
+  const draftRef = useRef(options.input?.initial ?? "");
+  const type = options.typeToConfirm;
+  const inputValid = !options.input?.required || value.trim() !== "";
+  const confirmationValid = !type || confirmation.trim() === type.phrase.trim();
+  const valid = inputValid && confirmationValid;
 
-  async function confirm(current = value) {
-    if ((options.input?.required && current.trim() === "") || busy) return;
+  async function confirm(
+    current = value,
+    currentConfirmation = confirmation,
+  ) {
+    if (busy) return;
+    if (options.input?.required && current.trim() === "") return;
+    if (type && currentConfirmation.trim() !== type.phrase.trim()) return;
     setBusy(true);
     setError(null);
     try {
@@ -73,14 +96,66 @@ function PromptDialog({ options, onClose }: { options: PromptOptions; onClose: (
         trailing={input.trailing}
         input={
           <input
-            autoFocus
+            autoFocus={!type}
             className={inputClass}
             placeholder={input.placeholder}
             type={input.type ?? "text"}
             value={value}
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setHistoryIndex(null);
+            }}
             onKeyDown={(event) => {
-              if (event.key === "Enter") void confirm(event.currentTarget.value);
+              if (event.key === "Enter") {
+                void confirm(event.currentTarget.value);
+              } else if (event.key === "ArrowUp" && history.length > 0) {
+                event.preventDefault();
+                if (historyIndex === null) {
+                  draftRef.current = value;
+                  setHistoryIndex(history.length - 1);
+                  setValue(history[history.length - 1]);
+                } else if (historyIndex > 0) {
+                  setHistoryIndex(historyIndex - 1);
+                  setValue(history[historyIndex - 1]);
+                }
+              } else if (event.key === "ArrowDown" && historyIndex !== null) {
+                event.preventDefault();
+                if (historyIndex >= history.length - 1) {
+                  setHistoryIndex(null);
+                  setValue(draftRef.current);
+                } else {
+                  setHistoryIndex(historyIndex + 1);
+                  setValue(history[historyIndex + 1]);
+                }
+              }
+            }}
+          />
+        }
+      />
+    ) : null,
+    type ? (
+      <InputField
+        key="confirmation"
+        required={true}
+        title={type.title ?? "Type to confirm"}
+        helperText={
+          type.helper ??
+          `Type ${type.phrase} exactly to enable ${options.confirmText}.`
+        }
+        input={
+          <input
+            autoFocus={!input}
+            autoComplete="off"
+            spellCheck={false}
+            className={inputClass}
+            placeholder={type.placeholder ?? type.phrase}
+            type="text"
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                void confirm(value, event.currentTarget.value);
+              }
             }}
           />
         }

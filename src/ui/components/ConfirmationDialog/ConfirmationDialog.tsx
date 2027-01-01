@@ -31,7 +31,7 @@ const ConfirmationDialogRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex max-w-[240px] flex-col items-center justify-between rounded-xl border border-solid border-[#232830] bg-[#0b0d10] px-4 py-3 shadow-[0px_0px_32px_0px_#000000] gap-4 absolute z-50",
+        "flex max-w-[240px] flex-col items-center justify-between rounded-xl border border-solid border-stroke bg-app px-4 py-3 shadow-[0px_0px_32px_0px_#000000] gap-4 absolute z-50",
         className
       )}
       ref={ref}

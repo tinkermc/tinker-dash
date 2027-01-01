@@ -76,7 +76,7 @@ const McUsernameFieldRoot = React.forwardRef<
         </div>
       </div>
       <div className="flex w-full items-center gap-2">
-        <div className="flex h-10 w-10 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23]">
+        <div className="flex h-10 w-10 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-hover">
           {avatarImage ? (
             <img
               className="h-7 w-7 flex-none rounded-[4px] object-cover"

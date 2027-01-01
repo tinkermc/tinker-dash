@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ConsoleServerHeader } from "@/ui/components/ConsoleServerHeader";
 import { InputField } from "@/ui/components/InputField";
 import { PageShell } from "@/ui/components/PageShell";
@@ -12,6 +13,7 @@ import { TabBar } from "@/ui/components/TabBar";
 import OutlineLabel from "@/ui/icons/OutlineLabel";
 import RoundAdd from "@/ui/icons/RoundAdd";
 import RoundDelete from "@/ui/icons/RoundDelete";
+import RoundFolderZip from "@/ui/icons/RoundFolderZip";
 import RoundImage from "@/ui/icons/RoundImage";
 import RoundManageAccounts from "@/ui/icons/RoundManageAccounts";
 import RoundMemory from "@/ui/icons/RoundMemory";
@@ -22,7 +24,6 @@ import RoundSettingsEthernet from "@/ui/icons/RoundSettingsEthernet";
 import RoundShortText from "@/ui/icons/RoundShortText";
 import RoundStop from "@/ui/icons/RoundStop";
 import RoundTimer from "@/ui/icons/RoundTimer";
-import RoundTroubleshoot from "@/ui/icons/RoundTroubleshoot";
 import RoundUpload from "@/ui/icons/RoundUpload";
 import TopSpeed20Filled from "@/ui/icons/TopSpeed20Filled";
 import { ConnectedHeader } from "../components/ConnectedHeader";
@@ -30,21 +31,22 @@ import { inputClass, previewClass, textareaClass } from "../components/fields";
 import { PreviewBanner, ServerGate, SoonBadge } from "../components/PageStates";
 import { usePrompt } from "../components/PromptDialog";
 import { useAgent } from "../lib/AgentContext";
-import { DEFAULT_SERVER_ICON, serverTypeLabel } from "../lib/agent";
-import { useHostStats, useNow, useSelectedServer } from "../lib/hooks";
+import { DEFAULT_SERVER_ICON, errorMessage, serverTypeLabel } from "../lib/agent";
+import { useHostStats, useNow, useSelectedServer, useServerStats } from "../lib/hooks";
 import { formatDuration, formatGB } from "../lib/minecraft";
+import { notify } from "../lib/notify";
 import { useUi } from "../lib/UiContext";
 import type { PageProps } from "./types";
 
-const NOT_YET = "Needs an Agent update";
-
 function Server({ onNavigate }: PageProps) {
-  const { pending, startServer, stopServer, restartServer } = useAgent();
+  const { pending, startServer, stopServer, restartServer, info, can } = useAgent();
   const { server, status, console: live } = useSelectedServer();
   const { openCreateServer, openImportServer } = useUi();
   const stats = useHostStats();
+  const { stats: serverStats, rescanStorage } = useServerStats(server?.id ?? null);
   const now = useNow(10_000);
   const [prompt, ask] = usePrompt();
+  const [rescanBusy, setRescanBusy] = useState(false);
 
   const running = server?.running ?? false;
   const action = server ? pending[server.id] : undefined;
@@ -53,10 +55,35 @@ function Server({ onNavigate }: PageProps) {
   const maxPlayers = live.state.maxPlayers;
   const memoryGb = server ? String(Math.round((server.memoryMb / 1024) * 10) / 10) : "";
   const hostTotalGb = stats ? formatGB(stats.memTotalBytes) : null;
+  const canViewServerStats = can("servers.stats.view");
+  const serverStatsTitle = canViewServerStats
+    ? "This Minecraft server's Java process."
+    : "Your role needs the View server stats permission.";
+  const [memoryInput, setMemoryInput] = useState(memoryGb);
+
+  // Reset the draft when the selected server or its reported memory changes.
+  useEffect(() => {
+    setMemoryInput(memoryGb);
+  }, [server?.id, memoryGb]);
+
+  async function onRescanStorage() {
+    if (!server || rescanBusy || !can("servers.storage.rewalk")) return;
+    setRescanBusy(true);
+    try {
+      const size = await rescanStorage();
+      notify.success("Storage rescanned", `${server.name} uses ${formatGB(size)} GB.`);
+    } catch (err) {
+      notify.error("Couldn't rescan storage", errorMessage(err));
+    } finally {
+      setRescanBusy(false);
+    }
+  }
 
   // Stopping or restarting kicks everyone, so ask first when people are online.
   function guarded(kind: "stop" | "restart") {
     if (!server || busy) return;
+    if (kind === "stop" && !can("servers.stop")) return;
+    if (kind === "restart" && !(can("servers.stop") && can("servers.start"))) return;
     const run = () => void (kind === "stop" ? stopServer(server.id) : restartServer(server.id));
     if (online.length === 0) {
       run();
@@ -67,14 +94,19 @@ function Server({ onNavigate }: PageProps) {
       description: `${online.length} player${online.length === 1 ? " is" : "s are"} online and will be disconnected. The world is saved first.`,
       icon: kind === "stop" ? <RoundStop /> : <RoundRefresh />,
       tone: "danger",
-      confirmText: kind === "stop" ? "Stop server" : "Restart server",
+      confirmText: kind === "stop" ? "Stop server" : "Restart",
       confirmColor: kind === "stop" ? "red" : "gray-warning",
+      typeToConfirm: {
+        phrase: server.name,
+        title: "Type the server name to confirm",
+        helper: `Type ${server.name} exactly to ${kind === "stop" ? "stop" : "restart"} it.`,
+      },
       onConfirm: run,
     });
   }
 
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full font-['Inter']">
+    <div className="flex w-full flex-col items-start bg-app min-h-full font-['Inter']">
       <PageShell
         className="h-auto w-full flex-none"
         header={<ConnectedHeader />}
@@ -90,15 +122,19 @@ function Server({ onNavigate }: PageProps) {
               size="sm"
               onClick={() => onNavigate("Players")}
             />
-            <PrimaryButton icon={<RoundUpload />} text="Import server" size="sm" onClick={openImportServer} />
-            <PrimaryButton icon={<RoundAdd />} text="Create server" size="sm" onClick={openCreateServer} />
+            {can("servers.import") ? (
+              <PrimaryButton icon={<RoundUpload />} text="Import server" size="sm" onClick={openImportServer} />
+            ) : null}
+            {can("servers.create") ? (
+              <PrimaryButton icon={<RoundAdd />} text="Create server" size="sm" onClick={openCreateServer} />
+            ) : null}
           </>
         }
       >
         <ServerGate>
           {server && (
             <>
-              <div className="flex w-full flex-col items-start gap-5 rounded-2xl border border-solid border-[#1f242b] bg-[#0e1114] px-6 py-5 mobile:px-4">
+              <div className="flex w-full flex-col items-start gap-5 rounded-2xl border border-solid border-stroke bg-panel-deep px-6 py-5 mobile:px-4">
                 <div className="flex w-full items-center gap-4 mobile:flex-col mobile:items-start">
                   <div className="flex grow shrink-0 basis-0 items-center gap-3">
                     <ConsoleServerHeader
@@ -117,16 +153,37 @@ function Server({ onNavigate }: PageProps) {
                   <StatCard
                     className="h-auto grow shrink-0 basis-0 self-stretch"
                     icon={<RoundMemory />}
-                    label="Host CPU"
-                    value={stats ? `${Math.round(stats.cpuPercent)}%` : "—"}
-                    title="The whole server PC. Per-server CPU needs an Agent update."
+                    label="Server CPU"
+                    value={canViewServerStats && running && serverStats ? `${Math.round(serverStats.cpuPercent)}%` : "—"}
+                    title={serverStatsTitle}
                   />
                   <StatCard
                     className="h-auto grow shrink-0 basis-0 self-stretch"
                     icon={<RoundMemory />}
-                    label="Host memory"
-                    value={stats ? `${formatGB(stats.memUsedBytes)} / ${formatGB(stats.memTotalBytes)} GB` : "—"}
-                    title="The whole server PC. Per-server memory needs an Agent update."
+                    label="Server memory"
+                    value={
+                      canViewServerStats && running && serverStats
+                        ? `${formatGB(serverStats.memRssBytes)} / ${formatGB(serverStats.memLimitBytes)} GB`
+                        : "—"
+                    }
+                    title={
+                      canViewServerStats && running && serverStats
+                        ? `RSS of the server process vs its memory limit. Virtual memory: ${formatGB(serverStats.memVmsBytes)} GB.`
+                        : serverStatsTitle
+                    }
+                  />
+                  <StatCard
+                    className="h-auto grow shrink-0 basis-0 self-stretch"
+                    icon={<RoundFolderZip />}
+                    label="Storage"
+                    value={canViewServerStats && serverStats ? `${formatGB(serverStats.storageUsedBytes)} GB` : "—"}
+                    title={
+                      !canViewServerStats
+                        ? "Your role needs the View server stats permission."
+                        : serverStats
+                          ? `Server folder usage. Disk is ${serverStats.diskUsedPercent.toFixed(0)}% full with ${formatGB(serverStats.diskFreeBytes)} GB free.`
+                          : undefined
+                    }
                   />
                   <StatCard
                     className="h-auto grow shrink-0 basis-0 self-stretch"
@@ -140,28 +197,23 @@ function Server({ onNavigate }: PageProps) {
                     label="Uptime"
                     value={running && live.state.startedAt ? formatDuration(now - live.state.startedAt) : "—"}
                   />
-                  <StatCard
-                    className="h-auto grow shrink-0 basis-0 self-stretch"
-                    icon={<RoundTroubleshoot />}
-                    label="TPS"
-                    value="—"
-                    title={NOT_YET}
-                  />
                 </div>
                 <div className="flex w-full flex-wrap items-center gap-2">
                   <PrimaryButton
                     icon={<RoundPlayArrow />}
                     text={action === "starting" ? "Starting…" : "Start"}
-                    disabled={running || busy}
+                    disabled={running || busy || !can("servers.start")}
+                    title={can("servers.start") ? undefined : "Your role needs the Start servers permission"}
                     onClick={() => {
-                      if (!running && !busy) void startServer(server.id);
+                      if (!running && !busy && can("servers.start")) void startServer(server.id);
                     }}
                   />
                   <PrimaryButton
                     icon={<RoundRefresh />}
                     text={action === "restarting" ? "Restarting…" : "Restart"}
                     color="gray-warning"
-                    disabled={!running || busy}
+                    disabled={!running || busy || !(can("servers.stop") && can("servers.start"))}
+                    title={can("servers.stop") && can("servers.start") ? undefined : "Your role needs the Start and Stop servers permissions"}
                     onClick={() => {
                       if (running) guarded("restart");
                     }}
@@ -170,7 +222,8 @@ function Server({ onNavigate }: PageProps) {
                     icon={<RoundStop />}
                     text={action === "stopping" ? "Stopping…" : "Stop"}
                     color="red"
-                    disabled={!running || busy}
+                    disabled={!running || busy || !can("servers.stop")}
+                    title={can("servers.stop") ? undefined : "Your role needs the Stop servers permission"}
                     onClick={() => {
                       if (running) guarded("stop");
                     }}
@@ -219,16 +272,43 @@ function Server({ onNavigate }: PageProps) {
                 <SectionCard
                   title="Resources & network"
                   description="Memory and the port players connect to."
-                  headerAction={<SoonBadge />}
                 >
                   <div className="flex w-full flex-col items-start gap-4 px-5 py-5 mobile:px-4">
-                    <PrimaryButton icon={<TopSpeed20Filled />} text="Run Performance Test" disabled={true} />
+                    <div className="flex w-full flex-wrap items-center gap-2">
+                      <PrimaryButton icon={<TopSpeed20Filled />} text="Run Performance Test" disabled={true} />
+                      <PrimaryButton
+                        icon={<RoundRefresh />}
+                        text={rescanBusy ? "Rescanning…" : "Rescan storage"}
+                        color="gray"
+                        size="sm"
+                        disabled={!can("servers.storage.rewalk") || rescanBusy}
+                        title={
+                          can("servers.storage.rewalk")
+                            ? "Recalculate how much disk space this server folder uses."
+                            : "Your role needs the Rescan storage permission"
+                        }
+                        onClick={() => void onRescanStorage()}
+                      />
+                    </div>
+                    <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
+                      {canViewServerStats && serverStats
+                        ? `${server.name} uses ${formatGB(serverStats.storageUsedBytes)} GB. The disk has ${formatGB(serverStats.diskFreeBytes)} GB free (${serverStats.diskUsedPercent.toFixed(0)}% used).`
+                        : "Storage usage isn't available for your role."}
+                    </span>
                     <InputField
                       required={true}
                       title="Max memory"
                       labelIcon={<RoundMemory />}
-                      helperText={`${hostTotalGb ? `Host has ${hostTotalGb} GB. ` : ""}6–10 GB is plenty for most modpacks. Too much can hurt performance.`}
-                      input={<input className={inputClass} value={memoryGb} readOnly disabled type="number" />}
+                      helperText={`${hostTotalGb ? `${info?.hostname} has ${hostTotalGb} GB. ` : ""}6–10 GB is plenty for most modpacks. Too much can hurt performance.`}
+                      input={
+                        <input
+                          className={inputClass}
+                          value={memoryInput}
+                          onChange={(e) => setMemoryInput(e.target.value)}
+                          type="number"
+                          min={0}
+                        />
+                      }
                       trailing={
                         <span className="font-['Inter'] text-[14px] font-[500] leading-[20px] text-[#7a828e]">GB</span>
                       }
@@ -237,7 +317,7 @@ function Server({ onNavigate }: PageProps) {
                       required={true}
                       title="Port"
                       labelIcon={<RoundSettingsEthernet />}
-                      input={<input className={inputClass} value={String(server.port)} readOnly disabled type="number" />}
+                      input={<input className={inputClass} value={String(server.port)} type="number" />}
                     />
                   </div>
                 </SectionCard>
@@ -249,7 +329,7 @@ function Server({ onNavigate }: PageProps) {
                 description="The most-used server.properties settings. Edit the rest in Files."
                 headerAction={<SoonBadge />}
               >
-                <div className="w-full items-start gap-4 border-b border-solid border-[#1f242b] px-5 py-5 grid grid-cols-4 mobile:px-4 mobile:grid mobile:grid-cols-1">
+                <div className="w-full items-start gap-4 border-b border-solid border-stroke px-5 py-5 grid grid-cols-4 mobile:px-4 mobile:grid mobile:grid-cols-1">
                   <SelectField className="h-auto grow shrink-0 basis-0 self-stretch" label="Difficulty" placeholder="—" helperText="" disabled />
                   <SelectField className="h-auto grow shrink-0 basis-0 self-stretch" label="Gamemode" placeholder="—" helperText="" disabled />
                   <InputField

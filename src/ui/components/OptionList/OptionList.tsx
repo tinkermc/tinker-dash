@@ -33,10 +33,10 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(function Item(
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/16223471 flex w-full cursor-pointer items-center gap-3 border-b border-solid border-[#1f242b] bg-[#12151a] px-4 py-3 group/item -mb-px hover:bg-[#161a20]",
+        "group/16223471 flex w-full cursor-pointer items-center gap-3 border-b border-solid border-stroke bg-panel px-4 py-3 group/item -mb-px hover:bg-hover-alt",
         {
-          "opacity-50 hover:bg-[#12151a]": disabled,
-          "bg-[#0f2418] hover:bg-[#0f2418]": selected,
+          "opacity-50 hover:bg-panel": disabled,
+          "bg-success-soft hover:bg-success-soft": selected,
         },
         className
       )}
@@ -45,13 +45,13 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(function Item(
     >
       <div
         className={SubframeUtils.twClassNames(
-          "flex h-5 w-5 flex-none items-center justify-center rounded-[9999px] border-2 border-solid border-[#3a414b]",
-          { "border-2 border-solid border-[#22c55e]": selected }
+          "flex h-5 w-5 flex-none items-center justify-center rounded-[9999px] border-2 border-solid border-stroke-hover",
+          { "border-2 border-solid border-brand": selected }
         )}
       >
         <div
           className={SubframeUtils.twClassNames(
-            "hidden h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+            "hidden h-2 w-2 flex-none items-start rounded-[9999px] bg-brand",
             { flex: selected }
           )}
         />
@@ -96,7 +96,7 @@ const OptionListRoot = React.forwardRef<HTMLDivElement, OptionListRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-[#1f242b] bg-[#12151a]",
+          "flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-stroke bg-panel",
           className
         )}
         ref={ref}

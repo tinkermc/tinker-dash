@@ -9,14 +9,36 @@ permissions:
   contents: write
 
 jobs:
+  prepare_notes:
+    runs-on: ubuntu-latest
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read UPDATELOG.md
+        id: notes
+        run: |
+          if [ -f UPDATELOG.md ]; then
+            BOUNDARY="UPDATELOG_EOF_${GITHUB_RUN_ID}"
+            {
+              printf 'notes<<%s\n' "$BOUNDARY"
+              cat UPDATELOG.md
+              printf '\n%s\n' "$BOUNDARY"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo 'notes=See the assets to download and install this version.' >> "$GITHUB_OUTPUT"
+          fi
+
   publish-tauri:
+    needs: prepare_notes
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: 'macos-latest' # Apple Silicon (M1+)
             args: '--target aarch64-apple-darwin'
-          - platform: 'macos-13' # Intel
+          - platform: 'macos-15-intel' # Intel (replaces retired macos-13)
             args: '--target x86_64-apple-darwin'
           - platform: 'ubuntu-22.04'
             args: ''
@@ -49,7 +71,128 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Tinker ${{ github.ref_name }}'
-          releaseBody: 'See the assets to download and install this version.'
+          releaseBody: ${{ needs.prepare_notes.outputs.notes }}
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+  attach_update_notes:
+    needs: [prepare_notes, publish-tauri]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add update notes and download links to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          NOTES_FILE="$(mktemp)"
+          {
+            if [ -f UPDATELOG.md ]; then
+              cat UPDATELOG.md
+              echo ""
+            else
+              echo "See the assets to download and install this version."
+              echo ""
+            fi
+            echo "## Downloads"
+            echo ""
+            gh api "repos/$REPO/releases/tags/$RELEASE_TAG" \
+              --jq '.assets | map(select(.name != "latest.json" and .name != "UPDATELOG.md")) | sort_by(.name)[] | "- [\(.name)](\(.browser_download_url))"'
+          } > "$NOTES_FILE"
+          gh release edit "$RELEASE_TAG" --repo "$REPO" --notes-file "$NOTES_FILE"
+
+      - name: Attach UPDATELOG.md to release
+        if: hashFiles('UPDATELOG.md') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release upload "$RELEASE_TAG" UPDATELOG.md --clobber
+
+  notify_discord:
+    needs: [prepare_notes, publish-tauri, attach_update_notes]
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send Discord release notification with UPDATELOG.md
+        env:
+          UPDATE_BOT_DISCORD_WEBHOOK: ${{ secrets.UPDATE_BOT_DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          RELEASE_JSON="$(gh api "repos/$REPO/releases/tags/$RELEASE_TAG")"
+
+          RELEASE_JSON="$RELEASE_JSON" RELEASE_TAG="$RELEASE_TAG" REPO="$REPO" ACTOR="$ACTOR" python3 - <<'PY' > payload.json
+          import json, os
+
+          rel = json.loads(os.environ["RELEASE_JSON"])
+          tag = os.environ["RELEASE_TAG"]
+          repo = os.environ["REPO"]
+          actor = os.environ["ACTOR"]
+
+          update_note = (
+              "If you are on **v0.3.1 or newer**, Tinker will prompt you to update "
+              "when you open the app. Otherwise, download a build below."
+          )
+
+          assets = [
+              a for a in rel.get("assets", [])
+              if a.get("name") not in ("latest.json", "UPDATELOG.md")
+          ]
+          asset_lines = [
+              f"- [{a['name']}]({a['browser_download_url']})"
+              for a in sorted(assets, key=lambda x: x["name"])
+          ]
+          downloads_val = "\n".join(asset_lines) if asset_lines else "See GitHub Release"
+          if len(downloads_val) > 1024:
+              downloads_val = downloads_val[:1000] + "\n- *(more on GitHub)*"
+
+          embed = {
+              "title": f"Tinker {tag} Released",
+              "url": rel.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}",
+              "description": update_note,
+              "color": 0x5865F2,
+              "fields": [
+                  {"name": "Downloads", "value": downloads_val, "inline": False},
+                  {"name": "Update Logs", "value": "Attached as `UPDATELOG.md`.", "inline": False},
+                  {"name": "Published by", "value": actor, "inline": True},
+                  {"name": "Tag", "value": f"`{tag}`", "inline": True},
+              ],
+          }
+
+          def embed_len(e):
+              total = len(e.get("title", "")) + len(e.get("description", ""))
+              for f in e.get("fields", []):
+                  total += len(f.get("name", "")) + len(f.get("value", ""))
+              return total
+
+          if embed_len(embed) > 5800:
+              embed["fields"][0]["value"] = f"[View all assets on GitHub]({embed['url']})"
+
+          payload = {
+              "username": "GitHub Releases",
+              "embeds": [embed],
+          }
+          if os.path.isfile("UPDATELOG.md"):
+              payload["attachments"] = [{"id": 0, "filename": "UPDATELOG.md"}]
+
+          print(json.dumps(payload))
+          PY
+
+          if [ -f UPDATELOG.md ]; then
+            curl --fail --silent --show-error \
+              -F "payload_json=<payload.json" \
+              -F "files[0]=@UPDATELOG.md;filename=UPDATELOG.md" \
+              "$UPDATE_BOT_DISCORD_WEBHOOK"
+          else
+            curl --fail --silent --show-error \
+              -H "Content-Type: application/json" \
+              --data-binary @payload.json \
+              "$UPDATE_BOT_DISCORD_WEBHOOK"
+          fi

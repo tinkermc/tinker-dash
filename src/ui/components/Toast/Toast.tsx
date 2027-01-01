@@ -36,7 +36,7 @@ const ToastRoot = React.forwardRef<HTMLDivElement, ToastRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/afd42e3f flex w-80 flex-col overflow-hidden rounded-xl border border-solid border-[#2a3038] bg-[#12151a] shadow-[0px_12px_32px_0px_#00000099]",
+          "group/afd42e3f flex w-80 flex-col overflow-hidden rounded-xl border border-solid border-stroke-strong bg-panel shadow-[0px_12px_32px_0px_#00000099]",
           className
         )}
         ref={ref}
@@ -45,11 +45,11 @@ const ToastRoot = React.forwardRef<HTMLDivElement, ToastRootProps>(
         <div className="flex w-full items-start gap-3 px-4 py-3">
           <div
             className={SubframeUtils.twClassNames(
-              "flex h-7 w-7 flex-none items-center justify-center rounded-[9999px] bg-[#0f2418]",
+              "flex h-7 w-7 flex-none items-center justify-center rounded-[9999px] bg-success-soft",
               {
-                "bg-[#0b2340]": variant === "info",
-                "bg-[#2a1215]": variant === "error",
-                "bg-[#2a2a15]": variant === "warn",
+                "bg-info-soft": variant === "info",
+                "bg-danger-soft": variant === "error",
+                "bg-warning-muted": variant === "warn",
               }
             )}
           >
@@ -85,7 +85,7 @@ const ToastRoot = React.forwardRef<HTMLDivElement, ToastRootProps>(
           ) : null}
         </div>
         {trailing ? (
-          <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-[#2a3038] bg-[#1a1e23] px-4 py-3">
+          <div className="flex w-full items-center justify-end gap-2 border-t border-solid border-stroke-strong bg-hover px-4 py-3">
             {trailing}
           </div>
         ) : null}

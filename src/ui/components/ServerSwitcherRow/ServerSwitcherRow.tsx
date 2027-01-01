@@ -37,8 +37,8 @@ const ServerSwitcherRowRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/90a9b460 flex w-full cursor-pointer items-center gap-3 rounded-[8px] px-2 py-2 hover:bg-[#1a1e23]",
-        { "bg-[#0f2418] hover:bg-[#0f2418]": selected },
+        "group/90a9b460 flex w-full cursor-pointer items-center gap-3 rounded-[8px] px-2 py-2 hover:bg-hover",
+        { "bg-success-soft hover:bg-success-soft": selected },
         className
       )}
       ref={ref}
@@ -65,11 +65,11 @@ const ServerSwitcherRowRoot = React.forwardRef<
       <div className="flex items-center gap-1.5">
         <div
           className={SubframeUtils.twClassNames(
-            "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+            "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-brand",
             {
-              "bg-[#ef4444]": status === "crashed",
-              "bg-[#f59e0b]": status === "starting",
-              "bg-[#7a828e]": status === "stopped",
+              "bg-danger": status === "crashed",
+              "bg-warning": status === "starting",
+              "bg-gray-base": status === "stopped",
             }
           )}
         />

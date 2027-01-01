@@ -20,7 +20,7 @@ import { errorMessage } from "../lib/agent";
 import { useConsole, useHostStats, useServers } from "../lib/hooks";
 
 const inputClass =
-  "h-10 min-w-0 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e]";
+  "h-10 min-w-0 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand";
 
 function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPageProps) {
   const { clients, info, connection, connectionError, connect, disconnect } = useAgent();
@@ -141,20 +141,20 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
   }
 
   return (
-    <div className="flex h-full flex-col bg-[#0b0d10]">
+    <div className="flex h-full flex-col bg-app">
       <AppHeader
         agentLabel="Agent"
         agentAddress={connection ? `${connection.address}:${connection.port}` : undefined}
         agentStatus={isConnected ? "connected" : "disconnected"}
       />
-      <main className="flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto bg-[#0b0d10] px-6 py-12 mobile:px-4 mobile:pt-6">
+      <main className="flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto bg-app px-6 py-12 mobile:px-4 mobile:pt-6">
         <div className="flex w-full flex-col items-center">
           <TabBar
             selected={isConnected ? "connection-connected" : "connection-disconnected"}
             amountOfModsInstalled="0"
             onNavigate={onNavigate}
           />
-          <section className="flex w-full flex-col items-start gap-6 rounded-3xl border border-solid border-[#1f242b] bg-[#111418] px-8 py-6 mobile:px-4">
+          <section className="flex w-full flex-col items-start gap-6 rounded-3xl border border-solid border-stroke bg-card px-8 py-6 mobile:px-4">
             <div className="flex w-full items-center justify-between gap-4">
               <h1 className="font-['Inter'] text-[28px] font-[700] leading-[36px] text-[#ffffff]">
                 Connection
@@ -162,9 +162,9 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
               <StatusPill variant={isConnected ? "connected" : "disconnected"} />
             </div>
             <div className="flex w-full flex-col items-start gap-6">
-              <div className="flex w-full flex-col items-start gap-4 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-5 py-5 mobile:px-4">
+              <div className="flex w-full flex-col items-start gap-4 rounded-xl border border-solid border-stroke bg-panel px-5 py-5 mobile:px-4">
                 <div className="flex w-full items-center gap-3">
-                  <div className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] border border-solid border-[#22c55e80] bg-[#0f2418]">
+                  <div className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] border border-solid border-brand/50 bg-success-soft">
                     <RoundWifi className="font-['Inter'] text-[22px] font-[400] leading-[24px] text-[#86efac]" />
                   </div>
                   <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
@@ -218,7 +218,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                   <span className="font-['Inter'] text-[16px] font-[700] leading-[24px] text-[#ffffff]">
                     Tinker Agent
                   </span>
-                  <div className="flex w-full flex-col items-start gap-5 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-5 py-5 mobile:px-4">
+                  <div className="flex w-full flex-col items-start gap-5 rounded-xl border border-solid border-stroke bg-panel px-5 py-5 mobile:px-4">
                     <div className="flex w-full items-end gap-4 mobile:flex-col mobile:items-start">
                       <div className="flex grow shrink-0 basis-0 flex-col items-start gap-2 mobile:grow-0">
                         <div className="flex items-center gap-1.5">
@@ -263,7 +263,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                         </div>
                       </div>
                     </div>
-                    <div className="flex h-px w-full flex-none items-start bg-[#1f242b]" />
+                    <div className="flex h-px w-full flex-none items-start bg-divider" />
                     <div className="flex w-full flex-wrap items-center gap-3">
                       <PrimaryButton
                         icon={<RoundLogIn />}
@@ -298,7 +298,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                   <span className="font-['Inter'] text-[16px] font-[700] leading-[24px] text-[#ffffff]">
                     Security &amp; network
                   </span>
-                  <div className="flex w-full grow shrink-0 basis-0 flex-col items-start justify-center rounded-xl border border-solid border-[#1f242b] bg-[#12151a]">
+                  <div className="flex w-full grow shrink-0 basis-0 flex-col items-start justify-center rounded-xl border border-solid border-stroke bg-panel">
                     <div className="flex w-full items-center gap-4 px-5 py-4 mobile:px-4">
                       <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
                         <span className="font-['Inter'] text-[15px] font-[600] leading-[22px] text-[#ffffff]">
@@ -315,14 +315,14 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                         }
                       />
                     </div>
-                    <div className="flex h-px w-full flex-none items-start bg-[#1f242b]" />
+                    <div className="flex h-px w-full flex-none items-start bg-divider" />
                     <div className="flex w-full items-center gap-4 px-5 py-4 mobile:px-4">
                       <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-['Inter'] text-[15px] font-[600] leading-[22px] text-[#ffffff]">
                             Use Connection Tunnel (no Tailscale, etc)
                           </span>
-                          <div className="flex items-center rounded-[9999px] border border-solid border-[#a855f7] bg-[#2e1450] px-1.5 py-0.5">
+                          <div className="flex items-center rounded-[9999px] border border-solid border-purple bg-purple-soft-strong px-1.5 py-0.5">
                             <span className="font-['Inter'] text-[11px] font-[600] leading-[14px] text-[#e9d5ff]">
                               Plus
                             </span>
@@ -346,7 +346,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                 <span className="font-['Inter'] text-[16px] font-[700] leading-[24px] text-[#ffffff]">
                   Startup
                 </span>
-                <div className="flex w-full flex-col items-start rounded-xl border border-solid border-[#1f242b] bg-[#12151a]">
+                <div className="flex w-full flex-col items-start rounded-xl border border-solid border-stroke bg-panel">
                   <div className="flex w-full items-center gap-4 px-5 py-4 mobile:px-4">
                     <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
                       <span className="font-['Inter'] text-[15px] font-[600] leading-[22px] text-[#ffffff]">
@@ -368,7 +368,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
 
                 {isConnected && clients ? (
                   <>
-                    <section className="flex w-full flex-col gap-4 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] p-5 mobile:px-4">
+                    <section className="flex w-full flex-col gap-4 rounded-xl border border-solid border-stroke bg-panel p-5 mobile:px-4">
                       <div className="flex w-full items-center justify-between gap-3">
                         <h2 className="font-['Inter'] text-[18px] font-[700] text-white">Managed servers</h2>
                         <button
@@ -386,7 +386,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                       {servers.map((server) => (
                         <div
                           key={server.id}
-                          className="flex flex-wrap items-center gap-3 border-t border-[#1f242b] pt-3"
+                          className="flex flex-wrap items-center gap-3 border-t border-stroke pt-3"
                         >
                           <span className={server.running ? "text-[#86efac]" : "text-[#7a828e]"}>●</span>
                           <span className="min-w-0 grow text-sm text-white">
@@ -416,7 +416,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                       ))}
                       {actionMsg && <p className="text-sm text-[#fca5a5]" role="alert">{actionMsg}</p>}
                       {selected && (
-                        <div className="flex flex-col gap-3 border-t border-[#1f242b] pt-4">
+                        <div className="flex flex-col gap-3 border-t border-stroke pt-4">
                           <h3 className="font-['Inter'] font-[600] text-white">
                             Console: {servers.find((server) => server.id === selected)?.name ?? selected}
                           </h3>
@@ -444,7 +444,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                               onChange={(event) => setCommand(event.target.value)}
                             />
                             <button
-                              className="rounded-[8px] bg-[#22c55e] px-4 font-['Inter'] text-sm font-[600] text-[#04130a] disabled:opacity-50"
+                              className="rounded-[8px] bg-brand px-4 font-['Inter'] text-sm font-[600] text-[#04130a] disabled:opacity-50"
                               type="submit"
                               disabled={!command.trim()}
                             >
@@ -456,7 +456,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                     </section>
 
                     <section className="grid w-full grid-cols-2 gap-4 mobile:grid-cols-1">
-                      <div className="flex flex-col gap-3 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] p-5 mobile:px-4">
+                      <div className="flex flex-col gap-3 rounded-xl border border-solid border-stroke bg-panel p-5 mobile:px-4">
                         <h2 className="font-['Inter'] text-[16px] font-[700] text-white">Create a server</h2>
                         <input
                           className={inputClass}
@@ -510,7 +510,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                           </a>
                         </label>
                         <button
-                          className="self-start rounded-[8px] bg-[#22c55e] px-4 py-2 font-['Inter'] text-sm font-[600] text-[#04130a] disabled:opacity-50"
+                          className="self-start rounded-[8px] bg-brand px-4 py-2 font-['Inter'] text-sm font-[600] text-[#04130a] disabled:opacity-50"
                           type="button"
                           disabled={busy || !name.trim() || !eula}
                           onClick={() => void onCreate()}
@@ -520,7 +520,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                         {createMsg && <p className="text-sm text-[#c4c9d1]" role="status">{createMsg}</p>}
                       </div>
 
-                      <div className="flex flex-col gap-3 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] p-5 mobile:px-4">
+                      <div className="flex flex-col gap-3 rounded-xl border border-solid border-stroke bg-panel p-5 mobile:px-4">
                         <h2 className="font-['Inter'] text-[16px] font-[700] text-white">Import a server</h2>
                         <div className="flex gap-2">
                           <input
@@ -530,7 +530,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                             onChange={(event) => setFolder(event.target.value)}
                           />
                           <button
-                            className="rounded-[8px] border border-[#2a3038] bg-[#1a1e23] px-3 text-sm text-white disabled:opacity-50"
+                            className="rounded-[8px] border border-stroke-strong bg-hover px-3 text-sm text-white disabled:opacity-50"
                             type="button"
                             onClick={() => void onFind()}
                           >
@@ -544,7 +544,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                               <span className="block break-all text-xs text-[#7a828e]">{server.path}</span>
                             </span>
                             <button
-                              className="rounded-[8px] border border-[#2a3038] bg-[#1a1e23] px-3 py-2 text-white disabled:opacity-50"
+                              className="rounded-[8px] border border-stroke-strong bg-hover px-3 py-2 text-white disabled:opacity-50"
                               type="button"
                               disabled={importingPath !== null}
                               onClick={() => void onImport(server)}
@@ -558,7 +558,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                     </section>
                   </>
                 ) : (
-                  <p className="w-full rounded-xl border border-solid border-[#1f242b] bg-[#12151a] p-5 text-sm text-[#7a828e]">
+                  <p className="w-full rounded-xl border border-solid border-stroke bg-panel p-5 text-sm text-[#7a828e]">
                     Connect to an Agent to view live stats and manage its Minecraft servers.
                   </p>
                 )}

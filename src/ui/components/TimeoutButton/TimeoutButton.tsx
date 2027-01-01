@@ -29,7 +29,7 @@ const TimeoutButtonRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/60e2937e flex h-9 items-center justify-center gap-2 rounded-[8px] border border-solid border-[#ff7b0066] bg-[#ff7b0021] px-3 col-span-2 hover:border-[#f59e0b]",
+        "group/60e2937e flex h-9 items-center justify-center gap-2 rounded-[8px] border border-solid border-orange/40 bg-orange-tint px-3 col-span-2 hover:border-warning",
         className
       )}
       ref={ref}

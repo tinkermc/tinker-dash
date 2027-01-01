@@ -40,18 +40,18 @@ const StatusPillRoot = React.forwardRef<HTMLDivElement, StatusPillRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/6f6bdb42 flex items-center gap-2 rounded-[9999px] border border-solid border-[#22c55e80] bg-[#0f2418] px-3 py-1",
+          "group/6f6bdb42 flex items-center gap-2 rounded-[9999px] border border-solid border-brand/50 bg-success-soft px-3 py-1",
           {
             "gap-1.5 px-2 py-0.5": size === "sm",
-            "border border-solid border-[#3b82f680] bg-[#0f1a2e]":
+            "border border-solid border-info-alt/50 bg-info-muted":
               variant === "option-1",
-            "border border-solid border-[#a855f780] bg-[#1f1430]":
+            "border border-solid border-purple/50 bg-purple-soft":
               variant === "purple",
-            "border border-solid border-[#ef444480] bg-[#2a1215]":
+            "border border-solid border-danger/50 bg-danger-soft":
               variant === "crashed",
-            "border border-solid border-[#f59e0b80] bg-[#2a1f0a]":
+            "border border-solid border-warning/50 bg-warning-soft":
               variant === "starting" || variant === "connecting",
-            "border border-solid border-[#2a3038] bg-[#1a1e23]":
+            "border border-solid border-stroke-strong bg-hover":
               variant === "stopped" || variant === "disconnected",
           },
           className
@@ -61,16 +61,16 @@ const StatusPillRoot = React.forwardRef<HTMLDivElement, StatusPillRootProps>(
       >
         <div
           className={SubframeUtils.twClassNames(
-            "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+            "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-brand",
             {
               hidden: hideDot,
               "h-1.5 w-1.5": size === "sm",
-              "bg-[#3b82f6]": variant === "option-1",
-              "bg-[#a855f7]": variant === "purple",
-              "bg-[#ef4444]": variant === "crashed",
-              "bg-[#f59e0b]":
+              "bg-info-alt": variant === "option-1",
+              "bg-purple": variant === "purple",
+              "bg-danger": variant === "crashed",
+              "bg-warning":
                 variant === "starting" || variant === "connecting",
-              "bg-[#7a828e]":
+              "bg-gray-base":
                 variant === "stopped" || variant === "disconnected",
             }
           )}

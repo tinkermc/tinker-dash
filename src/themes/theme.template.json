@@ -1,0 +1,105 @@
+{
+  "id": "<id>", // Required: lowercase kebab-case theme id.
+  "name": "<name>", // Required: name shown in the theme picker.
+  "author": "<author>", // Optional: creator name.
+  "description": "<description>", // Optional: short description.
+  "version": "<version>", // Optional: version string.
+  "colors": { // Required: replace each "<color>" below with a CSS color from the screenshot.
+
+    // ---- CORE ----
+    "--bg-inset": "<color>", // Console output, code blocks and input wells.
+    "--bg-well": "<color>", // Inner list and dialog wells, scrollable boxes.
+    "--bg-panel-deep": "<color>", // Large summary and settings group panels.
+    "--bg-app": "<color>", // Main page background.
+    "--bg-panel-footer": "<color>", // Footer/body area in split dialogs and panels.
+    "--bg-stat": "<color>", // Small stat/metric tiles.
+    "--bg-header": "<color>", // Top header, toolbar and sidebar bar.
+    "--bg-card": "<color>", // Cards, dialogs, modals, menus and popovers.
+    "--bg-panel-muted": "<color>", // Secondary panel beside a main panel.
+    "--bg-panel": "<color>", // Default sidebar, panel and card surface.
+    "--bg-raised": "<color>", // Icon tiles, raised buttons and thumbnail backgrounds.
+    "--bg-hover-alt": "<color>", // Alternate row and option hover.
+    "--bg-tooltip": "<color>", // Tooltip and popover surface.
+    "--bg-hover": "<color>", // Rows, buttons, menu items and inline code.
+    "--bg-menu-active": "<color>", // Active context-menu or dropdown row.
+    "--bg-nav-active": "<color>", // Selected sidebar or tab item.
+    "--bg-divider": "<color>", // Divider and separator lines.
+    "--bg-hover-strong": "<color>", // Pressed or strong hover on buttons and controls.
+    "--bg-skeleton": "<color>", // Loading skeletons, avatar fallbacks and segmented tracks.
+
+    // ---- STROKES ----
+    "--stroke-subtle": "<color>", // Sidebar edges, header bottoms and quiet separators.
+    "--stroke-strong": "<color>", // Borders on buttons, fields, chips and tooltips.
+    "--stroke-hover": "<color>", // Hovered or focused neutral borders.
+    "--stroke-muted": "<color>", // Quiet controls and soft dividers.
+    "--stroke-info-deep": "<color>", // Info and blue action button outlines.
+    "--stroke-info-bright": "<color>", // Bright info selection borders, e.g. selected tab.
+    "--stroke-purple-deep": "<color>", // Purple and premium action button outlines.
+    "--stroke-danger-deep": "<color>", // Error and destructive container outlines.
+
+    // ---- BRAND & SUCCESS ----
+    "--bg-success-soft": "<color>", // Success badges, connected pills and positive alerts.
+    "--bg-success-ghost-hover": "<color>", // Hover on ghost success controls.
+    "--bg-success-soft-hover": "<color>", // Hover on soft success surfaces.
+    "--bg-success-soft-strong": "<color>", // Success icon and badge fills.
+    "--bg-success-soft-hover-alt": "<color>", // Alternate success hover, e.g. connected pill.
+    "--bg-success-mid": "<color>", // Highlighted success areas.
+    "--bg-success-soft-stronger": "<color>", // Success icons and update prompts.
+    "--bg-brand-hover": "<color>", // Hover on solid brand buttons.
+    "--bg-brand": "<color>", // Primary actions, active toggles and connected dots.
+    "--bg-brand-ghost": "<color>", // Subtle brand wash and selected backgrounds (translucent).
+    "--bg-brand-tint": "<color>", // Brand-tinted badges and backgrounds (translucent).
+    "--bg-brand-selection": "<color>", // Selection and focus highlights (translucent).
+
+    // ---- INFO ----
+    "--bg-info-soft": "<color>", // Info banners and notices.
+    "--bg-info-soft-translucent": "<color>", // Translucent info overlays (translucent).
+    "--bg-info-muted": "<color>", // Info icon tiles and small panels.
+    "--bg-info-hover": "<color>", // Hover on info rows and buttons.
+    "--bg-info-alt": "<color>", // Secondary info icons and buttons.
+    "--bg-info": "<color>", // Primary info/water elements and links.
+
+    // ---- PURPLE ----
+    "--bg-purple-soft": "<color>", // AI and premium badges and panels.
+    "--bg-purple-muted": "<color>", // Purple-toned tiles and cards.
+    "--bg-purple-soft-strong": "<color>", // Purple/AI icon and button fills.
+    "--bg-purple-hover": "<color>", // Hover on purple buttons and rows.
+    "--bg-purple": "<color>", // Primary AI/generate buttons and premium highlights.
+
+    // ---- WARNING ----
+    "--bg-warning-soft": "<color>", // Warning banners and cards.
+    "--bg-warning-muted": "<color>", // Warning-toned tiles.
+    "--bg-warning-soft-strong": "<color>", // Warning icon and label fills.
+    "--bg-warning": "<color>", // Warning icons, borders and highlights.
+    "--bg-warning-bright": "<color>", // Stars, ratings and highlighted badges.
+    "--bg-warning-bright-tint": "<color>", // Subtle yellow washes and hover backgrounds (translucent).
+    "--bg-warning-bright-tint-strong": "<color>", // Selected yellow highlights (translucent).
+    "--bg-orange": "<color>", // Special/beta badges and orange highlights.
+    "--bg-orange-tint": "<color>", // Orange badge backgrounds (translucent).
+
+    // ---- DANGER ----
+    "--bg-danger-panel": "<color>", // Error and destructive panels.
+    "--bg-danger-well": "<color>", // Wells inside error and locked containers.
+    "--bg-danger-soft": "<color>", // Error banners, destructive row hovers and danger tints.
+    "--bg-danger-soft-hover": "<color>", // Hover on soft danger items.
+    "--bg-danger-soft-strong": "<color>", // Danger/delete icon and error fills.
+    "--bg-danger-hover": "<color>", // Hover on solid danger buttons.
+    "--bg-danger": "<color>", // Delete buttons, error icons and badges.
+    "--bg-danger-tint": "<color>", // Subtle destructive backgrounds and rings (translucent).
+    "--bg-danger-tint-strong": "<color>", // Stronger danger highlights (translucent).
+
+    // ---- GRAY ----
+    "--bg-focus": "<color>", // Focus rings and outlines.
+    "--bg-gray": "<color>", // Disabled states, gray status dots and fills.
+    "--bg-gray-base": "<color>", // Neutral avatars, badges and controls.
+    "--bg-gray-faint": "<color>", // Subtle gray surfaces (translucent).
+    "--bg-gray-soft": "<color>", // Neutral icons and avatar placeholders.
+    "--bg-gray-soft-tint": "<color>", // Soft neutral chips and backgrounds (translucent).
+    "--bg-gray-light": "<color>", // Inactive dots/indicators and pale controls.
+    "--bg-gray-hover": "<color>", // Hover on light gray controls.
+    "--bg-gray-control": "<color>", // Neutral buttons and toggles.
+    "--bg-gray-hover-soft": "<color>", // Soft hover on light controls.
+    "--bg-gray-active-soft": "<color>", // Pressed or selected light controls.
+    "--bg-paper": "<color>" // High-contrast light elements and inverted controls.
+  }
+}

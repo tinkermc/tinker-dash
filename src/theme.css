@@ -1,0 +1,206 @@
+/*
+ * Tinker Dash theme palette.
+ *
+ * Edit the hex values in `:root` to retheme the app. Components use the
+ * `bg-*` classes generated from the `@theme inline` block below, so changing
+ * a variable here updates every matching background.
+ */
+
+:root,
+.dark {
+  /* Core surfaces — grayscale only, dark grays */
+  --bg-inset: #050505;                   /* console + input wells */
+  --bg-well: #070707;                    /* list wells inside dialogs */
+  --bg-panel-deep: #080808;              /* server summary panel */
+  --bg-app: #090909;                     /* page / app background */
+  --bg-panel-footer: #0a0a0a;            /* split dialog body */
+  --bg-stat: #0a0a0a;                    /* stat cards */
+  --bg-header: #0b0b0b;                  /* headers / toolbars */
+  --bg-card: #0b0b0b;                    /* dialogs, cards, popovers */
+  --bg-panel-muted: #0c0c0c;             /* muted panel */
+  --bg-panel: #0d0d0d;                   /* default panels */
+  --bg-raised: #0f0f0f;                  /* icon tiles */
+  --bg-hover-alt: #0f0f0f;               /* option row hover */
+  --bg-tooltip: #0f0f0f;                 /* tooltips */
+  --bg-hover: #0f0f0f;                   /* muted surfaces, hovers, code blocks */
+  --bg-menu-active: #0f0f0f;             /* active context-menu row */
+  --bg-nav-active: #0f0f0f;              /* selected sidebar row */
+  --bg-divider: #0f0f0f;                 /* hairline divider backgrounds */
+  --bg-hover-strong: #0f0f0f;            /* stronger hover */
+  --bg-skeleton: #0f0f0f;                /* skeleton / avatar / selected segment */
+
+  /* Strokes — borders, dividers, rings */
+  --stroke-subtle: #121212;
+  --stroke: #171717;                     /* default border */
+  --stroke-strong: #1f1f1f;              /* buttons, inputs, prominent outlines */
+  --stroke-hover: #2a2a2a;               /* hovered border */
+  --stroke-muted: #242424;
+  --stroke-info-deep: #0173d4;
+  --stroke-info-bright: #0095fc;
+  --stroke-purple-deep: #3b2a5c;
+  --stroke-danger-deep: #7f1d1d;
+
+  /* Brand & success (green) */
+  --bg-success-soft: #0f2418;
+  --bg-success-ghost-hover: #101c13;
+  --bg-success-soft-hover: #123020;
+  --bg-success-soft-strong: #123321;
+  --bg-success-soft-hover-alt: #132e1f;
+  --bg-success-mid: #173325;
+  --bg-success-soft-stronger: #1f5c3a;
+  --bg-brand-hover: #16a34a;
+  --bg-brand: #22c55e;
+  --bg-brand-ghost: #22c55e0d;
+  --bg-brand-tint: #22c55e21;
+  --bg-brand-selection: #22c55e33;
+
+  /* Info (blue) */
+  --bg-info-soft: #0b2340;
+  --bg-info-soft-translucent: #0b234080;
+  --bg-info-muted: #0f1a2e;
+  --bg-info-hover: #10243a;
+  --bg-info-alt: #3b82f6;
+  --bg-info: #3b9eff;
+
+  /* Purple */
+  --bg-purple-soft: #1f1430;
+  --bg-purple-muted: #2a1f3d;
+  --bg-purple-soft-strong: #2e1450;
+  --bg-purple-hover: #2e1846;
+  --bg-purple: #a855f7;
+
+  /* Warning (amber / yellow / orange) */
+  --bg-warning-soft: #2a1f0a;
+  --bg-warning-muted: #2a2a15;
+  --bg-warning-soft-strong: #5a3d1a;
+  --bg-warning: #f59e0b;
+  --bg-warning-bright: #f7b900;
+  --bg-warning-bright-tint: #f7b9000f;
+  --bg-warning-bright-tint-strong: #f7b90021;
+  --bg-orange: #ff7b00;
+  --bg-orange-tint: #ff7b0021;
+
+  /* Danger (red) */
+  --bg-danger-panel: #160f11;
+  --bg-danger-well: #1c1214;
+  --bg-danger-soft: #2a1215;
+  --bg-danger-soft-hover: #2a1416;
+  --bg-danger-soft-strong: #6b2530;
+  --bg-danger-hover: #dc2626;
+  --bg-danger: #ef4444;
+  --bg-danger-tint: #ef44441a;
+  --bg-danger-tint-strong: #ef444421;
+
+  /* Neutral grays & light surfaces */
+  --bg-focus: #3a3a3a;
+  --bg-gray: #707070;
+  --bg-gray-base: #8a8a8a;
+  --bg-gray-faint: #8a8a8a0d;
+  --bg-gray-soft: #b3b3b3;
+  --bg-gray-soft-tint: #b3b3b321;
+  --bg-gray-light: #c8c8c8;
+  --bg-gray-hover: #d4d4d4;
+  --bg-gray-control: #e5e5e5;
+  --bg-gray-hover-soft: #f5f5f5;
+  --bg-gray-active-soft: #fafafa;
+  --bg-paper: #ffffff;
+}
+
+@theme inline {
+  /* Core surfaces */
+  --color-app: var(--bg-app);
+  --color-inset: var(--bg-inset);
+  --color-well: var(--bg-well);
+  --color-panel-deep: var(--bg-panel-deep);
+  --color-panel-footer: var(--bg-panel-footer);
+  --color-stat: var(--bg-stat);
+  --color-header: var(--bg-header);
+  /* bg-card is defined by the shadcn bridge in App.css (--card: var(--bg-card)). */
+  --color-panel-muted: var(--bg-panel-muted);
+  --color-panel: var(--bg-panel);
+  --color-raised: var(--bg-raised);
+  --color-hover-alt: var(--bg-hover-alt);
+  --color-tooltip: var(--bg-tooltip);
+  --color-hover: var(--bg-hover);
+  --color-menu-active: var(--bg-menu-active);
+  --color-nav-active: var(--bg-nav-active);
+  --color-divider: var(--bg-divider);
+  --color-hover-strong: var(--bg-hover-strong);
+  --color-skeleton: var(--bg-skeleton);
+
+  /* Strokes (use with border-*, ring-*, divide-*, outline-*) */
+  --color-stroke-subtle: var(--stroke-subtle);
+  --color-stroke: var(--stroke);
+  --color-stroke-strong: var(--stroke-strong);
+  --color-stroke-hover: var(--stroke-hover);
+  --color-stroke-muted: var(--stroke-muted);
+  --color-stroke-info-deep: var(--stroke-info-deep);
+  --color-stroke-info-bright: var(--stroke-info-bright);
+  --color-stroke-purple-deep: var(--stroke-purple-deep);
+  --color-stroke-danger-deep: var(--stroke-danger-deep);
+
+  /* Brand & success (green) */
+  --color-success-soft: var(--bg-success-soft);
+  --color-success-ghost-hover: var(--bg-success-ghost-hover);
+  --color-success-soft-hover: var(--bg-success-soft-hover);
+  --color-success-soft-strong: var(--bg-success-soft-strong);
+  --color-success-soft-hover-alt: var(--bg-success-soft-hover-alt);
+  --color-success-mid: var(--bg-success-mid);
+  --color-success-soft-stronger: var(--bg-success-soft-stronger);
+  --color-brand-hover: var(--bg-brand-hover);
+  --color-brand: var(--bg-brand);
+  --color-brand-ghost: var(--bg-brand-ghost);
+  --color-brand-tint: var(--bg-brand-tint);
+  --color-brand-selection: var(--bg-brand-selection);
+
+  /* Info (blue) */
+  --color-info-soft: var(--bg-info-soft);
+  --color-info-soft-translucent: var(--bg-info-soft-translucent);
+  --color-info-muted: var(--bg-info-muted);
+  --color-info-hover: var(--bg-info-hover);
+  --color-info-alt: var(--bg-info-alt);
+  --color-info: var(--bg-info);
+
+  /* Purple */
+  --color-purple-soft: var(--bg-purple-soft);
+  --color-purple-muted: var(--bg-purple-muted);
+  --color-purple-soft-strong: var(--bg-purple-soft-strong);
+  --color-purple-hover: var(--bg-purple-hover);
+  --color-purple: var(--bg-purple);
+
+  /* Warning (amber / yellow / orange) */
+  --color-warning-soft: var(--bg-warning-soft);
+  --color-warning-muted: var(--bg-warning-muted);
+  --color-warning-soft-strong: var(--bg-warning-soft-strong);
+  --color-warning: var(--bg-warning);
+  --color-warning-bright: var(--bg-warning-bright);
+  --color-warning-bright-tint: var(--bg-warning-bright-tint);
+  --color-warning-bright-tint-strong: var(--bg-warning-bright-tint-strong);
+  --color-orange: var(--bg-orange);
+  --color-orange-tint: var(--bg-orange-tint);
+
+  /* Danger (red) */
+  --color-danger-panel: var(--bg-danger-panel);
+  --color-danger-well: var(--bg-danger-well);
+  --color-danger-soft: var(--bg-danger-soft);
+  --color-danger-soft-hover: var(--bg-danger-soft-hover);
+  --color-danger-soft-strong: var(--bg-danger-soft-strong);
+  --color-danger-hover: var(--bg-danger-hover);
+  --color-danger: var(--bg-danger);
+  --color-danger-tint: var(--bg-danger-tint);
+  --color-danger-tint-strong: var(--bg-danger-tint-strong);
+
+  /* Neutral grays & light surfaces */
+  --color-focus: var(--bg-focus);
+  --color-gray: var(--bg-gray);
+  --color-gray-base: var(--bg-gray-base);
+  --color-gray-faint: var(--bg-gray-faint);
+  --color-gray-soft: var(--bg-gray-soft);
+  --color-gray-soft-tint: var(--bg-gray-soft-tint);
+  --color-gray-light: var(--bg-gray-light);
+  --color-gray-hover: var(--bg-gray-hover);
+  --color-gray-control: var(--bg-gray-control);
+  --color-gray-hover-soft: var(--bg-gray-hover-soft);
+  --color-gray-active-soft: var(--bg-gray-active-soft);
+  --color-paper: var(--bg-paper);
+}

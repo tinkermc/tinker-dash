@@ -12,8 +12,8 @@ function OnboardingWelcome({
   onSkip: () => void;
 }) {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0b0d10] px-6 py-12 min-h-full mobile:px-4">
-      <section className="flex w-full max-w-[560px] flex-col items-center gap-8 rounded-3xl border border-solid border-[#1f242b] bg-[#111418] px-10 py-10 mobile:px-5 mobile:py-8">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-app px-6 py-12 min-h-full mobile:px-4">
+      <section className="flex w-full max-w-[560px] flex-col items-center gap-8 rounded-3xl border border-solid border-stroke bg-card px-10 py-10 mobile:px-5 mobile:py-8">
         <div className="flex flex-col items-center gap-4">
           <img
             className="h-16 w-16 flex-none object-cover"
@@ -29,7 +29,7 @@ function OnboardingWelcome({
             </span>
           </div>
         </div>
-        <div className="flex w-full items-center gap-3 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-5 py-5 mobile:flex-col mobile:px-4">
+        <div className="flex w-full items-center gap-3 rounded-xl border border-solid border-stroke bg-panel px-5 py-5 mobile:flex-col mobile:px-4">
           <div className="flex grow shrink-0 basis-0 flex-col items-center gap-2">
             <span className="font-['Inter'] text-[11px] font-[600] leading-[14px] text-[#7a828e] text-center">
               THIS PC
@@ -41,7 +41,7 @@ function OnboardingWelcome({
               Where you click, browse and manage
             </span>
           </div>
-          <div className="flex items-center justify-center rounded-[9999px] bg-[#7a828e0d] px-2 py-2">
+          <div className="flex items-center justify-center rounded-[9999px] bg-gray-faint px-2 py-2">
             <RoundSettingsEthernet className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#86efac]" />
           </div>
           <div className="flex grow shrink-0 basis-0 flex-col items-center gap-2">

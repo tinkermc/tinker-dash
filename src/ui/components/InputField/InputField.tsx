@@ -95,7 +95,7 @@ const InputFieldRoot = React.forwardRef<HTMLDivElement, InputFieldRootProps>(
               "flex min-h-[40px] grow shrink-0 basis-0 gap-2 rounded-[8px] items-stretch",
               {
                 "min-h-[32px]": size === "sm",
-                "ring-1 ring-[#ef4444]": state === "error",
+                "ring-1 ring-danger": state === "error",
               }
             )}
           >

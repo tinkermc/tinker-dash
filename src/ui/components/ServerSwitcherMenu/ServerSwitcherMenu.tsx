@@ -24,7 +24,7 @@ const ServerSwitcherMenuRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex w-80 flex-col items-start rounded-xl border border-solid border-[#2a3038] bg-[#111418] shadow-[0px_16px_48px_-8px_#000000]",
+        "flex w-80 flex-col items-start rounded-xl border border-solid border-stroke-strong bg-card shadow-[0px_16px_48px_-8px_#000000]",
         className
       )}
       ref={ref}
@@ -42,7 +42,7 @@ const ServerSwitcherMenuRoot = React.forwardRef<
           {children}
         </div>
       ) : null}
-      <div className="flex w-full items-center gap-2 border-t border-solid border-[#1f242b] px-4 py-3 hover:bg-[#1a1e23]">
+      <div className="flex w-full items-center gap-2 border-t border-solid border-stroke px-4 py-3 hover:bg-hover">
         <svg
           className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#22c55e]"
           width="1em"

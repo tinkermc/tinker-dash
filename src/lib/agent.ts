@@ -3,8 +3,12 @@
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { AgentService } from "../gen/tinker/v1/agent_pb";
+import { AuthService } from "../gen/tinker/v1/auth_pb";
 import { FileService } from "../gen/tinker/v1/file_pb";
+import { PresenceService } from "../gen/tinker/v1/presence_pb";
+import { RoleService } from "../gen/tinker/v1/roles_pb";
 import { ServerService, ServerType } from "../gen/tinker/v1/server_pb";
+import { UserService } from "../gen/tinker/v1/users_pb";
 import { readPref, writePref } from "./prefs";
 
 // What the user types on the Connection tab.
@@ -12,6 +16,9 @@ export type AgentConnection = {
   address: string;
   port: string;
   token: string;
+  // The permanent TINKER_TOKEN for this Agent, when known. Preserved while a
+  // user is signed in with a session token so you can always switch back.
+  masterToken?: string;
 };
 
 // An Agent the user saved on the Connection tab ("Saved Agents").
@@ -72,12 +79,31 @@ export function makeClients(connection: AgentConnection) {
   });
   return {
     agent: createClient(AgentService, transport),
+    auth: createClient(AuthService, transport),
+    users: createClient(UserService, transport),
+    roles: createClient(RoleService, transport),
     servers: createClient(ServerService, transport),
     files: createClient(FileService, transport),
+    presence: createClient(PresenceService, transport),
   };
 }
 
 export type AgentClients = ReturnType<typeof makeClients>;
+
+// Login is a public RPC, so you can sign in with a username and password
+// before you have any credential to makeClients() with. Returns the session
+// token that should be used as the connection token.
+export async function loginToAgent(
+  address: string,
+  port: string,
+  username: string,
+  password: string,
+): Promise<string> {
+  const clients = makeClients({ address, port: port || "7122", token: "" });
+  const res = await clients.auth.login({ username, password }, { timeoutMs: 10000 });
+  if (!res.sessionToken) throw new Error("The Agent didn't return a session token.");
+  return res.sessionToken;
+}
 
 export function isUnauthenticated(err: unknown): boolean {
   return ConnectError.from(err).code === Code.Unauthenticated;
@@ -95,7 +121,7 @@ export function errorMessage(err: unknown): string {
   const e = ConnectError.from(err);
   switch (e.code) {
     case Code.Unauthenticated:
-      return "Wrong token. Copy it again from the installer (sudo cat /etc/tinker-agent.env).";
+      return "Wrong token, or your session expired. Sign in again or copy the master token from the installer (sudo cat /etc/tinker-agent.env).";
     case Code.Unavailable:
     case Code.Unknown:
       if (e.rawMessage.toLowerCase().includes("fetch")) {

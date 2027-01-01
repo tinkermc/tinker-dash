@@ -21,7 +21,7 @@ const Thumb = React.forwardRef<HTMLDivElement, ThumbProps>(function Thumb(
     <SubframeCore.Switch.Thumb asChild={true} {...otherProps}>
       <div
         className={SubframeUtils.twClassNames(
-          "flex h-5 w-5 flex-col items-start gap-2 rounded-[9999px] bg-[#ffffff] shadow-[0px_4px_6px_-1px_#0000001a,0px_2px_4px_-2px_#0000001a] transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]",
+          "flex h-5 w-5 flex-col items-start gap-2 rounded-[9999px] bg-paper shadow-[0px_4px_6px_-1px_#0000001a,0px_2px_4px_-2px_#0000001a] transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]",
           className
         )}
         ref={ref}
@@ -57,7 +57,7 @@ const SwitchRoot = React.forwardRef<HTMLDivElement, SwitchRootProps>(
       >
         <div
           className={SubframeUtils.twClassNames(
-            "group/154e3229 flex h-8 w-[52px] cursor-pointer flex-col items-start justify-center gap-2 rounded-[9999px] bg-[#e5e5e5] px-0.5 py-0.5 transition-colors duration-200 ease-in-out hover:bg-[#d4d4d4] aria-[checked=true]:bg-[#22c55e] hover:aria-[checked=true]:bg-[#22c55e]",
+            "group/154e3229 flex h-8 w-[52px] cursor-pointer flex-col items-start justify-center gap-2 rounded-[9999px] bg-gray-control px-0.5 py-0.5 transition-colors duration-200 ease-in-out hover:bg-gray-hover aria-[checked=true]:bg-brand hover:aria-[checked=true]:bg-brand",
             { "cursor-not-allowed opacity-50": disabled },
             className
           )}

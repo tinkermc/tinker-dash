@@ -92,7 +92,7 @@ export function useAccount(): AccountState {
 
   const signIn = useCallback(async () => {
     if (!isTauri()) {
-      notify.error("Sign-in only works in the Tinker Dash app");
+      notify.error("Sign-in only works in the Tinker Desktop app");
       return;
     }
     setBusy(true);
@@ -112,6 +112,10 @@ export function useAccount(): AccountState {
   }, []);
 
   const signOut = useCallback(async () => {
+    if (!isTauri()) {
+      notify.error("Sign-out only works in the Tinker Dash app");
+      return;
+    }
     setBusy(true);
     try {
       // Signs out locally (always) and on the server (best effort).

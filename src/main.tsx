@@ -8,14 +8,20 @@ import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AgentProvider } from "./lib/AgentContext";
 import { ConsoleProvider } from "./lib/ConsoleContext";
+import { PresenceProvider } from "./lib/PresenceContext";
+import { initTheme } from "./lib/theme";
+
+initTheme();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <ErrorBoundary>
       <AgentProvider>
-        <ConsoleProvider>
-          <App />
-        </ConsoleProvider>
+        <PresenceProvider>
+          <ConsoleProvider>
+            <App />
+          </ConsoleProvider>
+        </PresenceProvider>
       </AgentProvider>
     </ErrorBoundary>
   </React.StrictMode>,

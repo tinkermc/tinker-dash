@@ -75,7 +75,7 @@ const ModCardModFrameRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/d50fc3f4 flex h-full flex-col items-start gap-2 rounded-xl border border-solid border-[#232830] bg-[#1a1e23] px-3 py-3",
+        "group/d50fc3f4 flex h-full flex-col items-start gap-2 rounded-xl border border-solid border-stroke bg-hover px-3 py-3",
         className
       )}
       ref={ref}
@@ -147,6 +147,7 @@ const ModCardModFrameRoot = React.forwardRef<
               state={installing ? "installing" : "notinstalled"}
               title={installDisabledReason}
               onClick={installBlocked ? undefined : onInstall}
+              onSecondaryClick={onSecondaryClick}
             />
             <InstallButton
               className={SubframeUtils.twClassNames("hidden", {

@@ -23,7 +23,7 @@ const SocialButtonRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/cf8998d8 flex w-[124px] items-center justify-center gap-1 rounded-[10px] border border-solid border-[#232830] bg-[#0b0d10] px-3 py-1.5 shadow-[0px_0px_32px_0px_#ff000040]",
+        "group/cf8998d8 flex w-[124px] items-center justify-center gap-1 rounded-[10px] border border-solid border-stroke bg-app px-3 py-1.5 shadow-[0px_0px_32px_0px_#ff000040]",
         {
           "shadow-[0px_0px_32px_0px_#5865f280]": variant === "discord",
           "shadow-[0px_0px_32px_0px_#ffffff40]": variant === "git-hub",

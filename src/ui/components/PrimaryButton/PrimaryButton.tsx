@@ -9,7 +9,7 @@ import React from "react";
 import * as SubframeCore from "@subframe/core";
 import RoundCheckCircleOutline from "../../icons/RoundCheckCircleOutline";
 import * as SubframeUtils from "../../utils";
-import { Badge } from "../Badge";
+import PlusBadge from "../PlusBadge";
 
 export interface PrimaryButtonRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
@@ -54,7 +54,7 @@ const PrimaryButtonRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/fd8dbcfe flex cursor-pointer items-center justify-center gap-1 rounded-[8px] border border-solid border-[#22c55e] bg-[#22c55e] px-3 py-1 transition-all duration-150 hover:bg-[#16a34a] active:scale-[0.98]",
+        "group/fd8dbcfe flex cursor-pointer items-center justify-center gap-1 rounded-[8px] border border-solid border-brand bg-brand px-3 py-1 transition-all duration-150 hover:bg-brand-hover active:scale-[0.98]",
         {
           "opacity-50": disabled,
           "h-11 gap-1.5 px-4 py-2": size === "lg",
@@ -62,21 +62,21 @@ const PrimaryButtonRoot = React.forwardRef<
           "border-none bg-transparent hover:bg-transparent":
             color === "transparent-whitetext" ||
             color === "transparent-blacktext",
-          "border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#2a1f0a] hover:border-[#f59e0b]":
+          "border border-solid border-stroke-strong bg-hover hover:bg-warning-soft hover:border-warning":
             color === "gray-warning",
-          "border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#101c13] hover:border-[#16a34a]":
+          "border border-solid border-stroke-strong bg-hover hover:bg-success-ghost-hover hover:border-brand-hover":
             color === "gray-success",
-          "border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#2a1215] hover:border-[#ef4444]":
+          "border border-solid border-stroke-strong bg-hover hover:bg-danger-soft hover:border-danger":
             color === "gray-dangerous",
-          "border border-solid border-[#2a3038] bg-transparent shadow-[0px_12px_32px_-4px_#2a303880] bg-gradient-to-b from-[#1A1E23] to-[#1E2530]":
+          "border border-solid border-stroke-strong bg-transparent shadow-[0px_12px_32px_-4px_#2a303880] bg-gradient-to-b from-raised to-hover":
             color === "gray-transparent",
-          "border border-solid border-[#0173d4] bg-transparent shadow-[0px_12px_32px_-4px_#0173d480] bg-gradient-to-b from-[#00c6ff] to-[#0072ff] hover:from-[#00b4e6] hover:to-[#0062db]":
+          "border border-solid border-stroke-info-deep bg-transparent shadow-[0px_12px_32px_-4px_#0173d480] bg-gradient-to-b from-[#00c6ff] to-[#0072ff] hover:from-[#00b4e6] hover:to-[#0062db]":
             color === "blue",
-          "border border-solid border-[#a855f7] bg-transparent shadow-[0px_12px_32px_-4px_#a855f773] bg-gradient-to-b from-[#a855f7] to-[#7c3aed] hover:from-[#9333ea] hover:to-[#6d28d9]":
+          "border border-solid border-purple bg-transparent shadow-[0px_12px_32px_-4px_#a855f773] bg-gradient-to-b from-[#a855f7] to-[#7c3aed] hover:from-[#9333ea] hover:to-[#6d28d9]":
             color === "purple",
-          "border border-solid border-[#2a3038] bg-[#1a1e23] hover:bg-[#1a1e23] hover:border-[#3a414b]":
+          "border border-solid border-stroke-strong bg-hover hover:bg-hover hover:border-stroke-hover":
             color === "gray",
-          "border border-solid border-[#ef4444] bg-[#ef4444] hover:bg-[#dc2626]":
+          "border border-solid border-danger bg-danger hover:bg-danger-hover":
             color === "red",
         },
         className
@@ -130,13 +130,13 @@ const PrimaryButtonRoot = React.forwardRef<
           {text}
         </span>
       ) : null}
-      <Badge
+      <PlusBadge
         className={SubframeUtils.twClassNames("hidden", {
           flex: includePlusBadge,
         })}
-        label="Plus"
-        variant="plus"
-      />
+      >
+        Plus
+      </PlusBadge>
     </div>
   );
 });

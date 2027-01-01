@@ -34,7 +34,7 @@ const ModListItemRoot = React.forwardRef<HTMLDivElement, ModListItemRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/67acdf84 flex w-full items-center gap-3 rounded-[8px] bg-[#1a1e23] px-3 py-2",
+          "group/67acdf84 flex w-full items-center gap-3 rounded-[8px] bg-hover px-3 py-2",
           className
         )}
         ref={ref}
@@ -62,7 +62,7 @@ const ModListItemRoot = React.forwardRef<HTMLDivElement, ModListItemRootProps>(
         </div>
         <div
           className={SubframeUtils.twClassNames(
-            "hidden items-center rounded-[9999px] border border-solid border-[#22c55e80] bg-[#22c55e21] pl-0.5 pr-2",
+            "hidden items-center rounded-[9999px] border border-solid border-brand/50 bg-brand-tint pl-0.5 pr-2",
             { flex: updateAvaliable }
           )}
         >

@@ -33,9 +33,9 @@ const LogEntryRoot = React.forwardRef<HTMLDivElement, LogEntryRootProps>(
         className={SubframeUtils.twClassNames(
           "group/8d340ead flex w-full items-start gap-2 rounded-[4px] border-l-2 border-solid border-transparent px-2 py-0.5",
           {
-            "border-l-2 border-y-0 border-r-0 border-solid border-[#ef4444] bg-[#ef44441a]":
+            "border-l-2 border-y-0 border-r-0 border-solid border-danger bg-danger-tint":
               type === "error",
-            "border-l-2 border-y-0 border-r-0 border-solid border-[#f7b900] bg-[#f7b9000f]":
+            "border-l-2 border-y-0 border-r-0 border-solid border-warning-bright bg-warning-bright-tint":
               type === "warn",
           },
           className

@@ -31,7 +31,7 @@ const UnsavedChangesPromptRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex items-center justify-between rounded-xl border border-solid border-[#232830] bg-[#0b0d10] px-4 py-3 shadow-[0px_12px_32px_1px_#00000080] gap-4",
+        "flex items-center justify-between rounded-xl border border-solid border-stroke bg-app px-4 py-3 shadow-[0px_12px_32px_1px_#00000080] gap-4",
         className
       )}
       ref={ref}

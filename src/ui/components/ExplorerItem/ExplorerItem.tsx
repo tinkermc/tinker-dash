@@ -48,12 +48,12 @@ const ExplorerItemRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/5a35c104 flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-[6px] px-2 hover:bg-[#1a1e23]",
+        "group/5a35c104 flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-[6px] px-2 hover:bg-hover",
         {
           "pl-[60px]": depth === "3",
           "pl-11": depth === "2",
           "pl-7": depth === "1",
-          "border border-solid border-[#22c55e80] bg-[#0f2418] hover:bg-[#0f2418]":
+          "border border-solid border-brand/50 bg-success-soft hover:bg-success-soft":
             selected,
         },
         className
@@ -127,7 +127,7 @@ const ExplorerItemRoot = React.forwardRef<
       </span>
       <div
         className={SubframeUtils.twClassNames(
-          "hidden h-2 w-2 flex-none items-start rounded-[9999px] bg-[#f59e0b]",
+          "hidden h-2 w-2 flex-none items-start rounded-[9999px] bg-warning",
           { flex: unsavedChanges }
         )}
       />

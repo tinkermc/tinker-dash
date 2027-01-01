@@ -43,11 +43,11 @@ const EmptyStateRoot = React.forwardRef<HTMLDivElement, EmptyStateRootProps>(
       >
         <div
           className={SubframeUtils.twClassNames(
-            "flex h-14 w-14 flex-none items-center justify-center rounded-2xl border border-solid border-[#22c55e66] bg-[#0f2418]",
+            "flex h-14 w-14 flex-none items-center justify-center rounded-2xl border border-solid border-brand/40 bg-success-soft",
             {
-              "border border-solid border-[#2a3038] bg-[#1a1e23]":
+              "border border-solid border-stroke-strong bg-hover":
                 variant === "disconnected",
-              "border border-solid border-[#ef444466] bg-[#2a1215]":
+              "border border-solid border-danger/40 bg-danger-soft":
                 variant === "error",
             }
           )}

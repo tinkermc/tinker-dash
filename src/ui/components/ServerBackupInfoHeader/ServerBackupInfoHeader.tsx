@@ -41,7 +41,7 @@ const ServerBackupInfoHeaderRoot = React.forwardRef<
       ref={ref}
       {...otherProps}
     >
-      <div className="flex h-14 w-14 flex-none items-center justify-center rounded-xl border border-solid border-[#232830] bg-[#15191e]">
+      <div className="flex h-14 w-14 flex-none items-center justify-center rounded-xl border border-solid border-stroke bg-raised">
         {serverIcon ? (
           <img
             className="h-10 w-10 flex-none object-contain"

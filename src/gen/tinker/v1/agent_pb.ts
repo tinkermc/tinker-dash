@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tinker/v1/agent.proto.
  */
 export const file_tinker_v1_agent: GenFile = /*@__PURE__*/
-  fileDesc("ChV0aW5rZXIvdjEvYWdlbnQucHJvdG8SCXRpbmtlci52MSIQCg5HZXRJbmZvUmVxdWVzdCJGCg9HZXRJbmZvUmVzcG9uc2USFQoNYWdlbnRfdmVyc2lvbhgBIAEoCRIQCghob3N0bmFtZRgCIAEoCRIKCgJvcxgDIAEoCSIXChVXYXRjaEhvc3RTdGF0c1JlcXVlc3QiXgoWV2F0Y2hIb3N0U3RhdHNSZXNwb25zZRITCgtjcHVfcGVyY2VudBgBIAEoARIWCg5tZW1fdXNlZF9ieXRlcxgCIAEoBBIXCg9tZW1fdG90YWxfYnl0ZXMYAyABKAQyqQEKDEFnZW50U2VydmljZRJACgdHZXRJbmZvEhkudGlua2VyLnYxLkdldEluZm9SZXF1ZXN0GhoudGlua2VyLnYxLkdldEluZm9SZXNwb25zZRJXCg5XYXRjaEhvc3RTdGF0cxIgLnRpbmtlci52MS5XYXRjaEhvc3RTdGF0c1JlcXVlc3QaIS50aW5rZXIudjEuV2F0Y2hIb3N0U3RhdHNSZXNwb25zZTABYgZwcm90bzM");
+  fileDesc("ChV0aW5rZXIvdjEvYWdlbnQucHJvdG8SCXRpbmtlci52MSIQCg5HZXRJbmZvUmVxdWVzdCKBAQoPR2V0SW5mb1Jlc3BvbnNlEhUKDWFnZW50X3ZlcnNpb24YASABKAkSEAoIaG9zdG5hbWUYAiABKAkSCgoCb3MYAyABKAkSGwoTaG9zdF91cHRpbWVfc2Vjb25kcxgEIAEoBBIcChRhZ2VudF91cHRpbWVfc2Vjb25kcxgFIAEoBCIXChVXYXRjaEhvc3RTdGF0c1JlcXVlc3QikwIKFldhdGNoSG9zdFN0YXRzUmVzcG9uc2USEwoLY3B1X3BlcmNlbnQYASABKAESFgoObWVtX3VzZWRfYnl0ZXMYAiABKAQSFwoPbWVtX3RvdGFsX2J5dGVzGAMgASgEEhsKE2hvc3RfdXB0aW1lX3NlY29uZHMYBCABKAQSHAoUYWdlbnRfdXB0aW1lX3NlY29uZHMYBSABKAQSGAoQZGlza190b3RhbF9ieXRlcxgGIAEoBBIXCg9kaXNrX3VzZWRfYnl0ZXMYByABKAQSFwoPZGlza19mcmVlX2J5dGVzGAggASgEEhkKEWRpc2tfdXNlZF9wZXJjZW50GAkgASgBEhEKCWRpc2tfcGF0aBgKIAEoCTKpAQoMQWdlbnRTZXJ2aWNlEkAKB0dldEluZm8SGS50aW5rZXIudjEuR2V0SW5mb1JlcXVlc3QaGi50aW5rZXIudjEuR2V0SW5mb1Jlc3BvbnNlElcKDldhdGNoSG9zdFN0YXRzEiAudGlua2VyLnYxLldhdGNoSG9zdFN0YXRzUmVxdWVzdBohLnRpbmtlci52MS5XYXRjaEhvc3RTdGF0c1Jlc3BvbnNlMAFiBnByb3RvMw");
 
 /**
  * @generated from message tinker.v1.GetInfoRequest
@@ -43,6 +43,16 @@ export type GetInfoResponse = Message<"tinker.v1.GetInfoResponse"> & {
    * @generated from field: string os = 3;
    */
   os: string;
+
+  /**
+   * @generated from field: uint64 host_uptime_seconds = 4;
+   */
+  hostUptimeSeconds: bigint;
+
+  /**
+   * @generated from field: uint64 agent_uptime_seconds = 5;
+   */
+  agentUptimeSeconds: bigint;
 };
 
 /**
@@ -83,6 +93,41 @@ export type WatchHostStatsResponse = Message<"tinker.v1.WatchHostStatsResponse">
    * @generated from field: uint64 mem_total_bytes = 3;
    */
   memTotalBytes: bigint;
+
+  /**
+   * @generated from field: uint64 host_uptime_seconds = 4;
+   */
+  hostUptimeSeconds: bigint;
+
+  /**
+   * @generated from field: uint64 agent_uptime_seconds = 5;
+   */
+  agentUptimeSeconds: bigint;
+
+  /**
+   * @generated from field: uint64 disk_total_bytes = 6;
+   */
+  diskTotalBytes: bigint;
+
+  /**
+   * @generated from field: uint64 disk_used_bytes = 7;
+   */
+  diskUsedBytes: bigint;
+
+  /**
+   * @generated from field: uint64 disk_free_bytes = 8;
+   */
+  diskFreeBytes: bigint;
+
+  /**
+   * @generated from field: double disk_used_percent = 9;
+   */
+  diskUsedPercent: number;
+
+  /**
+   * @generated from field: string disk_path = 10;
+   */
+  diskPath: string;
 };
 
 /**

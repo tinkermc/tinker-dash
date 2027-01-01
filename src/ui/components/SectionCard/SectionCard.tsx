@@ -64,11 +64,11 @@ const SectionCardRoot = React.forwardRef<HTMLDivElement, SectionCardRootProps>(
         {children ? (
           <div
             className={SubframeUtils.twClassNames(
-              "flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-[#1f242b] bg-[#12151a]",
+              "flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-stroke bg-panel",
               {
-                "border border-solid border-[#ef444466] bg-[#160f11]":
+                "border border-solid border-danger/40 bg-danger-panel":
                   variant === "danger",
-                "border border-solid border-[#a855f780] bg-gradient-to-br from-[#1d1230] to-[#12151a]":
+                "border border-solid border-purple/50 bg-gradient-to-br from-[#1d1230] to-[#12151a]":
                   variant === "plus",
               }
             )}

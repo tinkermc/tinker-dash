@@ -67,12 +67,12 @@ function OnboardingConnect({
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0b0d10] px-6 py-12 min-h-full mobile:px-4">
-      <section className="flex w-full max-w-[560px] flex-col items-start gap-6 rounded-3xl border border-solid border-[#1f242b] bg-[#111418] px-10 py-10 mobile:px-5 mobile:py-8">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-app px-6 py-12 min-h-full mobile:px-4">
+      <section className="flex w-full max-w-[560px] flex-col items-start gap-6 rounded-3xl border border-solid border-stroke bg-card px-10 py-10 mobile:px-5 mobile:py-8">
         <div className="flex w-full items-center gap-2">
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#22c55e]" />
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#232830]" />
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#232830]" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-brand" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-skeleton" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-skeleton" />
         </div>
         <div className="flex w-full flex-col items-start gap-2">
           <span className="font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#22c55e]">
@@ -103,7 +103,7 @@ function OnboardingConnect({
             </span>
             <input
               autoFocus
-              className="h-10 w-full flex-none rounded-l-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e] mobile:rounded-[8px]"
+              className="h-10 w-full flex-none rounded-l-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand mobile:rounded-[8px]"
               placeholder="192.168.1.xxx"
               value={address}
               onChange={(e) => {
@@ -121,7 +121,7 @@ function OnboardingConnect({
               Port
             </span>
             <input
-              className="h-10 w-full flex-none rounded-r-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-[#22c55e] mobile:rounded-[8px]"
+              className="h-10 w-full flex-none rounded-r-[8px] border border-solid border-stroke-strong bg-app px-3 font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e] focus-within:border-brand mobile:rounded-[8px]"
               placeholder="7122"
               value={port}
               onChange={(e) => {
@@ -136,11 +136,11 @@ function OnboardingConnect({
           </div>
         </div>
         {error ? (
-          <div className="w-full rounded-[8px] border border-solid border-[#ef444440] bg-[#2a1215] px-3 py-2 font-['Inter'] text-[13px] font-[500] leading-[18px] text-[#fca5a5]">
+          <div className="w-full rounded-[8px] border border-solid border-danger/25 bg-danger-soft px-3 py-2 font-['Inter'] text-[13px] font-[500] leading-[18px] text-[#fca5a5]">
             {error}
           </div>
         ) : null}
-        <div className="flex w-full items-center justify-between border-t border-solid border-[#1f242b] pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
+        <div className="flex w-full items-center justify-between border-t border-solid border-stroke pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
           <button
             type="button"
             onClick={onSkip}
@@ -186,7 +186,7 @@ function OnboardingConnect({
           ["Same network", "This computer and the server PC need to be on the same Wi-Fi, or both on Tailscale."],
         ].map(([title, body], index) => (
           <div key={title} className="flex w-full items-start gap-3">
-            <div className="flex h-6 w-6 flex-none items-center justify-center rounded-full border border-solid border-[#22c55e80] bg-[#0f2418]">
+            <div className="flex h-6 w-6 flex-none items-center justify-center rounded-full border border-solid border-brand/50 bg-success-soft">
               <span className="font-['Inter'] text-[12px] font-[700] leading-[16px] text-[#86efac]">{index + 1}</span>
             </div>
             <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">

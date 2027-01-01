@@ -10,10 +10,13 @@ export type UiState = {
   navigate: (tab: TabId) => void;
   openCreateServer: () => void;
   openImportServer: () => void;
+  openThemes: () => void;
   hasUpdate: boolean;
   updateVersion: string | null;
   isDownloadingUpdate: boolean;
   triggerUpdateNow: () => void;
+  streamerMode: boolean;
+  setStreamerMode: (enabled: boolean) => void;
 };
 
 export const UiContext = createContext<UiState | null>(null);

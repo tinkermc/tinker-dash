@@ -66,27 +66,27 @@ const PlayerProfileHeaderRoot = React.forwardRef<
         <div className="flex items-center gap-2 pt-1">
           <div
             className={SubframeUtils.twClassNames(
-              "flex items-center gap-1.5 rounded-[9999px] border border-solid border-[#22c55e80] bg-[#22c55e21] px-2.5",
+              "flex items-center gap-1.5 rounded-[9999px] border border-solid border-brand/50 bg-brand-tint px-2.5",
               {
-                "gap-[3px] border border-solid border-[#ef444480] bg-[#ef444421]":
+                "gap-[3px] border border-solid border-danger/50 bg-danger-tint-strong":
                   status === "banned",
-                "gap-[3px] border border-solid border-[#ff7b0080] bg-[#ff7b0021]":
+                "gap-[3px] border border-solid border-orange/50 bg-orange-tint":
                   status === "timed-out",
-                "border border-solid border-[#aeb4bd80] bg-[#aeb4bd21]":
+                "border border-solid border-gray-soft/50 bg-gray-soft-tint":
                   status === "offline",
-                "border border-solid border-[#f7b90080] bg-[#f7b90021]":
+                "border border-solid border-warning-bright/50 bg-warning-bright-tint-strong":
                   status === "afk",
               }
             )}
           >
             <div
               className={SubframeUtils.twClassNames(
-                "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+                "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-brand",
                 {
-                  "bg-[#ef4444]": status === "banned",
-                  "bg-[#ff7b00]": status === "timed-out",
-                  "bg-[#aeb4bd]": status === "offline",
-                  "bg-[#f7b900]": status === "afk",
+                  "bg-danger": status === "banned",
+                  "bg-orange": status === "timed-out",
+                  "bg-gray-soft": status === "offline",
+                  "bg-warning-bright": status === "afk",
                 }
               )}
             />
@@ -134,7 +134,7 @@ const PlayerProfileHeaderRoot = React.forwardRef<
           </div>
           <div
             className={SubframeUtils.twClassNames(
-              "hidden items-center gap-1 rounded-[9999px] border border-solid border-[#4b5563] bg-[#232830] pl-1.5 pr-2.5",
+              "hidden items-center gap-1 rounded-[9999px] border border-solid border-stroke-muted bg-skeleton pl-1.5 pr-2.5",
               { flex: isOperator }
             )}
           >

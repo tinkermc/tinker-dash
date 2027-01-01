@@ -21,7 +21,7 @@ const FaqItemRoot = React.forwardRef<HTMLDivElement, FaqItemRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "flex w-full items-end gap-3 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] px-4 py-3",
+          "flex w-full items-end gap-3 rounded-xl border border-solid border-stroke bg-panel px-4 py-3",
           className
         )}
         ref={ref}

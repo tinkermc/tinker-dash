@@ -35,7 +35,7 @@ const SettingRowRoot = React.forwardRef<HTMLDivElement, SettingRowRootProps>(
         className={SubframeUtils.twClassNames(
           "group/c3794633 flex w-full items-center gap-4 px-5 py-2 group/settingrow mobile:px-4 mobile:py-4",
           {
-            "border-b border-x-0 border-t-0 border-solid border-[#1f242b]":
+            "border-b border-x-0 border-t-0 border-solid border-stroke":
               divider,
           },
           className

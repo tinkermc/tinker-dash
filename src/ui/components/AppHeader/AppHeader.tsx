@@ -15,12 +15,13 @@ import { notify } from "../../../lib/notify";
 // build specific stuff
 import { useEffect, useState } from 'react';
 import { getIdentifier, getVersion } from '@tauri-apps/api/app';
-import { platform } from '@tauri-apps/plugin-os';
+import { isTauri } from '@tauri-apps/api/core';
 
 import stableIcon from '../../../assets/icons/resources/transparents/stable.png';
 import betaIcon from "../../../assets/icons/resources/transparents/beta.png";
 
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { getPlatform } from '../../../lib/platform';
 import { PrimaryButton } from "@/ui/components/PrimaryButton";
 
 export function versionSpecifcBranding() {
@@ -29,22 +30,32 @@ export function versionSpecifcBranding() {
   const [hiddenStatusPill, setHiddenStatusPill] = useState(false);
 
   useEffect(() => {
-    getIdentifier().then((id) => {
-      if (id.endsWith('.beta')) {
-        setIcon(betaIcon);
-        getVersion().then((version) => {
-          setText("BETA " + version);
-        });
-      } else if (id.endsWith('.dev')) {
-        setIcon(betaIcon);
-        getVersion().then((version) => {
-          setText("DEV " + version);
-        });
-      } else {
+    if (!isTauri()) {
+      setIcon(stableIcon);
+      setHiddenStatusPill(true);
+      return;
+    }
+    getIdentifier()
+      .then((id) => {
+        if (id.endsWith('.beta')) {
+          setIcon(betaIcon);
+          getVersion().then((version) => {
+            setText("BETA " + version);
+          });
+        } else if (id.endsWith('.dev')) {
+          setIcon(betaIcon);
+          getVersion().then((version) => {
+            setText("DEV " + version);
+          });
+        } else {
+          setIcon(stableIcon);
+          setHiddenStatusPill(true);
+        }
+      })
+      .catch(() => {
         setIcon(stableIcon);
         setHiddenStatusPill(true);
-      }
-    });
+      });
   }, []);
 
   const img = (<img src={icon} alt="Tinker icon" className="h-8 w-8 flex-none object-cover" />);
@@ -55,7 +66,8 @@ export function versionSpecifcBranding() {
 
 export function onSettingsClick() {
   notify.error("settings BLOCKED!", "You haven't paid your respect to RedstoneRita yet!!!", <PrimaryButton text="Pay respect" onClick={() => {
-    getCurrentWindow().close();
+    if (isTauri()) getCurrentWindow().close();
+    else window.close();
   }} />);
 }
 
@@ -104,21 +116,21 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
           [
             "group/53d71ef2",
             "flex w-full items-center gap-1",
-            "border-b border-solid border-[#1a1e23]",
-            "bg-[#101317]",
+            "border-b border-solid border-stroke-subtle",
+            "bg-header",
             "px-6 py-3",
             "sticky top-0 z-10",
             "backdrop-blur-md",
             "mobile:px-4",
             "h-15",
-            platform() === `windows` ? 'pr-[168px]' : ''
+            getPlatform() === 'windows' || getPlatform() === 'linux' ? 'pr-[168px]' : ''
           ].join(" "),
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <div className={`flex items-center gap-0.5 ${platform() === `macos` ? 'pl-13' : ''} cursor-pointer`}>
+        <div className={`flex items-center gap-0.5 ${getPlatform() === `macos` ? 'pl-13' : ''} cursor-pointer`}>
           {versionSpecifcBranding().img}
           <div
             className={SubframeUtils.twClassNames("flex items-center gap-0.5", {
@@ -131,12 +143,12 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             {versionSpecifcBranding().pill}
           </div>
         </div>
-        <div className="flex h-7 w-px flex-none items-start bg-[#232830] mobile:hidden" />
+        <div className="flex h-7 w-px flex-none items-start bg-skeleton mobile:hidden" />
         <div
           className={SubframeUtils.twClassNames(
-            "flex items-center gap-2 rounded-[9999px] border border-solid border-[#22c55e40] bg-[#0f2418] px-2.5 py-1",
+            "flex items-center gap-2 rounded-[9999px] border border-solid border-brand/25 bg-success-soft px-2.5 py-1",
             {
-              "border border-solid border-[#2a3038] bg-[#1a1e23]":
+              "border border-solid border-stroke-strong bg-hover":
                 agentStatus === "disconnected",
               "cursor-pointer": onAgentClick !== undefined,
             }
@@ -145,8 +157,8 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         >
           <div
             className={SubframeUtils.twClassNames(
-              "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]",
-              { "bg-[#c4c9d1]": agentStatus === "disconnected" }
+              "flex h-2 w-2 flex-none items-start rounded-[9999px] bg-brand",
+              { "bg-gray-light": agentStatus === "disconnected" }
             )}
           />
           {agentLabel ? (
@@ -166,7 +178,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         <div data-tauri-drag-region className="self-stretch flex grow shrink-0 basis-0 items-start" />
         <div
           className={SubframeUtils.twClassNames(
-            "hidden h-[33px] w-[33px] flex-none items-center justify-center rounded-[9999px] border-2 border-dashed border-[#96a2b040] bg-[#1a1e23]",
+            "hidden h-[33px] w-[33px] flex-none items-center justify-center rounded-[9999px] border-2 border-dashed border-stroke-strong bg-hover",
             { flex: showTaskIndicator }
           )}
         >
@@ -178,7 +190,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
         </div>
         <div
           className={SubframeUtils.twClassNames(
-            "flex items-center gap-1.5 rounded-[10px] border border-solid border-[#2a3038] bg-[#1a1e23] px-2 py-1.5 hover:border-[#3a414b] hover:bg-[#20252c]",
+            "flex items-center gap-1.5 rounded-[10px] border border-solid border-stroke-strong bg-hover px-2 py-1.5 hover:border-stroke-hover hover:bg-hover-strong",
             { "cursor-pointer": onServerClick !== undefined }
           )}
           onClick={onServerClick}
@@ -198,12 +210,12 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             {/* <div className="flex items-center gap-1.5">
               <div
                 className={SubframeUtils.twClassNames(
-                  "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+                  "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-brand",
                   {
-                    "bg-[#7a828e]":
+                    "bg-gray-base":
                       serverStatus === "none" || serverStatus === "stopped",
-                    "bg-[#ef4444]": serverStatus === "crashed",
-                    "bg-[#f59e0b]": serverStatus === "starting",
+                    "bg-danger": serverStatus === "crashed",
+                    "bg-warning": serverStatus === "starting",
                   }
                 )}
               />

@@ -8,9 +8,9 @@ import { useAgent } from "../lib/AgentContext";
 import { errorMessage } from "../lib/agent";
 import { useConsole, useHostStats, useServers } from "../lib/hooks";
 
-const box = "flex flex-col gap-2 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] p-4";
-const input = "rounded-md border border-solid border-[#2a3038] bg-[#0b0d10] px-2 py-1 text-white";
-const button = "rounded-md bg-[#22c55e] px-3 py-1 font-[600] text-[#04130a] disabled:opacity-50";
+const box = "flex flex-col gap-2 rounded-xl border border-solid border-stroke bg-panel p-4";
+const input = "rounded-md border border-solid border-stroke-strong bg-app px-2 py-1 text-white";
+const button = "rounded-md bg-brand px-3 py-1 font-[600] text-[#04130a] disabled:opacity-50";
 
 export default function AgentTest() {
   const { clients, info, connection, connect, disconnect } = useAgent();
@@ -101,7 +101,7 @@ export default function AgentTest() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col gap-4 bg-[#0b0d10] p-6 font-['Inter'] text-[14px] text-[#e5e7eb]">
+    <div className="flex min-h-screen flex-col gap-4 bg-app p-6 font-['Inter'] text-[14px] text-[#e5e7eb]">
       <h1 className="text-[24px] font-[700] text-white">Agent test page</h1>
 
       <section className={box}>

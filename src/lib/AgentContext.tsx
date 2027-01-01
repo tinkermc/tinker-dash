@@ -4,6 +4,7 @@
 // Wrap the app in <AgentProvider>, then call useAgent() in any page.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { GetInfoResponse } from "../gen/tinker/v1/agent_pb";
+import type { GetCurrentUserResponse, LoginResponse } from "../gen/tinker/v1/auth_pb";
 import type { Server } from "../gen/tinker/v1/server_pb";
 import {
   agentId,
@@ -19,6 +20,7 @@ import {
   type AgentConnection,
   type SavedAgent,
 } from "./agent";
+import { setFileContext } from "./files";
 import { notify } from "./notify";
 import { readPref, writePref } from "./prefs";
 
@@ -37,9 +39,16 @@ type AgentState = {
   connectionError: string | null;
   connectedAt: number | null;
   latencyMs: number | null;
+  principal: GetCurrentUserResponse | null; // master key or signed-in user
+  can: (permission: string) => boolean;
   connect: (connection: AgentConnection) => Promise<GetInfoResponse>; // throws if it fails
   disconnect: () => void;
   signOut: () => void; // forget the token, then disconnect
+  login: (username: string, password: string) => Promise<LoginResponse>;
+  logout: () => Promise<void>; // sign out the user, returning to the master key if saved
+  switchToMaster: () => Promise<void>;
+  refreshPrincipal: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 
   savedAgents: SavedAgent[];
   saveCurrentAgent: () => void;
@@ -68,6 +77,13 @@ const selectedServerKey = (connection: AgentConnection) => `tinker.selectedServe
 
 const AgentContext = createContext<AgentState | null>(null);
 
+function principalCan(p: GetCurrentUserResponse | null, permission: string): boolean {
+  if (!p) return false;
+  if (p.master) return true;
+  if (p.mustChangePassword) return false;
+  return p.permissions.includes("administrator") || p.permissions.includes(permission);
+}
+
 export function AgentProvider({ children }: { children: ReactNode }) {
   const [clients, setClients] = useState<AgentClients | null>(null);
   const [info, setInfo] = useState<GetInfoResponse | null>(null);
@@ -76,6 +92,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [connectedAt, setConnectedAt] = useState<number | null>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [principal, setPrincipal] = useState<GetCurrentUserResponse | null>(null);
   const [savedAgents, setSavedAgents] = useState<SavedAgent[]>(loadSavedAgents);
   const [servers, setServers] = useState<Server[]>([]);
   const [serversLoaded, setServersLoaded] = useState(false);
@@ -89,6 +106,10 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   serversRef.current = servers;
   const statusRef = useRef<AgentStatus>(status);
   statusRef.current = status;
+  const connectionRef = useRef<AgentConnection | null>(connection);
+  connectionRef.current = connection;
+  const principalRef = useRef<GetCurrentUserResponse | null>(principal);
+  principalRef.current = principal;
   const connectAttempt = useRef(0);
 
   const updateSavedAgents = useCallback((update: (list: SavedAgent[]) => SavedAgent[]) => {
@@ -104,22 +125,47 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const connect = useCallback(
     async (next: AgentConnection) => {
       const attempt = ++connectAttempt.current;
-      const clean: AgentConnection = {
+      const base: AgentConnection = {
         address: next.address.trim(),
         port: next.port.trim() || "7122",
         token: next.token.trim(),
+        masterToken: next.masterToken?.trim() || undefined,
       };
-      const c = makeClients(clean);
+      const previous = connectionRef.current && agentId(connectionRef.current) === agentId(base) ? connectionRef.current : null;
+      const stored = loadSavedAgents().find((a) => a.id === agentId(base));
+      const rememberedMaster = base.masterToken || previous?.masterToken || stored?.masterToken;
       const wasConnected = clientsRef.current !== null;
       if (!wasConnected) setStatus("connecting");
       const started = performance.now();
+
+      const tryOnce = async (token: string) => {
+        const candidate: AgentConnection = { ...base, token, masterToken: rememberedMaster };
+        const client = makeClients(candidate);
+        const answer = await client.agent.getInfo({}, { timeoutMs: 6000 }); // proves address + token work
+        const who = await client.auth.getCurrentUser({}, { timeoutMs: 6000 });
+        return { candidate, client, answer, who };
+      };
+
       try {
-        const answer = await c.agent.getInfo({}, { timeoutMs: 6000 }); // proves address + token work
+        let result;
+        try {
+          result = await tryOnce(base.token);
+        } catch (err) {
+          // An expired user session falls back to a saved master key if we have one.
+          if (rememberedMaster && base.token !== rememberedMaster && isUnauthenticated(err)) {
+            result = await tryOnce(rememberedMaster);
+          } else {
+            throw err;
+          }
+        }
+        let { candidate, client, answer, who } = result;
+        if (who.master) candidate = { ...candidate, masterToken: candidate.token };
         if (attempt !== connectAttempt.current) return answer; // a newer attempt took over
-        saveConnection(clean);
-        setConnection(clean);
-        setClients(c);
+        saveConnection(candidate);
+        setConnection(candidate);
+        setClients(client);
         setInfo(answer);
+        setPrincipal(who);
         setStatus("connected");
         setConnectionError(null);
         setConnectedAt(Date.now());
@@ -127,15 +173,20 @@ export function AgentProvider({ children }: { children: ReactNode }) {
         setServers([]);
         setServersLoaded(false);
         setPending({});
-        setSelectedId(readPref<string | null>(selectedServerKey(clean), null));
-        const id = agentId(clean);
-        updateSavedAgents((list) =>
-          list.map((a) =>
-            a.id === id
-              ? { ...a, ...clean, name: answer.hostname || a.name, agentVersion: answer.agentVersion, lastConnectedAt: Date.now() }
-              : a,
-          ),
-        );
+        setSelectedId(readPref<string | null>(selectedServerKey(candidate), null));
+        const id = agentId(candidate);
+        updateSavedAgents((list) => {
+          const existing = list.find((a) => a.id === id);
+          const entry: SavedAgent = {
+            ...(existing ?? { name: answer.hostname || candidate.address }),
+            ...candidate,
+            id,
+            name: answer.hostname || existing?.name || candidate.address,
+            agentVersion: answer.agentVersion,
+            lastConnectedAt: Date.now(),
+          };
+          return [entry, ...list.filter((a) => a.id !== id)];
+        });
         return answer;
       } catch (err) {
         if (attempt === connectAttempt.current && !wasConnected) setStatus("disconnected");
@@ -149,6 +200,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     connectAttempt.current++;
     setClients(null);
     setInfo(null);
+    setPrincipal(null);
     setStatus("disconnected");
     setConnectionError(null);
     setConnectedAt(null);
@@ -160,14 +212,77 @@ export function AgentProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     if (connection) {
-      const next = { ...connection, token: "" };
+      const next = { ...connection, token: "", masterToken: undefined };
       saveConnection(next);
       setConnection(next);
       const id = agentId(connection);
-      updateSavedAgents((list) => list.map((a) => (a.id === id ? { ...a, token: "" } : a)));
+      updateSavedAgents((list) => list.map((a) => (a.id === id ? { ...a, token: "", masterToken: undefined } : a)));
     }
     disconnect();
   }, [connection, disconnect, updateSavedAgents]);
+
+  const refreshPrincipal = useCallback(async () => {
+    const c = clientsRef.current;
+    if (!c) return;
+    const who = await c.auth.getCurrentUser({}, { timeoutMs: 6000 });
+    setPrincipal(who);
+  }, []);
+
+  const can = useCallback((permission: string) => principalCan(principalRef.current, permission), []);
+
+  // Sign in as a user while keeping the master key saved so you can switch back.
+  const login = useCallback(
+    async (username: string, password: string) => {
+      const c = clientsRef.current;
+      const conn = connectionRef.current;
+      if (!c || !conn) throw new Error("Connect to the Agent first.");
+      const res = await c.auth.login({ username, password });
+      const masterToken = conn.masterToken || (principalRef.current?.master ? conn.token : undefined);
+      await connect({ ...conn, token: res.sessionToken, masterToken });
+      return res;
+    },
+    [connect],
+  );
+
+  const logout = useCallback(async () => {
+    const c = clientsRef.current;
+    const conn = connectionRef.current;
+    const p = principalRef.current;
+    if (!c || !conn) {
+      disconnect();
+      return;
+    }
+    if (p && !p.master) {
+      try {
+        await c.auth.logout({});
+      } catch {
+        // The session may already be gone or expired.
+      }
+    }
+    if (conn.masterToken) {
+      await connect({ ...conn, token: conn.masterToken, masterToken: conn.masterToken });
+      return;
+    }
+    const next = { ...conn, token: "", masterToken: undefined };
+    saveConnection(next);
+    setConnection(next);
+    const id = agentId(next);
+    updateSavedAgents((list) => list.map((a) => (a.id === id ? { ...a, token: "", masterToken: undefined } : a)));
+    disconnect();
+  }, [connect, disconnect, updateSavedAgents]);
+
+  const switchToMaster = useCallback(async () => {
+    const conn = connectionRef.current;
+    if (!conn?.masterToken) throw new Error("No saved master key for this Agent.");
+    await connect({ ...conn, token: conn.masterToken, masterToken: conn.masterToken });
+  }, [connect]);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const c = clientsRef.current;
+    if (!c) throw new Error("Not connected to an Agent.");
+    await c.auth.changePassword({ currentPassword, newPassword });
+    await refreshPrincipal();
+  }, [refreshPrincipal]);
 
   // Auto-connect when Dash opens, using the saved connection. If the Agent
   // can't be reached yet (say the server PC is still booting), keep trying
@@ -211,7 +326,14 @@ export function AgentProvider({ children }: { children: ReactNode }) {
         if (stopped) return;
         setLatencyMs(Math.round(performance.now() - started));
         setInfo((old) =>
-          old && old.agentVersion === answer.agentVersion && old.hostname === answer.hostname && old.os === answer.os ? old : answer,
+          old &&
+          old.agentVersion === answer.agentVersion &&
+          old.hostname === answer.hostname &&
+          old.os === answer.os &&
+          old.hostUptimeSeconds === answer.hostUptimeSeconds &&
+          old.agentUptimeSeconds === answer.agentUptimeSeconds
+            ? old
+            : answer,
         );
         if (statusRef.current === "lost") notify.success("Reconnected to the Agent");
         setStatus("connected");
@@ -255,6 +377,11 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const refreshServers = useCallback(async () => {
     const c = clientsRef.current;
     if (!c) return;
+    if (!principalCan(principalRef.current, "servers.view")) {
+      setServers([]);
+      setServersLoaded(true);
+      return;
+    }
     try {
       const res = await c.servers.listServers({}, { timeoutMs: 8000 });
       if (clientsRef.current !== c) return; // switched Agents meanwhile
@@ -274,6 +401,12 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   }, [clients, online, refreshServers]);
 
   const selectedServer = useMemo(() => servers.find((s) => s.id === selectedId) ?? null, [servers, selectedId]);
+
+  // Keep editFile() from lib/files.ts pointed at the current connection/server.
+  useEffect(() => {
+    setFileContext({ clients, serverRoot: selectedServer?.id ?? "" });
+    return () => setFileContext({ clients: null, serverRoot: "" });
+  }, [clients, selectedServer?.id]);
 
   // Pick a server automatically when none is picked (or it disappeared).
   useEffect(() => {
@@ -423,9 +556,16 @@ export function AgentProvider({ children }: { children: ReactNode }) {
         connectionError,
         connectedAt,
         latencyMs,
+        principal,
+        can,
         connect,
         disconnect,
         signOut,
+        login,
+        logout,
+        switchToMaster,
+        refreshPrincipal,
+        changePassword,
         savedAgents,
         saveCurrentAgent,
         forgetSavedAgent,

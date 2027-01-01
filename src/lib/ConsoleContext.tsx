@@ -63,10 +63,12 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 const ConsoleContext = createContext<ConsoleState | null>(null);
 
 export function ConsoleProvider({ children }: { children: ReactNode }) {
-  const { clients, status, selectedServer } = useAgent();
+  const { clients, status, selectedServer, can } = useAgent();
   const serverId = selectedServer?.id ?? null;
   const running = selectedServer?.running ?? false;
   const online = status === "connected"; // false while the Agent is unreachable ("lost")
+  const canViewConsole = can("servers.console.view");
+  const canSendCommands = can("servers.command");
 
   const [lines, setLines] = useState<ConsoleLine[]>([]);
   const [clearedBefore, setClearedBefore] = useState(0);
@@ -175,10 +177,6 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
   // While the Agent is unreachable, the last lines stay on screen; once it's
   // back, the stream re-opens and the Agent sends its history again.
   useEffect(() => {
-    if (clients && serverId && !online) {
-      setStreaming(false);
-      return;
-    }
     const reset = () => {
       stateRef.current = emptyServerState();
       queue.current = [];
@@ -191,12 +189,18 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
       setState(emptyServerState());
       markSettledSoon(800);
     };
-    reset();
-    for (const w of waiters.current.slice()) finishWaiter(w, new Error("Switched servers."));
-    if (!clients || !serverId) {
+    if (!clients || !serverId || !canViewConsole) {
+      reset();
+      for (const w of waiters.current.slice()) finishWaiter(w, new Error("Switched servers."));
       setStreaming(false);
       return;
     }
+    if (!online) {
+      setStreaming(false);
+      return;
+    }
+    reset();
+    for (const w of waiters.current.slice()) finishWaiter(w, new Error("Switched servers."));
     const abort = new AbortController();
     let cancelled = false;
     (async () => {
@@ -221,13 +225,14 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       abort.abort();
     };
-  }, [clients, serverId, online, receive, finishWaiter, markSettledSoon]);
+  }, [clients, serverId, online, canViewConsole, receive, finishWaiter, markSettledSoon]);
 
   const clear = useCallback(() => setClearedBefore(nextId.current - 1), []);
 
   const send = useCallback(
     async (command: string) => {
       if (!clients || !serverId) throw new Error("No server selected.");
+      if (!canSendCommands) throw new Error("Your role needs the Send commands permission.");
       // Minecraft doesn't repeat commands back, so show what was typed.
       const now = Date.now();
       push({ id: nextId.current++, raw: `> ${command}`, receivedAt: now, at: now, time: null, source: ">", level: "info", message: command, local: true });
@@ -240,7 +245,7 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
         throw err;
       }
     },
-    [clients, serverId, push],
+    [clients, serverId, canSendCommands, push],
   );
 
   const ask = useCallback(

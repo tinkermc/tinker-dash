@@ -20,7 +20,7 @@ const TooltipRoot = React.forwardRef<HTMLDivElement, TooltipRootProps>(
     return children ? (
       <div
         className={SubframeUtils.twClassNames(
-          "flex flex-col items-start gap-2 rounded-[4px] bg-[#171717] px-2 py-1.5 shadow-[0px_12px_32px_-4px_#00000014,0px_4px_8px_-2px_#00000014]",
+          "flex flex-col items-start gap-2 rounded-[4px] bg-tooltip px-2 py-1.5 shadow-[0px_12px_32px_-4px_#00000014,0px_4px_8px_-2px_#00000014]",
           className
         )}
         ref={ref}

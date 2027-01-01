@@ -1,5 +1,11 @@
 import { Banner } from "@/ui/components/Banner";
+import { EmptyState } from "@/ui/components/EmptyState";
 import { FilterChip } from "@/ui/components/FilterChip";
+import {
+  ContextMenu,
+  type ContextMenuEntry,
+  type ContextMenuHeader,
+} from "@/ui/components/ContextMenu";
 import { IconButton } from "@/ui/components/IconButton";
 import { ModCardModFrame } from "@/ui/components/ModCardModFrame";
 import { ModListItem } from "@/ui/components/ModListItem";
@@ -16,7 +22,10 @@ import BaselineAutoFixHigh from "@/ui/icons/BaselineAutoFixHigh";
 import ChevronDown12Filled from "@/ui/icons/ChevronDown12Filled";
 import Curseforge from "@/ui/icons/Curseforge";
 import Modrinth from "@/ui/icons/Modrinth";
+import OutlineContentCopy from "@/ui/icons/OutlineContentCopy";
 import RoundDownload from "@/ui/icons/RoundDownload";
+import RoundInsertDriveFile from "@/ui/icons/RoundInsertDriveFile";
+import RoundList from "@/ui/icons/RoundList";
 import RoundLock from "@/ui/icons/RoundLock";
 import RoundMoreHoriz from "@/ui/icons/RoundMoreHoriz";
 import RoundOpenInNew from "@/ui/icons/RoundOpenInNew";
@@ -31,13 +40,15 @@ import { ServerType } from "../gen/tinker/v1/server_pb";
 import type { Mod } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "../lib/AgentContext";
 import { errorMessage } from "../lib/agent";
+import { copyText, openExternal } from "../lib/external";
 import { useSelectedServer } from "../lib/hooks";
 import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
 import { InstalledModsMenu } from "../components/InstalledModsDialog";
-import { InstallButton } from "@/ui/components/InstallButton";
+import { ModVersionDialog } from "../components/ModVersionDialog";
+import { findCompatibleModrinthVersion } from "../lib/modrinth";
 
-type ModrinthSort = "downloads" | "updated" | "newest";
+type ModrinthSort = "relevance" | "downloads" | "follows" | "updated" | "newest";
 
 type ModrinthProject = {
   project_id: string;
@@ -47,11 +58,6 @@ type ModrinthProject = {
   author: string;
   downloads: number;
   icon_url: string | null;
-};
-
-type ModrinthVersion = {
-  id: string;
-  project_id: string;
 };
 
 type ModrinthSearchResponse = {
@@ -65,42 +71,50 @@ type ModrinthCategory = {
   icon?: ReactNode;
 };
 
-//TODO: Icons
-const FEATURED_CATEGORY: ModrinthCategory[] = [
-  { label: "Optimization", value: "optimization", icon: <BaselineAutoFixHigh />, },
-  { label: "Library", value: "library", icon: null, },
-  { label: "Utility", value: "utility", icon: null, },
-  { label: "World Generation", value: "worldgen", icon: null, },
-  { label: "Adventure", value: "adventure", icon: null, },
-  { label: "Technology", value: "technology", icon: null, },
-  { label: "Magic", value: "magic", icon: null, },
-  { label: "Storage", value: "storage", icon: null, },
-  { label: "Equipment", value: "equipment", icon: null, },
-  { label: "Decoration", value: "decoration", icon: null, },
-];
+const MODRINTH_CATEGORIES: Record<`featured` | `all`, ModrinthCategory[]> = {
+  featured: [
+    { label: "Optimization", value: "optimization", icon: <BaselineAutoFixHigh />, },
+    { label: "Library", value: "library", icon: null, },
+    { label: "Utility", value: "utility", icon: null, },
+    { label: "World Generation", value: "worldgen", icon: null, },
+    { label: "Adventure", value: "adventure", icon: null, },
+    { label: "Technology", value: "technology", icon: null, },
+  ],
+  all: [ // ones that are in featured are filtered out, no duplicates.
+    { label: "Adventure", value: "adventure", icon: <BaselineAutoFixHigh /> },
+    { label: "Cursed", value: "cursed", icon: null },
+    { label: "Decoration", value: "decoration", icon: null },
+    { label: "Economy", value: "economy", icon: null },
+    { label: "Equipment", value: "equipment", icon: null },
+    { label: "Food", value: "food", icon: null },
+    { label: "Game Mechanics", value: "game-mechanics", icon: null },
+    { label: "Library", value: "library", icon: null },
+    { label: "Magic", value: "magic", icon: null },
+    { label: "Management", value: "management", icon: null },
+    { label: "Minigame", value: "minigame", icon: null },
+    { label: "Mobs", value: "mobs", icon: null },
+    { label: "Optimization", value: "optimization", icon: null },
+    { label: "Social", value: "social", icon: null },
+    { label: "Storage", value: "storage", icon: null },
+    { label: "Technology", value: "technology", icon: null },
+    { label: "Transportation", value: "transportation", icon: null },
+    { label: "Utility", value: "utility", icon: null },
+    { label: "World Generation", value: "worldgen", icon: null },
+  ]
+};
 
-const MODRINTH_CATEGORIES: ModrinthCategory[] = [
-  { label: "Cursed", value: "cursed", icon: null },
-  { label: "Economy", value: "economy", icon: null },
-  { label: "Food", value: "food", icon: null },
-  { label: "Game Mechanics", value: "game-mechanics", icon: null },
-  { label: "Management", value: "management", icon: null },
-  { label: "Minigame", value: "minigame", icon: null },
-  { label: "Mobs", value: "mobs", icon: null },
-  { label: "Social", value: "social", icon: null },
-  { label: "Transportation", value: "transportation", icon: null }
-];
-
-const OTHER_MODRINTH_CATEGORIES = MODRINTH_CATEGORIES.filter(
+const OTHER_MODRINTH_CATEGORIES = MODRINTH_CATEGORIES["all"].filter(
   (category) =>
-    !FEATURED_CATEGORY.some(
+    !MODRINTH_CATEGORIES["featured"].some(
       (featuredCategory) => featuredCategory.value === category.value,
     ),
 );
 
 const MODRINTH_SORTS: { label: string; value: ModrinthSort }[] = [
-  { label: "Most downloads", value: "downloads" },
-  { label: "Recently updated", value: "updated" },
+  { label: "Relevance", value: "relevance" },
+  { label: "Downloads", value: "downloads" },
+  { label: "Follows", value: "follows" },
+  { label: "Updated", value: "updated" },
   { label: "Newest", value: "newest" },
 ];
 
@@ -139,43 +153,6 @@ function isModrinthSearchResponse(
     "total_hits" in value &&
     typeof value.total_hits === "number"
   );
-}
-
-function isModrinthVersion(value: unknown): value is ModrinthVersion {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "id" in value &&
-    typeof value.id === "string" &&
-    "project_id" in value &&
-    typeof value.project_id === "string"
-  );
-}
-
-async function findCompatibleModrinthVersion(
-  projectId: string,
-  minecraftVersion: string,
-): Promise<string> {
-  const params = new URLSearchParams({
-    game_versions: JSON.stringify([minecraftVersion]),
-    loaders: JSON.stringify(["fabric"]),
-  });
-  const response = await fetch(
-    `https://api.modrinth.com/v2/project/${encodeURIComponent(projectId)}/version?${params.toString()}`,
-  );
-  if (!response.ok) {
-    throw new Error(`Modrinth version lookup failed (HTTP ${response.status}).`);
-  }
-
-  const data: unknown = await response.json();
-  if (!Array.isArray(data) || !data.every(isModrinthVersion)) {
-    throw new Error("Modrinth returned an unexpected version response.");
-  }
-  const version = data.find((candidate) => candidate.project_id === projectId);
-  if (!version) {
-    throw new Error(`No Fabric version is available for Minecraft ${minecraftVersion}.`);
-  }
-  return version.id;
 }
 
 async function searchModrinthProjects(
@@ -218,7 +195,7 @@ async function searchModrinthProjects(
 }
 
 function Mods({ onNavigate }: PageProps) {
-  const { clients, pending, stopServer } = useAgent();
+  const { clients, pending, stopServer, can } = useAgent();
   const { server } = useSelectedServer();
   const [installedMods, setInstalledMods] = useState<Mod[]>([]);
   const [modsLoading, setModsLoading] = useState(false);
@@ -241,29 +218,33 @@ function Mods({ onNavigate }: PageProps) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [allModsOpen, setAllModsOpen] = useState(false);
+  const [versionDialogProject, setVersionDialogProject] =
+    useState<ModrinthProject | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const searchId = useRef(0);
   const loadMoreController = useRef<AbortController | null>(null);
-  const selectedDropdownCategories = MODRINTH_CATEGORIES.filter(
+  const selectedDropdownCategories = MODRINTH_CATEGORIES["all"].filter(
     (category) => selectedCategories.includes(category.value),
   );
   const selectedDropdownLabel =
     selectedDropdownCategories.length === 1
       ? selectedDropdownCategories[0].label
       : selectedDropdownCategories.length > 1
-        ? `More categories (${selectedDropdownCategories.length})`
-        : "More categories";
+        ? `More (${selectedDropdownCategories.length})`
+        : "More";
   const installDisabledReason = !clients
     ? "Connect to the Agent before installing mods."
-    : !server
-      ? "Select a server before installing mods."
-      : running
-        ? "Stop the server before installing mods."
-        : server.type !== ServerType.FABRIC
-          ? "Installing mods currently requires a Fabric server."
-          : !server.version
-            ? "The server's Minecraft version is unknown."
-            : undefined;
+    : !can("mods.install")
+      ? "Your role needs the Install mods permission."
+      : !server
+        ? "Select a server before installing mods."
+        : running
+          ? "Stop the server before installing mods."
+          : server.type !== ServerType.FABRIC
+            ? "Installing mods currently requires a Fabric server."
+            : !server.version
+              ? "The server's Minecraft version is unknown."
+              : undefined;
 
   function toggleCategory(category: string) {
     setSelectedCategories((current) =>
@@ -273,22 +254,33 @@ function Mods({ onNavigate }: PageProps) {
     );
   }
 
-  async function installProject(project: ModrinthProject) {
-    notify.error(("Problem while installing " + project.title), installDisabledReason)
-    if (!clients || !server || installDisabledReason || installingProjectKey) return;
+  async function installProject(
+    project: ModrinthProject,
+    versionId?: string,
+  ): Promise<boolean> {
+    if (!clients || !server || installDisabledReason) {
+      notify.error(
+        `Problem while installing ${project.title}`,
+        installDisabledReason,
+      );
+      return false;
+    }
+    if (installingProjectKey) return false;
 
     const projectKey = `${server.id}:${project.project_id}`;
     setInstallingProjectKey(projectKey);
     try {
-      const versionId = await findCompatibleModrinthVersion(
-        project.project_id,
-        server.version,
-      );
+      const resolvedVersionId =
+        versionId ??
+        (await findCompatibleModrinthVersion(
+          project.project_id,
+          server.version,
+        ));
 
       const result = await clients.servers.installMod({
         serverId: server.id,
         projectId: project.project_id,
-        versionId,
+        versionId: resolvedVersionId,
       });
 
       setInstalledProjectKeys((current) => new Set(current).add(projectKey));
@@ -298,51 +290,101 @@ function Mods({ onNavigate }: PageProps) {
       );
 
       setModsRefreshKey((key) => key + 1);
-
+      return true;
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
       console.error(`[installProject] Installation failed for ${project.title}:`, errorMsg);
       notify.error(`Couldn't install ${project.title}`, errorMessage(error));
+      return false;
     } finally {
       setInstallingProjectKey(null);
     }
   }
 
-  async function removeProject(project: ModrinthProject) {
-    if (!clients || !server || installDisabledReason || installingProjectKey) return;
-
-    const projectKey = `${server.id}:${project.project_id}`;
-    setInstallingProjectKey(projectKey);
+  async function copyValue(value: string, title: string) {
     try {
-      const versionId = await findCompatibleModrinthVersion(
-        project.project_id,
-        server.version,
-      );
-      const result = await clients.servers.installMod({
-        serverId: server.id,
-        projectId: project.project_id,
-        versionId,
-      });
-      setInstalledProjectKeys((current) => new Set(current).add(projectKey));
-      notify.success(
-        `Installed ${result.mod?.name || project.title}`,
-        result.mod?.version ? `Version ${result.mod.version}` : undefined,
-      );
-
-      setModsRefreshKey((key) => key + 1);
-
+      await copyText(value);
+      notify.success(title, value);
     } catch (error) {
-      notify.error(`Couldn't install ${project.title}`, errorMessage(error));
-    } finally {
-      setInstallingProjectKey(null);
+      notify.error("Couldn't copy", errorMessage(error));
     }
+  }
+
+  function projectMenuHeader(project: ModrinthProject): ContextMenuHeader {
+    return {
+      icon: project.icon_url ? (
+        <img
+          src={project.icon_url}
+          alt=""
+          className="h-7 w-7 rounded-[6px] object-cover"
+        />
+      ) : (
+        <RoundInsertDriveFile />
+      ),
+      title: project.title,
+      subtitle: project.author,
+    };
+  }
+
+  function projectMenuItems(
+    project: ModrinthProject,
+    installed: boolean,
+  ): ContextMenuEntry[] {
+    const busy = installingProjectKey !== null;
+    const installBlocked = Boolean(installDisabledReason) || busy;
+    const projectUrl = `https://modrinth.com/mod/${encodeURIComponent(project.slug)}`;
+    return [
+      {
+        label: installed
+          ? "Reinstall latest version"
+          : "Install latest version",
+        icon: <RoundDownload />,
+        disabled: installBlocked,
+        disabledReason:
+          installDisabledReason ??
+          (busy ? "Another mod is installing right now" : undefined),
+        onSelect: () => void installProject(project),
+      },
+      {
+        label: "Choose version…",
+        icon: <RoundList />,
+        disabled: busy || !can("mods.change_version"),
+        disabledReason: busy
+          ? "Another mod is installing right now"
+          : !can("mods.change_version")
+            ? "Your role needs the Change mod versions permission."
+            : undefined,
+        onSelect: () => setVersionDialogProject(project),
+      },
+      { type: "separator" },
+      {
+        label: "View on Modrinth",
+        icon: <RoundOpenInNew />,
+        onSelect: () => {
+          void openExternal(projectUrl).catch((error: unknown) => {
+            notify.error("Couldn't open Modrinth", errorMessage(error));
+          });
+        },
+      },
+      { type: "separator" },
+      {
+        label: "Copy mod ID",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyValue(project.project_id, "Copied mod ID"),
+      },
+      {
+        label: "Copy slug",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyValue(project.slug, "Copied slug"),
+      },
+    ];
   }
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadInstalledMods() {
-      if (!clients || !server) {
+      if (!clients || !server || !can("mods.view")) {
         setInstalledMods([]);
         setModsLoading(false);
         return;
@@ -377,7 +419,7 @@ function Mods({ onNavigate }: PageProps) {
     return () => {
       cancelled = true;
     };
-  }, [clients, server?.id, modsRefreshKey]);
+  }, [clients, server?.id, modsRefreshKey, can]);
 
   useEffect(() => {
     const requestId = ++searchId.current;
@@ -463,8 +505,28 @@ function Mods({ onNavigate }: PageProps) {
     }
   }
 
+  if (!can("mods.view")) {
+    return (
+      <div className="flex w-full flex-col items-start bg-app min-h-full font-['Inter']">
+        <PageShell
+          header={<ConnectedHeader />}
+          tabs={<TabBar selected="mods" onNavigate={onNavigate} />}
+          title="Mods"
+          subtitle="Add, remove and update mods."
+        >
+          <EmptyState
+            variant="error"
+            icon={<RoundLock />}
+            title="No access to mods"
+            description="Your role doesn't include the View mods permission. Ask an administrator if you need access."
+          />
+        </PageShell>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full font-['Inter']">
+    <div className="flex w-full flex-col items-start bg-app min-h-full font-['Inter']">
       <PageShell
         header={<ConnectedHeader />}
         tabs={<TabBar selected="mods" onNavigate={onNavigate} />}
@@ -476,15 +538,7 @@ function Mods({ onNavigate }: PageProps) {
         }
         actions={
           <>
-            <PrimaryButton
-              icon={<RoundUpgrade />}
-              text="Update all"
-              color="gray"
-              size="sm"
-              disabled={false}
-              title="Needs an Agent update"
-            />
-            <IconButton icon={<RoundMoreHoriz />} color="gray" />
+
           </>
         }
       >
@@ -499,9 +553,10 @@ function Mods({ onNavigate }: PageProps) {
                   text={action === "stopping" ? "Stopping…" : "Stop"}
                   color="red"
                   size="sm"
-                  disabled={action !== undefined}
+                  disabled={action !== undefined || !can("servers.stop")}
+                  title={can("servers.stop") ? undefined : "Your role needs the Stop servers permission"}
                   onClick={() => {
-                    if (action === undefined) void stopServer(server.id);
+                    if (action === undefined && can("servers.stop")) void stopServer(server.id);
                   }}
                 />
               }
@@ -512,10 +567,10 @@ function Mods({ onNavigate }: PageProps) {
             <aside className="flex w-[380px] flex-none flex-col items-start gap-3 mobile:w-full mobile:flex-none">
               <SectionCard
                 title={`Installed (${installedMods.length})`}
-                description="1 update available"
+                description="N/A update available"
               >
                 <div className="flex w-full flex-col items-start gap-2 px-3 py-3">
-                  <div className="flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] pl-3 pr-1.5 focus-within:border-[#22c55e]">
+                  <div className="flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-app pl-3 pr-1.5 focus-within:border-brand">
                     <RoundSearch className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#7a828e]" />
                     <input
                       className="grow shrink-0 basis-0 self-stretch font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e]"
@@ -617,7 +672,7 @@ function Mods({ onNavigate }: PageProps) {
                 </SegmentedControl>
               </div>
               <div className="flex w-full items-end gap-3 mobile:flex-col mobile:items-stretch">
-                <div className="flex h-10 grow shrink-0 basis-0 items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 focus-within:border-[#22c55e]">
+                <div className="flex h-10 grow shrink-0 basis-0 items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 focus-within:border-brand">
                   <RoundSearch className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#7a828e]" />
                   <input
                     className="grow shrink-0 basis-0 self-stretch font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e]"
@@ -665,7 +720,7 @@ function Mods({ onNavigate }: PageProps) {
                     }
                   }}
                 />
-                {FEATURED_CATEGORY.map((category) => (
+                {MODRINTH_CATEGORIES["featured"].map((category) => (
                   <FilterChip
                     key={category.value}
                     label={category.label}
@@ -692,8 +747,8 @@ function Mods({ onNavigate }: PageProps) {
                       type="button"
                       className={`flex h-8 items-center gap-1.5 rounded-[9999px] border border-solid px-3 text-[13px] font-[500] leading-[18px] transition-colors ${
                         selectedDropdownCategories.length > 0
-                          ? "border-[#22c55e] bg-[#0f2418] text-[#86efac]"
-                          : "border-[#2a3038] bg-[#12151a] text-[#c4c9d1] hover:border-[#3a414b] hover:bg-[#1a1e23]"
+                          ? "border-brand bg-success-soft text-[#86efac]"
+                          : "border-stroke-strong bg-panel text-[#c4c9d1] hover:border-stroke-hover hover:bg-hover"
                       }`}
                       aria-label="Choose mod categories"
                       aria-expanded={categoryMenuOpen}
@@ -710,7 +765,7 @@ function Mods({ onNavigate }: PageProps) {
                       sideOffset={6}
                       collisionPadding={12}
                     >
-                      <div className="flex max-h-80 w-56 flex-col overflow-y-auto rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] p-1 shadow-[0px_12px_32px_-4px_#00000066]">
+                      <div className="flex max-h-80 w-56 flex-col overflow-y-auto rounded-[8px] border border-solid border-stroke-strong bg-app p-1 shadow-[0px_12px_32px_-4px_#00000066]">
                         {OTHER_MODRINTH_CATEGORIES.map((category) => {
                           const selected = selectedCategories.includes(
                             category.value,
@@ -721,8 +776,8 @@ function Mods({ onNavigate }: PageProps) {
                               type="button"
                               className={`flex min-h-9 w-full items-center gap-2 rounded-[6px] px-3 text-left text-[13px] ${
                                 selected
-                                  ? "bg-[#0f2418] font-[600] text-[#86efac]"
-                                  : "text-[#c4c9d1] hover:bg-[#1a1e23]"
+                                  ? "bg-success-soft font-[600] text-[#86efac]"
+                                  : "text-[#c4c9d1] hover:bg-hover"
                               }`}
                               aria-pressed={selected}
                               onClick={() => {
@@ -772,45 +827,46 @@ function Mods({ onNavigate }: PageProps) {
                     const projectKey = server
                       ? `${server.id}:${project.project_id}`
                       : null;
+                    const installed =
+                      projectKey !== null &&
+                      installedProjectKeys.has(projectKey);
                     return (
-                      <ModCardModFrame
+                      <ContextMenu
                         key={project.project_id}
-                        name={project.title}
-                        author={project.author}
-                        description={project.description}
-                        downloadCount={Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'trunc' } as any).format(project.downloads ?? 0)}
-                        image={project.icon_url ?? undefined}
-                        installed={
-                          projectKey !== null &&
-                          installedProjectKeys.has(projectKey)
-                        }
-                        installing={
-                          projectKey !== null &&
-                          installingProjectKey === projectKey
-                        }
-                        installDisabled={
-                          installDisabledReason !== undefined ||
-                          installingProjectKey !== null
-                        }
-                        installDisabledReason={installDisabledReason}
-                        onClick={() => void installProject(project)}
-                        onSecondaryClick={() => void notify.error("secondary click")}
-                        projectUrl={`https://modrinth.com/mod/${encodeURIComponent(project.slug)}`}
-                      />
+                        items={() => projectMenuItems(project, installed)}
+                        header={() => projectMenuHeader(project)}
+                      >
+                        <ModCardModFrame
+                          name={project.title}
+                          author={project.author}
+                          description={project.description}
+                          downloadCount={Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'trunc' } as any).format(project.downloads ?? 0)}
+                          image={project.icon_url ?? undefined}
+                          installed={installed}
+                          installing={
+                            projectKey !== null &&
+                            installingProjectKey === projectKey
+                          }
+                          installDisabled={
+                            installDisabledReason !== undefined ||
+                            installingProjectKey !== null
+                          }
+                          installDisabledReason={installDisabledReason}
+                          onInstall={() => void installProject(project)}
+                          onSecondaryClick={
+                            installingProjectKey || !can("mods.change_version")
+                              ? undefined
+                              : () => setVersionDialogProject(project)
+                          }
+                          projectUrl={`https://modrinth.com/mod/${encodeURIComponent(project.slug)}`}
+                        />
+                      </ContextMenu>
                     );
                   })}
                 </div>
               </div>
                 {projects.length > 0 && projects.length < totalHits ? (
                 <div className="flex justify-center w-full items-center ">
-                              <InstallButton
-              className=""
-              tooltip=""
-              text="text"
-              state="notinstalled"
-              title="nope"
-              onClick={() => void notify.error("error")}
-            />
                   <PrimaryButton
                     className="w-30"
                     icon={<RoundMoreHoriz />}
@@ -830,6 +886,18 @@ function Mods({ onNavigate }: PageProps) {
         open={allModsOpen}
         onClose={() => setAllModsOpen(false)}
         mods={installedMods}
+      />
+
+      <ModVersionDialog
+        open={versionDialogProject !== null}
+        onClose={() => setVersionDialogProject(null)}
+        project={versionDialogProject}
+        minecraftVersion={server?.version}
+        installDisabledReason={installDisabledReason}
+        onInstall={(versionId) => {
+          if (!versionDialogProject) return Promise.resolve(false);
+          return installProject(versionDialogProject, versionId);
+        }}
       />
 
     </div>

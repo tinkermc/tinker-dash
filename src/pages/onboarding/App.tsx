@@ -140,7 +140,7 @@ export function OnboardingFlow({
   };
 
   return (
-    <div className="min-h-full w-full bg-[#0b0d10]">
+    <div className="min-h-full w-full bg-app">
       <DirectionAwareContent activeKey={step} direction={direction} smoothHeight={true}>
         {renderStep()}
       </DirectionAwareContent>

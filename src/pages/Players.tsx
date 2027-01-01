@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Banner } from "@/ui/components/Banner";
+import {
+  ContextMenu,
+  type ContextMenuEntry,
+  type ContextMenuHeader,
+} from "@/ui/components/ContextMenu";
 import { EmptyState } from "@/ui/components/EmptyState";
 import { FilterChip } from "@/ui/components/FilterChip";
 import { McUsernameField } from "@/ui/components/McUsernameField";
@@ -14,21 +19,24 @@ import { Switch } from "@/ui/components/Switch";
 import { TabBar } from "@/ui/components/TabBar";
 import { TimeoutButton } from "@/ui/components/TimeoutButton";
 import Hammer from "@/ui/icons/Hammer";
+import OutlineContentCopy from "@/ui/icons/OutlineContentCopy";
+import RoundArrowBack from "@/ui/icons/RoundArrowBack";
 import RoundCalendarMonth from "@/ui/icons/RoundCalendarMonth";
 import RoundDelete from "@/ui/icons/RoundDelete";
 import RoundLogOut from "@/ui/icons/RoundLogOut";
 import RoundPeople from "@/ui/icons/RoundPeople";
+import RoundPerson from "@/ui/icons/RoundPerson";
 import RoundPersonAddAlt1 from "@/ui/icons/RoundPersonAddAlt1";
 import RoundPinDrop from "@/ui/icons/RoundPinDrop";
 import RoundRefresh from "@/ui/icons/RoundRefresh";
 import RoundSearch from "@/ui/icons/RoundSearch";
+import RoundStarFilled from "@/ui/icons/RoundStarFilled";
 import RoundTimer from "@/ui/icons/RoundTimer";
 import SkullBold from "@/ui/icons/SkullBold";
 import { ConnectedHeader } from "../components/ConnectedHeader";
 import { inputClass, previewClass, textareaClass } from "../components/fields";
 import { ShellDialog } from "../components/Modal";
 import { ServerGate, SoonBadge } from "../components/PageStates";
-import { usePrompt } from "../components/PromptDialog";
 import { useAgent } from "../lib/AgentContext";
 import { agentId, errorMessage } from "../lib/agent";
 import { useDebounced, useHeads } from "../lib/heads";
@@ -42,6 +50,7 @@ import {
   type ActivityKind,
   type PlayerInfo,
 } from "../lib/minecraft";
+import { copyText } from "../lib/external";
 import { notify } from "../lib/notify";
 import { readPref, writePref } from "../lib/prefs";
 import type { PageProps } from "./types";
@@ -51,16 +60,16 @@ type Filter = "all" | "online" | "offline" | "banned";
 const NOT_YET = "Needs an Agent update";
 
 const activityDot: Record<ActivityKind, string> = {
-  join: "bg-[#22c55e]",
-  leave: "bg-[#7a828e]",
-  advancement: "bg-[#a855f7]",
-  death: "bg-[#ef4444]",
-  kick: "bg-[#f59e0b]",
-  ban: "bg-[#ef4444]",
-  unban: "bg-[#22c55e]",
-  op: "bg-[#3b9eff]",
-  deop: "bg-[#3b9eff]",
-  whitelist: "bg-[#3b9eff]",
+  join: "bg-brand",
+  leave: "bg-gray-base",
+  advancement: "bg-purple",
+  death: "bg-danger",
+  kick: "bg-warning",
+  ban: "bg-danger",
+  unban: "bg-brand",
+  op: "bg-info",
+  deop: "bg-info",
+  whitelist: "bg-info",
 };
 
 function statusOf(p: PlayerInfo): "online" | "offline" | "banned" {
@@ -69,11 +78,11 @@ function statusOf(p: PlayerInfo): "online" | "offline" | "banned" {
 }
 
 function Players({ onNavigate }: PageProps) {
-  const { connection } = useAgent();
+  const { connection, can } = useAgent();
+  const canModerate = can("servers.command") && can("servers.console.view");
   const { server, console: live } = useSelectedServer();
   const now = useNow(15_000);
   const head = useHeads();
-  const [prompt, ask] = usePrompt();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -87,7 +96,7 @@ function Players({ onNavigate }: PageProps) {
   // Read the whitelist and ban list from the server once it's up.
   const probedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!server || !running || !settled || starting) return;
+    if (!canModerate || !server || !running || !settled || starting) return;
     if (probedFor.current === server.id) return;
     probedFor.current = server.id;
     if (!whitelistKnown) {
@@ -99,7 +108,7 @@ function Players({ onNavigate }: PageProps) {
         more: (m) => RX.banEntry.test(m),
       }).catch(() => {});
     }
-  }, [server, running, settled, starting, whitelistKnown, bansKnown, askServer]);
+  }, [canModerate, server, running, settled, starting, whitelistKnown, bansKnown, askServer]);
 
   const all = useMemo(() => Object.values(live.state.players), [live.state.players]);
   const counts = {
@@ -119,53 +128,54 @@ function Players({ onNavigate }: PageProps) {
   // ---- Actions (all sent as console commands) ----
 
   function requireRunning(): boolean {
+    if (!canModerate) {
+      notify.error("You don't have permission", "Your role needs the Send commands permission.");
+      return false;
+    }
     if (running) return true;
     notify.error("The server isn't running", "Start it first. Player commands are sent through the server console.");
     return false;
   }
 
   async function command(cmd: string, match: (m: string) => boolean): Promise<string> {
+    if (!canModerate) throw new Error("Your role needs the Send commands permission.");
     const [reply] = await askServer(cmd, { match: (m) => match(m) || RX.noSuchPlayer.test(m) });
     if (RX.noSuchPlayer.test(reply)) throw new Error("Minecraft couldn't find that player.");
     return reply;
   }
 
-  function kick(p: PlayerInfo) {
+  async function kick(p: PlayerInfo) {
     if (!requireRunning()) return;
-    ask({
-      title: `Kick ${p.name}?`,
-      description: "They can join again right away.",
-      icon: <RoundLogOut />,
-      confirmText: "Kick",
-      confirmColor: "gray-warning",
-      confirmIcon: <RoundLogOut />,
-      input: { title: "Reason", placeholder: "Shown to the player (optional)" },
-      onConfirm: async (reason) => {
-        await command(`kick ${p.name}${reason ? ` ${reason}` : ""}`, (m) => RX.kicked.test(m));
-        notify.success(`Kicked ${p.name}`);
-      },
-    });
+    try {
+      await command(`kick ${p.name}`, (m) => RX.kicked.test(m));
+      notify.success(`Kicked ${p.name}`, "They can join again right away.");
+    } catch (err) {
+      notify.error(`Couldn't kick ${p.name}`, errorMessage(err));
+    }
   }
 
-  function ban(p: PlayerInfo) {
+  async function ban(p: PlayerInfo) {
     if (!requireRunning()) return;
-    ask({
-      title: `Ban ${p.name}?`,
-      description: p.online
-        ? "They're kicked and can't join until you unban them."
-        : "They can't join until you unban them.",
-      icon: <Hammer />,
-      tone: "danger",
-      confirmText: "Ban",
-      confirmColor: "red",
-      confirmIcon: <Hammer />,
-      input: { title: "Reason", placeholder: "Shown to the player (optional)" },
-      onConfirm: async (reason) => {
-        const reply = await command(`ban ${p.name}${reason ? ` ${reason}` : ""}`, (m) => RX.banned.test(m) || /already banned/i.test(m));
-        if (/already banned/i.test(reply)) patchPlayer(p.name, { banned: true });
-        notify.success(`Banned ${p.name}`);
-      },
-    });
+    try {
+      const reply = await command(`ban ${p.name}`, (m) => RX.banned.test(m) || /already banned/i.test(m));
+      if (/already banned/i.test(reply)) patchPlayer(p.name, { banned: true });
+      notify.success({
+        title: `Banned ${p.name}`,
+        description: p.online
+          ? "They were kicked and can't join until you unban them."
+          : "They can't join until you unban them.",
+        actions: [
+          {
+            label: "Undo",
+            icon: <RoundArrowBack />,
+            color: "gray",
+            onClick: () => unban(p),
+          },
+        ],
+      });
+    } catch (err) {
+      notify.error(`Couldn't ban ${p.name}`, errorMessage(err));
+    }
   }
 
   async function unban(p: PlayerInfo) {
@@ -173,7 +183,18 @@ function Players({ onNavigate }: PageProps) {
     try {
       const reply = await command(`pardon ${p.name}`, (m) => RX.unbanned.test(m) || /isn't banned|is not banned/i.test(m));
       if (!RX.unbanned.test(reply)) patchPlayer(p.name, { banned: false, banReason: undefined });
-      notify.success(`Unbanned ${p.name}`);
+      notify.success({
+        title: `Unbanned ${p.name}`,
+        description: "They can join again.",
+        actions: [
+          {
+            label: "Undo",
+            icon: <RoundArrowBack />,
+            color: "gray",
+            onClick: () => ban(p),
+          },
+        ],
+      });
     } catch (err) {
       notify.error(`Couldn't unban ${p.name}`, errorMessage(err));
     }
@@ -185,20 +206,183 @@ function Players({ onNavigate }: PageProps) {
       const reply = await command(on ? `op ${p.name}` : `deop ${p.name}`, (m) =>
         RX.op.test(m) || RX.deop.test(m) || RX.alreadyOp.test(m) || RX.notOp.test(m),
       );
+      const unchanged = RX.alreadyOp.test(reply) || RX.notOp.test(reply);
       if (RX.alreadyOp.test(reply)) patchPlayer(p.name, { op: true });
       if (RX.notOp.test(reply)) patchPlayer(p.name, { op: false });
-      notify.success(on ? `${p.name} is now an operator` : `${p.name} is no longer an operator`);
+      notify.success({
+        title: on ? `${p.name} is now an operator` : `${p.name} is no longer an operator`,
+        actions: unchanged
+          ? undefined
+          : [
+              {
+                label: "Undo",
+                icon: <RoundArrowBack />,
+                color: "gray",
+                onClick: () => setOperator(p, !on),
+              },
+            ],
+      });
     } catch (err) {
       notify.error("Couldn't change operator", errorMessage(err));
     }
   }
 
-  async function setWhitelisted(name: string, on: boolean) {
+  async function setWhitelisted(name: string, on: boolean): Promise<string> {
     const reply = await command(on ? `whitelist add ${name}` : `whitelist remove ${name}`, (m) =>
       RX.whitelistAdd.test(m) || RX.whitelistRemove.test(m) || RX.alreadyWhitelisted.test(m) || RX.notWhitelisted.test(m),
     );
     if (RX.alreadyWhitelisted.test(reply)) patchPlayer(name, { whitelisted: true });
     if (RX.notWhitelisted.test(reply)) patchPlayer(name, { whitelisted: false });
+    return reply;
+  }
+
+  async function toggleWhitelisted(name: string, on: boolean) {
+    try {
+      const reply = await setWhitelisted(name, on);
+      const unchanged = RX.alreadyWhitelisted.test(reply) || RX.notWhitelisted.test(reply);
+      notify.success({
+        title: on ? `Whitelisted ${name}` : `Removed ${name} from the whitelist`,
+        actions: unchanged
+          ? undefined
+          : [
+              {
+                label: "Undo",
+                icon: <RoundArrowBack />,
+                color: "gray",
+                onClick: () => toggleWhitelisted(name, !on),
+              },
+            ],
+      });
+    } catch (err) {
+      notify.error("Couldn't change the whitelist", errorMessage(err));
+    }
+  }
+
+  // ---- Context menus ----
+
+  async function copyValue(value: string, title: string, description?: string) {
+    try {
+      await copyText(value);
+      notify.success(title, description);
+    } catch (err) {
+      notify.error("Couldn't copy", errorMessage(err));
+    }
+  }
+
+  function playerMenuHeader(p: PlayerInfo): ContextMenuHeader {
+    const st = statusOf(p);
+    const statusLabel = st === "online" ? "Online" : st === "banned" ? "Banned" : "Offline";
+    const subtitleParts = [statusLabel];
+    if (p.op === true) subtitleParts.push("Operator");
+    if (p.whitelisted === true) subtitleParts.push("Whitelisted");
+    return {
+      icon: p.uuid ? (
+        <img src={head(p.uuid)} alt="" className="h-7 w-7 rounded-[6px] object-cover" />
+      ) : (
+        <RoundPeople />
+      ),
+      title: p.name,
+      subtitle: subtitleParts.join(" · "),
+    };
+  }
+
+  function playerMenuItems(p: PlayerInfo, includeViewDetails: boolean): ContextMenuEntry[] {
+    const entries: ContextMenuEntry[] = [];
+    if (includeViewDetails) {
+      entries.push(
+        {
+          label: "View details",
+          icon: <RoundPerson />,
+          onSelect: () => setSelectedName(p.name),
+        },
+        { type: "separator" },
+      );
+    }
+
+    entries.push(
+      {
+        label: "Copy username",
+        icon: <OutlineContentCopy />,
+        onSelect: () => void copyValue(p.name, "Copied username", p.name),
+      },
+      {
+        label: "Copy UUID",
+        icon: <OutlineContentCopy />,
+        disabled: !p.uuid,
+        disabledReason: "UUID not seen yet",
+        onSelect: () => {
+          if (p.uuid) void copyValue(p.uuid, "Copied UUID", p.uuid);
+        },
+      },
+      {
+        label: "Copy IP",
+        icon: <OutlineContentCopy />,
+        disabled: !p.ip,
+        disabledReason: "Shows up after they log in",
+        onSelect: () => {
+          if (p.ip) void copyValue(p.ip, "Copied IP", p.ip);
+        },
+      },
+      { type: "separator" },
+      { type: "label", label: "Moderation" },
+      {
+        label: "Kick",
+        icon: <RoundLogOut />,
+        tone: "warning",
+        disabled: !canModerate || !running || !p.online,
+        disabledReason: !canModerate
+          ? "Your role needs the Send commands permission"
+          : !running
+            ? "Start the server first"
+            : "Only online players can be kicked",
+        onSelect: () => kick(p),
+      },
+      p.banned
+        ? {
+            label: "Unban",
+            icon: <Hammer />,
+            tone: "success",
+            disabled: !canModerate || !running,
+            disabledReason: !canModerate ? "Your role needs the Send commands permission" : "Start the server first",
+            onSelect: () => void unban(p),
+          }
+        : {
+            label: "Ban",
+            icon: <Hammer />,
+            tone: "danger",
+            disabled: !canModerate || !running,
+            disabledReason: !canModerate ? "Your role needs the Send commands permission" : "Start the server first",
+            onSelect: () => ban(p),
+          },
+      {
+        label: "Timeout",
+        icon: <RoundTimer />,
+        disabled: true,
+        disabledReason: NOT_YET,
+      },
+      { type: "separator" },
+      { type: "label", label: "Permissions" },
+      {
+        label: "Operator",
+        icon: <RoundStarFilled />,
+        checked: p.op === true,
+        disabled: !canModerate || !running,
+        disabledReason: !canModerate ? "Your role needs the Send commands permission" : "Start the server first",
+        onSelect: () => void setOperator(p, p.op !== true),
+      },
+      {
+        label: "Whitelisted",
+        icon: <RoundPersonAddAlt1 />,
+        checked: p.whitelisted === true,
+        disabled: !canModerate || !running,
+        disabledReason: !canModerate ? "Your role needs the Send commands permission" : "Start the server first",
+        onSelect: () => {
+          void toggleWhitelisted(p.name, p.whitelisted !== true);
+        },
+      },
+    );
+
+    return entries;
   }
 
   // ---- Notes (saved on this computer until the Agent can store them) ----
@@ -220,7 +404,7 @@ function Players({ onNavigate }: PageProps) {
     : [];
 
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full font-['Inter']">
+    <div className="flex w-full flex-col items-start bg-app min-h-full font-['Inter']">
       <PageShell
         header={<ConnectedHeader />}
         tabs={<TabBar selected="players" onNavigate={onNavigate} />}
@@ -238,19 +422,21 @@ function Players({ onNavigate }: PageProps) {
               icon={<RoundPersonAddAlt1 />}
               text="Add to whitelist"
               color="gray"
+              disabled={!canModerate}
+              title={canModerate ? undefined : "Your role needs the Send commands permission"}
               onClick={() => {
-                if (requireRunning()) setWhitelistOpen(true);
+                if (canModerate && requireRunning()) setWhitelistOpen(true);
               }}
             />
           ) : undefined
         }
       >
-        <ServerGate>
+        <ServerGate permission="servers.console.view">
           {server && (
             <> 
               <div className="flex w-full items-start gap-6 mobile:flex-col">
                 <aside className="flex w-[360px] flex-none flex-col items-start gap-3 mobile:w-full mobile:flex-none">
-                  <div className="flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 focus-within:border-[#22c55e]">
+                  <div className="flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 focus-within:border-brand">
                     <RoundSearch className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#7a828e]" />
                     <input
                       className="min-w-0 grow shrink-0 basis-0 self-stretch bg-transparent font-['Inter'] text-[14px] font-[400] leading-[21px] text-[#ffffff] outline-none placeholder:text-[#7a828e]"
@@ -273,34 +459,39 @@ function Players({ onNavigate }: PageProps) {
                       shown.map((p) => {
                         const st = statusOf(p);
                         return (
-                          <PlayerStatusCard
+                          <ContextMenu
                             key={p.name.toLowerCase()}
-                            className={`cursor-pointer ${selected?.name === p.name ? "border-[#22c55e] bg-[#0f2418]" : ""}`}
-                            username={p.name}
-                            pfp={head(p.uuid)}
-                            status={st}
-                            timeValue={
-                              st === "online"
-                                ? p.onlineSince
-                                  ? formatDuration(now - p.onlineSince)
-                                  : "online"
-                                : st === "banned"
-                                  ? // reads "Banned 5m ago · reason" or "Banned by Server · reason"
-                                    p.bannedAt
-                                    ? timeAgo(p.bannedAt, now)
-                                    : p.bannedBy
-                                      ? `by ${p.bannedBy}`
-                                      : undefined
-                                  : p.lastSeen
-                                    ? `last seen ${timeAgo(p.lastSeen, now)}`
-                                    : p.whitelisted
-                                      ? "whitelisted"
-                                      : "offline"
-                            }
-                            reason={st === "banned" ? p.banReason ?? "" : ""}
-                            isOperator={p.op === true}
-                            onClick={() => setSelectedName(p.name)}
-                          />
+                            items={() => playerMenuItems(p, true)}
+                            header={() => playerMenuHeader(p)}
+                          >
+                            <PlayerStatusCard
+                              className={`cursor-pointer ${selected?.name === p.name ? "border-brand bg-success-soft" : ""}`}
+                              username={p.name}
+                              pfp={head(p.uuid)}
+                              status={st}
+                              timeValue={
+                                st === "online"
+                                  ? p.onlineSince
+                                    ? formatDuration(now - p.onlineSince)
+                                    : "online"
+                                  : st === "banned"
+                                    ? // reads "Banned 5m ago · reason" or "Banned by Server · reason"
+                                      p.bannedAt
+                                      ? timeAgo(p.bannedAt, now)
+                                      : p.bannedBy
+                                        ? `by ${p.bannedBy}`
+                                        : undefined
+                                    : p.lastSeen
+                                      ? `last seen ${timeAgo(p.lastSeen, now)}`
+                                      : p.whitelisted
+                                        ? "whitelisted"
+                                        : "offline"
+                              }
+                              reason={st === "banned" ? p.banReason ?? "" : ""}
+                              isOperator={p.op === true}
+                              onClick={() => setSelectedName(p.name)}
+                            />
+                          </ContextMenu>
                         );
                       })
                     ) : (
@@ -320,9 +511,13 @@ function Players({ onNavigate }: PageProps) {
                     )}
                   </div>
                 </aside>
-                <div className="flex grow shrink-0 basis-0 flex-col items-start gap-6 border-l border-solid border-[#1f242b] pl-6 mobile:border-none mobile:px-0 mobile:py-0">
+                <div className="flex grow shrink-0 basis-0 flex-col items-start border-l border-solid border-stroke pl-6 mobile:border-none mobile:px-0 mobile:py-0">
                   {selected ? (
-                    <>
+                    <ContextMenu
+                      items={() => playerMenuItems(selected, false)}
+                      header={() => playerMenuHeader(selected)}
+                    >
+                      <div className="flex w-full flex-col items-start gap-6">
                       <PlayerProfileHeader
                         image={head(selected.uuid)}
                         username={selected.name}
@@ -355,10 +550,16 @@ function Players({ onNavigate }: PageProps) {
                             icon={<RoundLogOut />}
                             text="Kick"
                             color="gray-warning"
-                            disabled={!running || !selected.online}
-                            title={selected.online ? undefined : "Only online players can be kicked"}
+                            disabled={!canModerate || !running || !selected.online}
+                            title={
+                              !canModerate
+                                ? "Your role needs the Send commands permission"
+                                : selected.online
+                                  ? undefined
+                                  : "Only online players can be kicked"
+                            }
                             onClick={() => {
-                              if (running && selected.online) kick(selected);
+                              if (canModerate && running && selected.online) kick(selected);
                             }}
                           />
                           {selected.banned ? (
@@ -367,8 +568,11 @@ function Players({ onNavigate }: PageProps) {
                               icon={<Hammer />}
                               text="Unban"
                               color="gray-success"
-                              disabled={!running}
-                              onClick={() => void unban(selected)}
+                              disabled={!canModerate || !running}
+                              title={canModerate ? undefined : "Your role needs the Send commands permission"}
+                              onClick={() => {
+                                if (canModerate) void unban(selected);
+                              }}
                             />
                           ) : (
                             <PrimaryButton
@@ -376,8 +580,11 @@ function Players({ onNavigate }: PageProps) {
                               icon={<Hammer />}
                               text="Ban"
                               color="red"
-                              disabled={!running}
-                              onClick={() => ban(selected)}
+                              disabled={!canModerate || !running}
+                              title={canModerate ? undefined : "Your role needs the Send commands permission"}
+                              onClick={() => {
+                                if (canModerate) ban(selected);
+                              }}
                             />
                           )}
                           <div className="flex grow shrink-0 basis-0 items-center justify-end gap-2 mobile:justify-start">
@@ -393,8 +600,10 @@ function Players({ onNavigate }: PageProps) {
                           control={
                             <Switch
                               checked={selected.op === true}
-                              disabled={!running}
-                              onCheckedChange={(on: boolean) => void setOperator(selected, on)}
+                              disabled={!canModerate || !running}
+                              onCheckedChange={(on: boolean) => {
+                                if (canModerate) void setOperator(selected, on);
+                              }}
                             />
                           }
                           divider={true}
@@ -405,11 +614,9 @@ function Players({ onNavigate }: PageProps) {
                           control={
                             <Switch
                               checked={selected.whitelisted === true}
-                              disabled={!running}
+                              disabled={!canModerate || !running}
                               onCheckedChange={(on: boolean) => {
-                                setWhitelisted(selected.name, on)
-                                  .then(() => notify.success(on ? `Whitelisted ${selected.name}` : `Removed ${selected.name} from the whitelist`))
-                                  .catch((err) => notify.error("Couldn't change the whitelist", errorMessage(err)));
+                                if (canModerate) void toggleWhitelisted(selected.name, on);
                               }}
                             />
                           }
@@ -431,7 +638,7 @@ function Players({ onNavigate }: PageProps) {
                           activity.map((item, index) => (
                             <div
                               key={item.id}
-                              className={`flex w-full items-center gap-3 px-5 py-3 ${index < activity.length - 1 ? "border-b border-solid border-[#1f242b]" : ""}`}
+                              className={`flex w-full items-center gap-3 px-5 py-3 ${index < activity.length - 1 ? "border-b border-solid border-stroke" : ""}`}
                             >
                               <div className={`flex h-2 w-2 flex-none items-start rounded-[9999px] ${activityDot[item.kind]}`} />
                               <span className="grow shrink-0 basis-0 font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#e5e7eb]">
@@ -472,7 +679,8 @@ function Players({ onNavigate }: PageProps) {
                           control={<PrimaryButton icon={<RoundDelete />} text="Delete data" color="red" disabled={true} />}
                         />
                       </SectionCard>
-                    </>
+                      </div>
+                    </ContextMenu>
                   ) : (
                     <EmptyState
                       variant="disconnected"
@@ -492,11 +700,21 @@ function Players({ onNavigate }: PageProps) {
         onClose={() => setWhitelistOpen(false)}
         onAdd={async (name) => {
           await setWhitelisted(name, true);
-          notify.success(`Whitelisted ${name}`, "They can join while the whitelist is on.");
+          notify.success({
+            title: `Whitelisted ${name}`,
+            description: "They can join while the whitelist is on.",
+            actions: [
+              {
+                label: "Undo",
+                icon: <RoundArrowBack />,
+                color: "gray",
+                onClick: () => toggleWhitelisted(name, false),
+              },
+            ],
+          });
           setSelectedName(name);
         }}
       />
-      {prompt}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { BackupListing } from "@/ui/components/BackupListing";
-import { Badge } from "@/ui/components/Badge";
+import PlusBadge from "@/ui/components/PlusBadge";
+import PlusSparkle from "@/ui/icons/PlusSparkle";
 import { PageShell } from "@/ui/components/PageShell";
 import { PrimaryButton } from "@/ui/components/PrimaryButton";
 import { SectionCard } from "@/ui/components/SectionCard";
@@ -22,7 +23,7 @@ function Backups({ onNavigate }: PageProps) {
   const { server } = useSelectedServer();
 
   return (
-    <div className="flex w-full flex-col items-start bg-[#0b0d10] min-h-full">
+    <div className="flex w-full flex-col items-start bg-app min-h-full">
       <PageShell
         header={<ConnectedHeader />}
         tabs={<TabBar selected="backups" onNavigate={onNavigate} />}
@@ -32,7 +33,7 @@ function Backups({ onNavigate }: PageProps) {
           <>
             <PrimaryButton
               icon={<RoundSave />}
-              text="Back up now"
+              text="Backup"
               color="gray"
               disabled={true}
               title="Needs an Agent update"
@@ -65,7 +66,11 @@ function Backups({ onNavigate }: PageProps) {
         <SectionCard
           title="Smart backups"
           description="Smart backups skip unchanged chunks, so they're smaller and faster."
-          headerAction={<Badge label="Plus" variant="plus" />}
+          headerAction={
+            <PlusBadge icon={<PlusSparkle />}>
+              Smart
+            </PlusBadge>
+          }
           variant="plus"
         >
           <div className="flex w-full flex-col items-start gap-3 px-5 py-4 mobile:px-4">
@@ -77,8 +82,8 @@ function Backups({ onNavigate }: PageProps) {
                 9 left this month
               </span>
             </div>
-            <div className="flex h-2 w-full flex-none items-start overflow-hidden rounded-[9999px] bg-[#2a1f3d]">
-              <div className="flex items-start self-stretch rounded-[9999px] bg-[#a855f7] w-[10%]" />
+            <div className="flex h-2 w-full flex-none items-start overflow-hidden rounded-[9999px] bg-purple-muted">
+              <div className="flex items-start self-stretch rounded-[9999px] bg-purple w-[10%]" />
             </div>
           </div>
         </SectionCard>
@@ -124,7 +129,7 @@ function Backups({ onNavigate }: PageProps) {
             }
             divider={true}
           />
-          <div className="w-full items-start gap-4 border-b border-solid border-[#1f242b] px-5 py-5 grid grid-cols-2 mobile:px-4 mobile:grid mobile:grid-cols-1">
+          <div className="w-full items-start gap-4 border-b border-solid border-stroke px-5 py-5 grid grid-cols-2 mobile:px-4 mobile:grid mobile:grid-cols-1">
             <SelectField
               label="Frequency"
               placeholder="Every 6 hours"

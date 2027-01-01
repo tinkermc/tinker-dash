@@ -27,7 +27,7 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(function Item(
     >
       <div
         className={SubframeUtils.twClassNames(
-          "group/b226881b flex h-9 w-full cursor-pointer items-center gap-2 rounded-[6px] px-3 hover:bg-[#1a1e23] active:bg-[#232830] data-[highlighted]:bg-[#1a1e23]",
+          "group/b226881b flex h-9 w-full cursor-pointer items-center gap-2 rounded-[6px] px-3 hover:bg-hover active:bg-skeleton data-[highlighted]:bg-hover",
           className
         )}
         ref={ref}
@@ -98,7 +98,7 @@ const Content = React.forwardRef<HTMLDivElement, ContentProps>(function Content(
     <SubframeCore.Select.Content asChild={true} {...otherProps}>
       <div
         className={SubframeUtils.twClassNames(
-          "z-70 flex w-full flex-col items-start overflow-hidden rounded-[8px] border border-solid border-[#2a3038] bg-[#12151a] px-1 py-1 shadow-[0px_16px_40px_-4px_#000000b3]",
+          "z-70 flex w-full flex-col items-start overflow-hidden rounded-[8px] border border-solid border-stroke-strong bg-panel px-1 py-1 shadow-[0px_16px_40px_-4px_#000000b3]",
           className
         )}
         ref={ref}
@@ -253,9 +253,9 @@ const SelectFieldRoot = React.forwardRef<HTMLDivElement, SelectFieldRootProps>(
           ) : null}
           <div
             className={SubframeUtils.twClassNames(
-              "flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-3 hover:border-[#3a414b] group-focus-within/97cc5612:border-[#22c55e]",
+              "flex h-10 w-full flex-none items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-app px-3 hover:border-stroke-hover group-focus-within/97cc5612:border-brand",
               {
-                "border border-solid border-[#ef4444] hover:border-[#ef4444]":
+                "border border-solid border-danger hover:border-danger":
                   state === "error",
               }
             )}

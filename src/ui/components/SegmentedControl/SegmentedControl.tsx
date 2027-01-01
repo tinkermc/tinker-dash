@@ -30,10 +30,10 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(function Item(
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/5a9dff2d flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-3 group/segitem hover:bg-[#1a1e23]",
+        "group/5a9dff2d flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[6px] px-3 group/segitem hover:bg-hover",
         {
           "cursor-not-allowed opacity-40 hover:bg-transparent": disabled,
-          "bg-[#232830] shadow-[0px_1px_2px_0px_#00000066] hover:bg-[#232830]":
+          "bg-skeleton shadow-[0px_1px_2px_0px_#00000066] hover:bg-skeleton":
             selected,
         },
         className
@@ -81,7 +81,7 @@ const SegmentedControlRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex items-center rounded-[8px] border border-solid border-[#2a3038] bg-[#0b0d10] px-0.5 py-0.5",
+        "flex items-center rounded-[8px] border border-solid border-stroke-strong bg-app px-0.5 py-0.5",
         className
       )}
       ref={ref}

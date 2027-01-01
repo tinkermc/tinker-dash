@@ -35,15 +35,15 @@ const BannerRoot = React.forwardRef<HTMLDivElement, BannerRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/d8eeea63 flex w-full items-center gap-3 rounded-[8px] border border-solid border-[#3b9eff66] bg-[#0b2340] px-3 py-2",
+          "group/d8eeea63 flex w-full items-center gap-3 rounded-[8px] border border-solid border-info/40 bg-info-soft px-3 py-2",
           {
-            "border border-solid border-[#ef444440] bg-[#1c1214]":
+            "border border-solid border-danger/25 bg-danger-well":
               variant === "locked",
-            "border border-solid border-[#ef444466] bg-[#2a1215]":
+            "border border-solid border-danger/40 bg-danger-soft":
               variant === "error",
-            "border border-solid border-[#f59e0b66] bg-[#2a1f0a]":
+            "border border-solid border-warning/40 bg-warning-soft":
               variant === "warning",
-            "border border-solid border-[#22c55e66] bg-[#0f2418]":
+            "border border-solid border-brand/40 bg-success-soft":
               variant === "success",
           },
           className

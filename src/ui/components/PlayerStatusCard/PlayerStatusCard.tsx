@@ -41,12 +41,12 @@ const PlayerStatusCardRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/bf58306d flex w-full items-center gap-3 rounded-[8px] border border-solid border-[#22c55e80] bg-[#1a1e23] px-3 py-2",
+        "group/bf58306d flex w-full items-center gap-3 rounded-[8px] border border-solid border-brand/50 bg-hover px-3 py-2",
         {
-          "border border-solid border-[#ef444480]": status === "banned",
-          "border border-solid border-[#ff7b0080]": status === "timed-out",
+          "border border-solid border-danger/50": status === "banned",
+          "border border-solid border-orange/50": status === "timed-out",
           "border-none": status === "offline",
-          "border border-solid border-[#f7b90080]": status === "afk",
+          "border border-solid border-warning-bright/50": status === "afk",
         },
         className
       )}
@@ -70,7 +70,7 @@ const PlayerStatusCardRoot = React.forwardRef<
             flex: status === "banned",
           })}
         >
-          <div className="flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#ef4444]" />
+          <div className="flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-danger" />
           <div className="flex items-center gap-1">
             <Hammer className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#ef4444]" />
             <div
@@ -103,7 +103,7 @@ const PlayerStatusCardRoot = React.forwardRef<
           })}
         >
           <div className="hidden items-center gap-1.5">
-            <div className="flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#f7b900]" />
+            <div className="flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-warning-bright" />
             <div className="hidden items-center">
               <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#f7b900]">
                 AFK ·{" "}
@@ -115,12 +115,12 @@ const PlayerStatusCardRoot = React.forwardRef<
           </div>
           <div
             className={SubframeUtils.twClassNames(
-              "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#22c55e]",
+              "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-brand",
               {
-                "bg-[#ef4444]": status === "banned",
-                "bg-[#ff7b00]": status === "timed-out",
-                "bg-[#aeb4bd]": status === "offline",
-                "bg-[#f7b900]": status === "afk",
+                "bg-danger": status === "banned",
+                "bg-orange": status === "timed-out",
+                "bg-gray-soft": status === "offline",
+                "bg-warning-bright": status === "afk",
               }
             )}
           />
@@ -164,7 +164,7 @@ const PlayerStatusCardRoot = React.forwardRef<
             flex: status === "timed-out",
           })}
         >
-          <div className="flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-[#ff7b00]" />
+          <div className="flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-orange" />
           <div className="flex items-center">
             {status === "timed-out" ? (
               <RoundHourglassTop className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#ff7b00]" />
@@ -200,7 +200,7 @@ const PlayerStatusCardRoot = React.forwardRef<
       </div>
       <div
         className={SubframeUtils.twClassNames(
-          "hidden items-center gap-0.5 rounded-[9999px] border border-solid border-[#4b5563] bg-[#232830] pl-1 pr-2",
+          "hidden items-center gap-0.5 rounded-[9999px] border border-solid border-stroke-muted bg-skeleton pl-1 pr-2",
           { flex: isOperator }
         )}
       >

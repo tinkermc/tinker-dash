@@ -22,13 +22,13 @@ const OnlineCountRoot = React.forwardRef<HTMLDivElement, OnlineCountRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "flex h-10 items-center gap-2 rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] px-3",
+          "flex h-10 items-center gap-2 rounded-[8px] border border-solid border-stroke-strong bg-hover px-3",
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <div className="flex h-2 w-2 flex-none items-start rounded-[9999px] bg-[#22c55e]" />
+        <div className="flex h-2 w-2 flex-none items-start rounded-[9999px] bg-brand" />
         <span className="font-['Inter'] text-[13px] font-[400] leading-[20px] text-[#aeb4bd]">
           Online
         </span>

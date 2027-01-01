@@ -20,7 +20,7 @@ const UserBadgeRoot = React.forwardRef<HTMLDivElement, UserBadgeRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "flex items-center gap-2 rounded-[10px] border border-solid border-[#22c55e] px-3 py-1.5 shadow-[0px_0px_32px_0px_#239f5040] bg-gradient-to-b from-[#22C55E] to-[#239F50]",
+          "flex items-center gap-2 rounded-[10px] border border-solid border-brand px-3 py-1.5 shadow-[0px_0px_32px_0px_#239f5040] bg-gradient-to-b from-[#22C55E] to-[#239F50]",
           className
         )}
         ref={ref}

@@ -34,7 +34,7 @@ const StatCardRoot = React.forwardRef<HTMLDivElement, StatCardRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/ea733f80 flex h-full flex-col items-start gap-0.5 rounded-[8px] border border-solid border-[#232830] bg-[#0f1216] px-3 py-2",
+          "group/ea733f80 flex h-full flex-col items-start gap-0.5 rounded-[8px] border border-solid border-stroke bg-stat px-3 py-2",
           className
         )}
         ref={ref}
@@ -65,7 +65,7 @@ const StatCardRoot = React.forwardRef<HTMLDivElement, StatCardRootProps>(
           ) : null}
           <div
             className={SubframeUtils.twClassNames(
-              "hidden h-6 w-6 flex-none items-center justify-center rounded-[6px] border border-solid border-[#2a3038] bg-[#1a1e23] hover:border-[#3a414b]",
+              "hidden h-6 w-6 flex-none items-center justify-center rounded-[6px] border border-solid border-stroke-strong bg-hover hover:border-stroke-hover",
               { flex: showCopyButton }
             )}
           >

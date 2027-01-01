@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { isTauri } from '@tauri-apps/api/core';
 import { check, Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { queueWhatsNew } from '../lib/whatsNew';
 
 export function useAppUpdater() {
   const [update, setUpdate] = useState<Update | null>(null);
@@ -11,6 +13,7 @@ export function useAppUpdater() {
 
   // 1. Check for updates on startup
   useEffect(() => {
+    if (!isTauri()) return;
     async function checkForUpdates() {
       try {
         const availableUpdate = await check();
@@ -32,11 +35,12 @@ export function useAppUpdater() {
 
   // 2. Intercept window close if "Update when I close" was chosen
   useEffect(() => {
-    if (!installOnClose || !update) return;
+    if (!isTauri() || !installOnClose || !update) return;
 
     const unlistenPromise = getCurrentWindow().onCloseRequested(async (event) => {
       // Prevent immediate close so the installer can launch cleanly
       event.preventDefault();
+      queueWhatsNew(update.version, update.body);
       try {
         await update.install();
       } catch (err) {
@@ -53,8 +57,9 @@ export function useAppUpdater() {
 
   // Option 1: Update Now
   const handleUpdateNow = async () => {
-    if (!update) return;
+    if (!isTauri() || !update) return;
     setIsDownloading(true);
+    queueWhatsNew(update.version, update.body);
     try {
       await update.downloadAndInstall();
       await relaunch();
@@ -66,7 +71,7 @@ export function useAppUpdater() {
 
   // Option 2: Update When I Close
   const handleUpdateOnClose = async () => {
-    if (!update) return;
+    if (!isTauri() || !update) return;
     setShowModal(false);
     setIsDownloading(true);
     try {

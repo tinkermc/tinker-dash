@@ -1,29 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
 export interface DirectionAwareTabItem {
   id: string | number;
   label: ReactNode;
   content: ReactNode;
 }
-
-const slideVariants = {
-  enter: (direction: number) => ({
-    x: direction === 0 ? 0 : direction > 0 ? "100%" : "-100%",
-    opacity: 0,
-    filter: "blur(4px)",
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    filter: "none",
-  },
-  exit: (direction: number) => ({
-    x: direction === 0 ? 0 : direction > 0 ? "-100%" : "100%",
-    opacity: 0,
-    filter: "blur(4px)",
-  }),
-};
 
 /**
  * Measures an element's height via ResizeObserver so containers can smoothly
@@ -153,7 +135,7 @@ export function DirectionAwareTabs({
     <div className={`flex w-full flex-col gap-3 ${className}`}>
       <div
         role="tablist"
-        className={`relative flex w-fit items-center gap-1 rounded-xl border border-solid border-[#1f242b] bg-[#12151a] p-1 ${tabListClassName}`}
+        className={`relative flex w-fit items-center gap-1 rounded-xl border border-solid border-stroke bg-panel p-1 ${tabListClassName}`}
       >
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab?.id;
@@ -172,7 +154,7 @@ export function DirectionAwareTabs({
                 <motion.span
                   layoutId="direction-aware-tab-pill"
                   transition={{ type: "spring", bounce: 0.18, duration: 0.35 }}
-                  className="absolute inset-0 -z-10 rounded-lg bg-[#22c55e] shadow-sm"
+                  className="absolute inset-0 -z-10 rounded-lg bg-brand shadow-sm"
                 />
               ) : null}
               {tab.label}

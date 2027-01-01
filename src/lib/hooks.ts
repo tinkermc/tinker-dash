@@ -2,7 +2,7 @@
 // cleanup, so pages only have to show the data.
 import { useCallback, useEffect, useState } from "react";
 import type { WatchHostStatsResponse } from "../gen/tinker/v1/agent_pb";
-import type { Server } from "../gen/tinker/v1/server_pb";
+import type { Server, ServerStats } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "./AgentContext";
 import { errorMessage } from "./agent";
 import { useServerConsole } from "./ConsoleContext";
@@ -52,27 +52,103 @@ export function useServers() {
   return { servers, error, refresh };
 }
 
-// Live CPU and RAM of the server PC, updated every second.
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// Live CPU, RAM, disk and uptime of the server PC, updated every second.
 export function useHostStats() {
-  const { clients } = useAgent();
+  const { clients, status, can } = useAgent();
   const [stats, setStats] = useState<WatchHostStatsResponse | null>(null);
+  const allowed = can("host.stats.view");
+  const online = clients !== null && status === "connected";
 
   useEffect(() => {
-    if (!clients) return;
+    setStats(null);
+    if (!clients || !online || !allowed) return;
+    let cancelled = false;
     const stop = new AbortController();
     (async () => {
-      try {
-        for await (const s of clients.agent.watchHostStats({}, { signal: stop.signal })) {
-          setStats(s);
+      while (!cancelled) {
+        try {
+          for await (const s of clients.agent.watchHostStats({}, { signal: stop.signal })) {
+            if (cancelled) return;
+            setStats(s);
+          }
+        } catch {
+          // stream ended: page closed, permission changed, or Agent went away
         }
-      } catch {
-        // stream ended: page closed or Agent went away
+        if (cancelled) return;
+        await sleep(3000);
       }
     })();
-    return () => stop.abort(); // stop streaming when the page closes
-  }, [clients]);
+    return () => {
+      cancelled = true;
+      stop.abort();
+    };
+  }, [clients, online, allowed]);
 
   return stats;
+}
+
+// Live per-server process stats (CPU, memory, storage and disk). Streams while
+// the server is selected and the user has the View server stats permission.
+export function useServerStats(serverId: string | null) {
+  const { clients, status, can } = useAgent();
+  const [stats, setStats] = useState<ServerStats | null>(null);
+  const allowed = can("servers.stats.view");
+  const online = clients !== null && status === "connected";
+
+  useEffect(() => {
+    setStats(null);
+    if (!clients || !online || !allowed || !serverId) return;
+    let cancelled = false;
+    const stop = new AbortController();
+    let hasStats = false;
+    // Fetch one quick snapshot while the live stream warms up its CPU sample.
+    void clients.servers
+      .getServerStats({ serverId })
+      .then((res) => {
+        if (cancelled || hasStats || !res.stats) return;
+        hasStats = true;
+        setStats(res.stats);
+      })
+      .catch(() => {
+        // the live stream handles errors and retries
+      });
+    (async () => {
+      while (!cancelled) {
+        try {
+          for await (const msg of clients.servers.watchServerStats(
+            { serverId, intervalMs: 1000 },
+            { signal: stop.signal },
+          )) {
+            if (cancelled) return;
+            if (msg.stats) {
+              hasStats = true;
+              setStats(msg.stats);
+            }
+          }
+        } catch {
+          // stream ended: page closed, server switched, or Agent went away
+        }
+        if (cancelled) return;
+        await sleep(3000);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      stop.abort();
+    };
+  }, [clients, online, allowed, serverId]);
+
+  const rescanStorage = useCallback(async () => {
+    if (!clients || !serverId) throw new Error("No server selected.");
+    if (!can("servers.storage.rewalk")) throw new Error("Your role needs the Rescan storage permission.");
+    const res = await clients.servers.rewalkServerStorage({ serverId });
+    setStats((old) => (old ? { ...old, storageUsedBytes: res.storageUsedBytes } : old));
+    return res.storageUsedBytes;
+  }, [clients, serverId, can]);
+
+  return { stats, rescanStorage };
 }
 
 // Live console lines for one server (keeps the last 1000).

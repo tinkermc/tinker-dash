@@ -15,9 +15,9 @@ import RoundWifi from "@/ui/icons/RoundWifi";
 import { useAgent } from "../lib/AgentContext";
 import { useUi } from "../lib/UiContext";
 
-// Shows `children` only when connected and a server is selected.
-export function ServerGate({ children }: { children: ReactNode }) {
-  const { clients, status, servers, serversLoaded, selectedServer } = useAgent();
+// Shows `children` only when connected, allowed, and a server is selected.
+export function ServerGate({ children, permission = "servers.view" }: { children: ReactNode; permission?: string }) {
+  const { clients, status, servers, serversLoaded, selectedServer, can } = useAgent();
   const { navigate, openCreateServer, openImportServer } = useUi();
 
   if (!clients) {
@@ -28,6 +28,16 @@ export function ServerGate({ children }: { children: ReactNode }) {
         title={status === "connecting" ? "Connecting to your Agent…" : "Not connected"}
         description="Connect to the Tinker Agent on your server PC to use this tab."
         actions={<PrimaryButton icon={<RoundLogIn />} text="Go to Connection" onClick={() => navigate("Connection")} />}
+      />
+    );
+  }
+  if (!can("servers.view") || !can(permission)) {
+    return (
+      <EmptyState
+        variant="error"
+        icon={<RoundLock />}
+        title="No access to this tab"
+        description="Your role doesn't include the permission needed for this tab. Ask an administrator if you need access."
       />
     );
   }
@@ -53,8 +63,12 @@ export function ServerGate({ children }: { children: ReactNode }) {
         description="Create a new Minecraft server, or import one from Crafty Controller or any folder on the server PC."
         actions={
           <>
-            <PrimaryButton icon={<RoundAdd />} text="Create server" onClick={openCreateServer} />
-            <PrimaryButton icon={<RoundUpload />} text="Import server" color="gray" onClick={openImportServer} />
+            {can("servers.create") ? (
+              <PrimaryButton icon={<RoundAdd />} text="Create server" onClick={openCreateServer} />
+            ) : null}
+            {can("servers.import") ? (
+              <PrimaryButton icon={<RoundUpload />} text="Import server" color="gray" onClick={openImportServer} />
+            ) : null}
           </>
         }
       />

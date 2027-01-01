@@ -43,14 +43,14 @@ const BackupListingRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/ccd4061c flex w-full items-center gap-3 rounded-[8px] border border-solid border-[#1f242b] bg-[#12151a] px-4 py-3",
-        { "border-2 border-solid border-[#a855f7]": backupType === "smart" },
+        "group/ccd4061c flex w-full items-center gap-3 rounded-[8px] border border-solid border-stroke bg-panel px-4 py-3",
+        { "border-2 border-solid border-purple": backupType === "smart" },
         className
       )}
       ref={ref}
       {...otherProps}
     >
-      <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23]">
+      <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-hover">
         <svg
           className="font-['Inter'] text-[18px] font-[400] leading-[27px] text-[#c4c9d1]"
           width="1em"
@@ -94,7 +94,7 @@ const BackupListingRoot = React.forwardRef<
           </div>
           <div
             className={SubframeUtils.twClassNames(
-              "hidden items-center rounded-[9999px] border border-solid border-[#22c55e80] bg-[#0f2418] px-2 py-0.5",
+              "hidden items-center rounded-[9999px] border border-solid border-brand/50 bg-success-soft px-2 py-0.5",
               { flex: isLatest }
             )}
           >
@@ -152,19 +152,19 @@ const BackupListingRoot = React.forwardRef<
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <div className="flex items-center justify-center gap-1 rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] px-1 py-1 hover:border-[#3a414b]">
+        <div className="flex items-center justify-center gap-1 rounded-[8px] border border-solid border-stroke-strong bg-hover px-1 py-1 hover:border-stroke-hover">
           <RoundFolderCopy className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#aeb4bd]" />
         </div>
-        <div className="flex items-center justify-center gap-1 self-stretch rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] px-3 py-1 hover:border-[#3a414b]">
+        <div className="flex items-center justify-center gap-1 self-stretch rounded-[8px] border border-solid border-stroke-strong bg-hover px-3 py-1 hover:border-stroke-hover">
           <RoundRefresh className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#aeb4bd]" />
           <span className="font-['Inter'] text-[14px] font-[400] leading-[20px] text-[#aeb4bd]">
             Restore
           </span>
         </div>
-        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] text-[#aeb4bd] hover:border-[#3a414b] hover:text-[#ffffff]">
+        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-hover text-[#aeb4bd] hover:border-stroke-hover hover:text-[#ffffff]">
           <RoundDownload className="font-['Inter'] text-[16px] font-[400] leading-[20px] text-[#aeb4bd]" />
         </div>
-        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-[#2a3038] bg-[#1a1e23] text-[#aeb4bd] hover:border-[#ef4444] hover:bg-[#2a1215] hover:text-[#ef4444]">
+        <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[8px] border border-solid border-stroke-strong bg-hover text-[#aeb4bd] hover:border-danger hover:bg-danger-soft hover:text-[#ef4444]">
           <svg
             className="font-['Inter'] text-[16px] font-[400] leading-[24px] text-[#aeb4bd]"
             width="1em"

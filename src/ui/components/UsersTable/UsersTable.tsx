@@ -27,13 +27,13 @@ const UsersTableRoot = React.forwardRef<HTMLDivElement, UsersTableRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-[#1f242b]",
+          "flex w-full flex-col items-start overflow-hidden rounded-xl border border-solid border-stroke",
           className
         )}
         ref={ref}
         {...otherProps}
       >
-        <div className="flex w-full items-center gap-3 border-b border-solid border-[#1f242b] bg-[#111418] px-4 py-2">
+        <div className="flex w-full items-center gap-3 border-b border-solid border-stroke bg-card px-4 py-2">
           <span className="grow shrink-0 basis-0 font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#9ca3af]">
             User
           </span>
@@ -70,7 +70,7 @@ const UsersTableRoot = React.forwardRef<HTMLDivElement, UsersTableRootProps>(
           connectedText="Connected"
           role={
             <div className="flex items-start">
-              <div className="flex items-center gap-0.5 rounded-[9999px] border border-solid border-[#4b5563] bg-[#232830] pl-1 pr-2">
+              <div className="flex items-center gap-0.5 rounded-[9999px] border border-solid border-stroke-muted bg-skeleton pl-1 pr-2">
                 <RoundStarFilled className="font-['Inter'] text-[12px] font-[400] leading-[18px] text-[#ffffff]" />
                 <span className="font-['Inter'] text-[11px] font-[600] leading-[18px] text-[#ffffff]">
                   Role

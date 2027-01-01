@@ -33,12 +33,12 @@ function OnboardingAllSet({
   onNavigateTab: (tab: TabId) => void;
 }) {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0b0d10] px-6 py-12 min-h-full mobile:px-4">
-      <section className="flex w-full max-w-[720px] flex-col items-start gap-8 rounded-3xl border border-solid border-[#1f242b] bg-[#111418] px-10 py-10 mobile:gap-6 mobile:px-5 mobile:py-8">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-app px-6 py-12 min-h-full mobile:px-4">
+      <section className="flex w-full max-w-[720px] flex-col items-start gap-8 rounded-3xl border border-solid border-stroke bg-card px-10 py-10 mobile:gap-6 mobile:px-5 mobile:py-8">
         <div className="flex w-full items-center gap-2">
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#22c55e]" />
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#22c55e]" />
-          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-[#22c55e]" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-brand" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-brand" />
+          <div className="flex h-1 grow shrink-0 basis-0 items-start rounded-[9999px] bg-brand" />
         </div>
         <div className="flex w-full flex-col items-start gap-2">
           <span className="font-['Inter'] text-[12px] font-[600] leading-[16px] text-[#22c55e]">
@@ -52,8 +52,8 @@ function OnboardingAllSet({
             your own pace.
           </span>
         </div>
-        <div className="flex w-full items-center gap-4 rounded-xl border border-solid border-[#0173d4] px-5 py-4 bg-gradient-to-r from-[#0b1d33] to-[#111418] mobile:flex-col mobile:items-start">
-          <div className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] bg-[#0b234080]">
+        <div className="flex w-full items-center gap-4 rounded-xl border border-solid border-stroke-info-deep px-5 py-4 bg-gradient-to-r from-[#0b1d33] to-[#111418] mobile:flex-col mobile:items-start">
+          <div className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] bg-info-soft-translucent">
             <svg
               className="font-['Inter'] text-[22px] font-[400] leading-[24px] text-[#7cbcff]"
               width="1em"
@@ -93,14 +93,14 @@ function OnboardingAllSet({
               Optional · {isConnected ? 1 : 0} of 4 done
             </span>
           </div>
-          <div className="flex w-full flex-col items-start rounded-xl border border-solid border-[#1f242b] bg-[#12151a]">
-            <div className="flex w-full items-center gap-4 border-b border-solid border-[#1f242b] px-5 py-4 mobile:px-4">
+          <div className="flex w-full flex-col items-start rounded-xl border border-solid border-stroke bg-panel">
+            <div className="flex w-full items-center gap-4 border-b border-solid border-stroke px-5 py-4 mobile:px-4">
               {isConnected ? (
-                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] bg-[#0f2418]">
+                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] bg-success-soft">
                   <RoundCheckCircleOutline className="font-['Inter'] text-[20px] font-[400] leading-[20px] text-[#22c55e]" />
                 </div>
               ) : (
-                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-[#2a3038] bg-[#0b0d10]">
+                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-stroke-strong bg-app">
                   <RoundCheckCircleOutline className="font-['Inter'] text-[20px] font-[400] leading-[20px] text-[#7a828e]" />
                 </div>
               )}
@@ -137,8 +137,8 @@ function OnboardingAllSet({
                 />
               ) : null}
             </div>
-            <div className="flex w-full items-center gap-4 border-b border-solid border-[#1f242b] px-5 py-4 mobile:px-4">
-              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-[#2a3038] bg-[#0b0d10]">
+            <div className="flex w-full items-center gap-4 border-b border-solid border-stroke px-5 py-4 mobile:px-4">
+              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-stroke-strong bg-app">
                 <RoundServerX2 className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#86efac]" />
               </div>
               <div className="flex grow shrink-0 basis-0 flex-col items-start gap-0.5">
@@ -158,8 +158,8 @@ function OnboardingAllSet({
                 onClick={onCreateServer}
               />
             </div>
-            <div className="flex w-full items-center gap-4 border-b border-solid border-[#1f242b] px-5 py-4 mobile:px-4">
-              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-[#2a3038] bg-[#0b0d10]">
+            <div className="flex w-full items-center gap-4 border-b border-solid border-stroke px-5 py-4 mobile:px-4">
+              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-stroke-strong bg-app">
                 <svg
                   className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#86efac]"
                   width="1em"
@@ -191,7 +191,7 @@ function OnboardingAllSet({
               />
             </div>
             <div className="flex w-full items-center gap-4 px-5 py-4 mobile:px-4">
-              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-[#2a3038] bg-[#0b0d10]">
+              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[9999px] border border-solid border-stroke-strong bg-app">
                 <svg
                   className="font-['Inter'] text-[18px] font-[400] leading-[20px] text-[#86efac]"
                   width="1em"
@@ -253,7 +253,7 @@ function OnboardingAllSet({
             onClick={() => onNavigateTab("Backups")}
           />
         </div>
-        <div className="flex w-full items-center justify-between border-t border-solid border-[#1f242b] pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
+        <div className="flex w-full items-center justify-between border-t border-solid border-stroke pt-6 gap-3 mobile:gap-3 mobile:flex-col-reverse mobile:items-stretch">
           <span className="font-['Inter'] text-[13px] font-[400] leading-[18px] text-[#7a828e] mobile:text-center">
             You can come back to these steps anytime from Help &amp; Support.
           </span>

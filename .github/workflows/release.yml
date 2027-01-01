@@ -38,8 +38,6 @@ jobs:
         include:
           - platform: 'macos-latest' # Apple Silicon (M1+)
             args: '--target aarch64-apple-darwin'
-          - platform: 'macos-15-intel' # Intel (replaces retired macos-13)
-            args: '--target x86_64-apple-darwin'
           - platform: 'ubuntu-22.04'
             args: ''
           - platform: 'windows-latest'
@@ -52,18 +50,16 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install macOS image deps (if sharp is still in lockfile)
-        if: runner.os == 'macOS'
-        run: brew install vips
-
       - name: Install frontend dependencies
         run: npm ci
+        env:
+          SHARP_IGNORE_GLOBAL_LIBVIPS: "1"
 
       - name: Install Linux dependencies
         if: matrix.platform == 'ubuntu-22.04'

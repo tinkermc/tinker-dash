@@ -509,6 +509,12 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
           </SectionCard>
           <SectionCard title="Security & network" description="How Dash reaches the Agent.">
             <SettingRow
+              title="Allow self-signed certificates"
+              description="Coming soon. The Agent doesn't use HTTPS yet, so there's no certificate to check."
+              control={<Switch checked={false} disabled={true} />}
+              divider={true}
+            />
+            <SettingRow
               title="Connection Tunnel"
               description="Use Tinker outside your home network without Tailscale or port forwarding."
               badge={
@@ -524,7 +530,7 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
               description={
                 agentEnabled === false
                   ? "Turned off on this Agent. An administrator can enable it in the Tinker tab."
-                  : "Show other users' pointers on the selected server. Cursor positions are relayed through the Agent, nothing goes into the cloud."
+                  : "Show other users' pointers on the selected server. Cursor positions are relayed through the Agent."
               }
               control={
                 <Switch

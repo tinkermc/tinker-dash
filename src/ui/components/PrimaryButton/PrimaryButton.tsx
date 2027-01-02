@@ -14,7 +14,7 @@ import PlusBadge from "../PlusBadge";
 export interface PrimaryButtonRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
   includePlusBadge?: boolean;
-  tooltip?: string;
+  tooltip?: React.ReactNode;
   icon?: React.ReactNode;
   text?: React.ReactNode;
   color?:
@@ -53,7 +53,6 @@ const PrimaryButtonRoot = React.forwardRef<
 ) {
   return (
     <div
-      title={tooltip}
       className={SubframeUtils.twClassNames(
         "group/fd8dbcfe flex cursor-pointer items-center justify-center gap-1 rounded-[8px] border border-solid border-brand bg-brand px-3 py-1 transition-all duration-150 hover:bg-brand-hover active:scale-[0.98]",
         {

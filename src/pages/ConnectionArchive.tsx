@@ -473,7 +473,6 @@ function Connection({ onNavigate, settings, onSettingsChange }: ConnectionPagePr
                             <option value={ServerType.VANILLA}>Vanilla</option>
                             <option value={ServerType.PAPER}>Paper</option>
                             <option value={ServerType.FABRIC}>Fabric</option>
-                            <option value={ServerType.NEOFORGE}>NeoForge</option>
                           </select>
                           <input
                             className={`${inputClass} grow`}

@@ -72,25 +72,6 @@ fn save_text_download(
     Ok(path.to_string_lossy().into_owned())
 }
 
-#[tauri::command]
-fn save_bytes_download(
-    app: tauri::AppHandle,
-    file_name: String,
-    content: Vec<u8>,
-) -> Result<String, String> {
-    let dir = app
-        .path()
-        .download_dir()
-        .map_err(|err| format!("Couldn't find the Downloads folder: {err}"))?;
-    fs::create_dir_all(&dir)
-        .map_err(|err| format!("Couldn't open the Downloads folder: {err}"))?;
-
-    let safe_name = sanitize_file_name(&file_name);
-    let path = unique_download_path(&dir, &safe_name);
-    fs::write(&path, content).map_err(|err| format!("Couldn't save {safe_name}: {err}"))?;
-    Ok(path.to_string_lossy().into_owned())
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default()
@@ -98,7 +79,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_http::init())
-        .invoke_handler(tauri::generate_handler![save_text_download, save_bytes_download]);
+        .invoke_handler(tauri::generate_handler![save_text_download]);
 
     #[cfg(desktop)]
     {

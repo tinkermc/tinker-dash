@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tinker/v1/presence.proto.
  */
 export const file_tinker_v1_presence: GenFile = /*@__PURE__*/
-  fileDesc("Chh0aW5rZXIvdjEvcHJlc2VuY2UucHJvdG8SCXRpbmtlci52MSK7AQoGQ3Vyc29yEhEKCWNsaWVudF9pZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRINCgVjb2xvchgDIAEoCRIOCgZtYXN0ZXIYBCABKAgSEQoJc2VydmVyX2lkGAUgASgJEgkKAXgYBiABKAESCQoBeRgHIAEoARIQCghhY3Rpdml0eRgIIAEoCRIVCg11cGRhdGVkX2F0X21zGAkgASgEEgwKBHBhZ2UYCiABKAkSDQoFaW1hZ2UYCyABKAkiOwoTV2F0Y2hDdXJzb3JzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEQoJY2xpZW50X2lkGAIgASgJIksKFFdhdGNoQ3Vyc29yc1Jlc3BvbnNlEiIKB2N1cnNvcnMYASADKAsyES50aW5rZXIudjEuQ3Vyc29yEg8KB2VuYWJsZWQYAiABKAgigAEKE1VwZGF0ZUN1cnNvclJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCRIJCgF4GAMgASgBEgkKAXkYBCABKAESEAoIYWN0aXZpdHkYBSABKAkSDAoEcGFnZRgGIAEoCRINCgVpbWFnZRgHIAEoCSIWChRVcGRhdGVDdXJzb3JSZXNwb25zZTK1AQoPUHJlc2VuY2VTZXJ2aWNlElEKDFdhdGNoQ3Vyc29ycxIeLnRpbmtlci52MS5XYXRjaEN1cnNvcnNSZXF1ZXN0Gh8udGlua2VyLnYxLldhdGNoQ3Vyc29yc1Jlc3BvbnNlMAESTwoMVXBkYXRlQ3Vyc29yEh4udGlua2VyLnYxLlVwZGF0ZUN1cnNvclJlcXVlc3QaHy50aW5rZXIudjEuVXBkYXRlQ3Vyc29yUmVzcG9uc2ViBnByb3RvMw");
+  fileDesc("Chh0aW5rZXIvdjEvcHJlc2VuY2UucHJvdG8SCXRpbmtlci52MSKeAQoGQ3Vyc29yEhEKCWNsaWVudF9pZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRINCgVjb2xvchgDIAEoCRIOCgZtYXN0ZXIYBCABKAgSEQoJc2VydmVyX2lkGAUgASgJEgkKAXgYBiABKAESCQoBeRgHIAEoARIQCghhY3Rpdml0eRgIIAEoCRIVCg11cGRhdGVkX2F0X21zGAkgASgEIjsKE1dhdGNoQ3Vyc29yc1JlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCSJLChRXYXRjaEN1cnNvcnNSZXNwb25zZRIiCgdjdXJzb3JzGAEgAygLMhEudGlua2VyLnYxLkN1cnNvchIPCgdlbmFibGVkGAIgASgIImMKE1VwZGF0ZUN1cnNvclJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCRIJCgF4GAMgASgBEgkKAXkYBCABKAESEAoIYWN0aXZpdHkYBSABKAkiFgoUVXBkYXRlQ3Vyc29yUmVzcG9uc2UytQEKD1ByZXNlbmNlU2VydmljZRJRCgxXYXRjaEN1cnNvcnMSHi50aW5rZXIudjEuV2F0Y2hDdXJzb3JzUmVxdWVzdBofLnRpbmtlci52MS5XYXRjaEN1cnNvcnNSZXNwb25zZTABEk8KDFVwZGF0ZUN1cnNvchIeLnRpbmtlci52MS5VcGRhdGVDdXJzb3JSZXF1ZXN0Gh8udGlua2VyLnYxLlVwZGF0ZUN1cnNvclJlc3BvbnNlYgZwcm90bzM");
 
 /**
  * @generated from message tinker.v1.Cursor
@@ -46,14 +46,14 @@ export type Cursor = Message<"tinker.v1.Cursor"> & {
   serverId: string;
 
   /**
-   * 0..1 across the page content
+   * 0..1 across the Dash viewport
    *
    * @generated from field: double x = 6;
    */
   x: number;
 
   /**
-   * 0..1 down the page content
+   * 0..1 down the Dash viewport
    *
    * @generated from field: double y = 7;
    */
@@ -70,20 +70,6 @@ export type Cursor = Message<"tinker.v1.Cursor"> & {
    * @generated from field: uint64 updated_at_ms = 9;
    */
   updatedAtMs: bigint;
-
-  /**
-   * Dash tab id the user is viewing, e.g. "Files"
-   *
-   * @generated from field: string page = 10;
-   */
-  page: string;
-
-  /**
-   * optional profile picture URL for signed-in users
-   *
-   * @generated from field: string image = 11;
-   */
-  image: string;
 };
 
 /**
@@ -167,16 +153,6 @@ export type UpdateCursorRequest = Message<"tinker.v1.UpdateCursorRequest"> & {
    * @generated from field: string activity = 5;
    */
   activity: string;
-
-  /**
-   * @generated from field: string page = 6;
-   */
-  page: string;
-
-  /**
-   * @generated from field: string image = 7;
-   */
-  image: string;
 };
 
 /**
@@ -202,9 +178,8 @@ export const UpdateCursorResponseSchema: GenMessage<UpdateCursorResponse> = /*@_
 /**
  * Live cursor presence for users viewing the same Minecraft server.
  * Cursor traffic is relayed through the Agent; Dash never connects to
- * another Dash directly. Coordinates are normalized to the current page
- * content (0..1) so they stay anchored to the content while scrolling and
- * still line up across different window sizes.
+ * another Dash directly. Coordinates are normalized to the Dash window
+ * (0..1) so different window sizes still line up.
  *
  * @generated from service tinker.v1.PresenceService
  */

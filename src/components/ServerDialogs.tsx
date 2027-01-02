@@ -31,7 +31,6 @@ const TYPES: Record<string, ServerType> = {
   Vanilla: ServerType.VANILLA,
   Paper: ServerType.PAPER,
   Fabric: ServerType.FABRIC,
-  NeoForge: ServerType.NEOFORGE,
 };
 
 // ---------------------------------------------------------------------------
@@ -150,7 +149,6 @@ export function CreateServerDialog({
           <SelectField.Item value="Vanilla">Vanilla</SelectField.Item>
           <SelectField.Item value="Paper">Paper (plugins)</SelectField.Item>
           <SelectField.Item value="Fabric">Fabric (mods)</SelectField.Item>
-          <SelectField.Item value="NeoForge">NeoForge (mods)</SelectField.Item>
         </SelectField>
         <InputField
           title="Minecraft version"

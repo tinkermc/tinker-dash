@@ -57,7 +57,6 @@ type ModVersionDialogProps = {
     icon_url: string | null;
   } | null;
   minecraftVersion?: string;
-  loader?: string;
   installDisabledReason?: string;
   onInstall: (versionId: string) => Promise<boolean>;
 };
@@ -103,7 +102,6 @@ export function ModVersionDialog({
   onClose,
   project,
   minecraftVersion,
-  loader = "fabric",
   installDisabledReason,
   onInstall,
 }: ModVersionDialogProps) {
@@ -141,7 +139,7 @@ export function ModVersionDialog({
         if (controller.signal.aborted) return;
         setVersions(result);
         const firstCompatible = result.find((version) =>
-          isModrinthVersionCompatible(version, minecraftVersion, loader),
+          isModrinthVersionCompatible(version, minecraftVersion),
         );
         setSelectedId(firstCompatible?.id ?? null);
       })
@@ -154,14 +152,14 @@ export function ModVersionDialog({
       });
 
     return () => controller.abort();
-  }, [open, project?.project_id, minecraftVersion, loader]);
+  }, [open, project?.project_id, minecraftVersion]);
 
   const compatibleVersions = useMemo(() => {
     if (!minecraftVersion) return [];
     return versions.filter((version) =>
-      isModrinthVersionCompatible(version, minecraftVersion, loader),
+      isModrinthVersionCompatible(version, minecraftVersion),
     );
-  }, [versions, minecraftVersion, loader]);
+  }, [versions, minecraftVersion]);
 
   const visibleVersions = useMemo(() => {
     const source = showIncompatible ? versions : compatibleVersions;
@@ -190,7 +188,7 @@ export function ModVersionDialog({
       !next &&
       selectedVersion &&
       minecraftVersion &&
-      !isModrinthVersionCompatible(selectedVersion, minecraftVersion, loader)
+      !isModrinthVersionCompatible(selectedVersion, minecraftVersion)
     ) {
       setSelectedId(compatibleVersions[0]?.id ?? null);
     }
@@ -332,7 +330,7 @@ export function ModVersionDialog({
                     const typeInfo = versionTypeInfo(version.version_type);
                     const compatible =
                       !minecraftVersion ||
-                      isModrinthVersionCompatible(version, minecraftVersion, loader);
+                      isModrinthVersionCompatible(version, minecraftVersion);
                     return (
                       <ContextMenu
                         key={version.id}
@@ -472,7 +470,7 @@ export function ModVersionDialog({
                   </p>
                 ) : (
                   <p className="max-w-[280px] font-['Inter'] text-[13px] leading-[19px] text-[#7a828e]">
-                    No compatible {loader === "neoforge" ? "NeoForge" : "Fabric"} versions were found for this server.
+                    No compatible Fabric versions were found for this server.
                     Try showing incompatible versions.
                   </p>
                 )}

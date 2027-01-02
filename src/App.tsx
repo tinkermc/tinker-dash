@@ -366,10 +366,7 @@ export default function App() {
                 id="app-content"
                 className="flex-1 overflow-y-auto overscroll-contain bg-app no-scrollbar"
               >
-                <div
-                  id="page-content"
-                  className="relative mx-auto flex w-full max-w-[1280px] flex-col items-center px-6 py-8 mobile:px-4 mobile:pt-6"
-                >
+                <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center px-6 py-8 mobile:px-4 mobile:pt-6">
                   <DirectionAwareContent activeKey={tab} direction={tabDirection}>
                     {tab === "Connection" ? (
                       <Connection
@@ -381,7 +378,6 @@ export default function App() {
                       <Page onNavigate={navigate} />
                     ) : null}
                   </DirectionAwareContent>
-                  <LiveCursors />
                 </div>
               </div>
             </SidebarInset>
@@ -412,6 +408,7 @@ export default function App() {
       />
       <ImportServerDialog open={dialog === "import"} onClose={() => setDialog(null)} />
       <ThemeDialog open={showThemes} onClose={() => setShowThemes(false)} />
+      {!showOnboarding && !principal?.mustChangePassword ? <LiveCursors /> : null}
       <Toaster />
       <LinuxWindowControls />
       </UiContext.Provider>

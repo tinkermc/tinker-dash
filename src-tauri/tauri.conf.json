@@ -1,7 +1,7 @@
 {
   "$schema": "https://tauri.app",
   "productName": "Tinker",
-  "version": "0.4.0",
+  "version": "0.3.4",
   "identifier": "com.tinker.tinker-dash",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -50,14 +50,8 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["tinker-dash", "com.tinkermc.dash"]
-      },
-      "mobile": [
-        {
-          "scheme": ["tinker-dash", "com.tinkermc.dash"],
-          "appLink": false
-        }
-      ]
+        "schemes": ["tinker-dash"]
+      }
     },
     "updater": {
       "requireSignedVersion": true,

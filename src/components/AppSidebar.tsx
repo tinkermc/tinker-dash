@@ -27,13 +27,10 @@ import stableIcon from "../assets/icons/resources/transparents/stable.png";
 import betaIcon from "../assets/icons/resources/transparents/beta.png";
 import { useAgent } from "../lib/AgentContext";
 import { ACCOUNT_CAPABILITIES, useAccount } from "../lib/account";
-import { cursorColorHex, cursorInitial, cursorPage } from "../lib/cursor";
-import { usePresence, type RemoteCursor } from "../lib/PresenceContext";
 import { getPlatform } from "../lib/platform";
 import type { TabId } from "../pages/types";
 import { AccountMenu } from "./AccountMenu";
 import { useSelectedServer } from "../lib/hooks";
-import { notify } from "../lib/notify";
 
 type NavItem = {
   id: TabId;
@@ -95,61 +92,6 @@ function useAppBranding() {
   return { icon, releaseChannel, version };
 }
 
-
-function SidebarCursorAvatar({ cursor, pageLabel }: { cursor: RemoteCursor; pageLabel: string }) {
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-  const image = cursor.image && failedImage !== cursor.image ? cursor.image : null;
-  const name = cursor.username || "User";
-  return (
-    <span
-      title={`${name} is on ${pageLabel}`}
-      aria-label={`${name} is on ${pageLabel}`}
-      className="flex h-[18px] w-[18px] flex-none items-center justify-center overflow-hidden rounded-full font-['Inter'] text-[10px] font-[700] leading-none text-white ring-2 ring-header"
-      style={{ backgroundColor: cursorColorHex(cursor.color) }}
-    >
-      {image ? (
-        <img
-          src={image}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
-          onError={() => setFailedImage(image)}
-        />
-      ) : (
-        cursorInitial(name)
-      )}
-    </span>
-  );
-}
-
-function SidebarPagePresence({
-  cursors,
-  page,
-  pageLabel,
-}: {
-  cursors: RemoteCursor[];
-  page: string;
-  pageLabel: string;
-}) {
-  const seen = new Set<string>();
-  const people: RemoteCursor[] = [];
-  for (const cursor of cursors) {
-    if (cursorPage(cursor) !== page) continue;
-    const key = cursor.username.trim().toLowerCase() || cursor.clientId;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    people.push(cursor);
-  }
-  if (people.length === 0) return null;
-  return (
-    <div className="ml-auto flex shrink-0 items-center -space-x-1.5">
-      {people.map((cursor) => (
-        <SidebarCursorAvatar key={cursor.clientId} cursor={cursor} pageLabel={pageLabel} />
-      ))}
-    </div>
-  );
-}
-
 export interface AppSidebarProps {
   activeTab: TabId;
   onNavigate: (tab: TabId) => void;
@@ -157,8 +99,6 @@ export interface AppSidebarProps {
 
 export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
   const { status, can } = useAgent();
-  const { cursors, localEnabled, agentEnabled } = usePresence();
-  const presenceCursors = localEnabled && agentEnabled === true ? cursors : [];
   const visibleServerNav = SERVER_NAV_ITEMS.filter((item) => !item.permission || can(item.permission));
   const account = useAccount();
   const { icon, releaseChannel, version } = useAppBranding();
@@ -217,9 +157,6 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
                     >
                       <Icon className="size-4 shrink-0" />
                       <span className="flex-1 truncate">{item.label}</span>
-                      {item.id !== activeTab ? (
-                        <SidebarPagePresence cursors={presenceCursors} page={item.id} pageLabel={item.label} />
-                      ) : null}
                       {item.id === "Connection" ? (
                         <span
                           className={`size-2 shrink-0 rounded-full group-data-[collapsible=icon]:hidden ${
@@ -243,30 +180,19 @@ export function AppSidebar({ activeTab, onNavigate }: AppSidebarProps) {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {SERVER_NAV_ITEMS.map((item) => {
+              {visibleServerNav.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
-                const isEnabled = visibleServerNav?.some((navItem) => navItem.id === item.id) ?? false
                 return (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       isActive={isActive}
                       tooltip={item.label}
-                      isEnabled={isEnabled}
-                      onClick={() => {
-                        if (isEnabled) {
-                          onNavigate(item.id)
-                        } else {
-                          notify.error("Connect to an agent first", "Editing a server requires you to be selected on a server, and connected to an agent.")
-                        }
-                      }}
+                      onClick={() => onNavigate(item.id)}
                       className="select-none h-9 rounded-lg px-2.5 text-[13px] font-medium text-[#9aa2ae] transition-colors hover:bg-hover hover:text-white data-active:bg-nav-active data-active:text-white"
                     >
                       <Icon className="size-4 shrink-0" />
-                      <span className="flex-1 truncate">{item.label}</span>
-                      {item.id !== activeTab ? (
-                        <SidebarPagePresence cursors={presenceCursors} page={item.id} pageLabel={item.label} />
-                      ) : null}
+                      <span>{item.label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );

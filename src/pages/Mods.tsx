@@ -36,19 +36,17 @@ import Sort from "@/ui/icons/Sort";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ConnectedHeader, serverDetail } from "../components/ConnectedHeader";
 
+import { ServerType } from "../gen/tinker/v1/server_pb";
 import type { Mod } from "../gen/tinker/v1/server_pb";
 import { useAgent } from "../lib/AgentContext";
 import { errorMessage } from "../lib/agent";
-import { copyText, downloadBytes, openExternal, pickFile } from "../lib/external";
+import { copyText, openExternal } from "../lib/external";
 import { useSelectedServer } from "../lib/hooks";
 import { notify } from "../lib/notify";
 import type { PageProps } from "./types";
 import { InstalledModsMenu } from "../components/InstalledModsDialog";
 import { ModVersionDialog } from "../components/ModVersionDialog";
-import {
-  findCompatibleModrinthVersion,
-  modrinthLoaderForServerType,
-} from "../lib/modrinth";
+import { findCompatibleModrinthVersion } from "../lib/modrinth";
 
 type ModrinthSort = "relevance" | "downloads" | "follows" | "updated" | "newest";
 
@@ -222,7 +220,6 @@ function Mods({ onNavigate }: PageProps) {
   const [allModsOpen, setAllModsOpen] = useState(false);
   const [versionDialogProject, setVersionDialogProject] =
     useState<ModrinthProject | null>(null);
-  const [modpackBusy, setModpackBusy] = useState<"export" | "import" | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const searchId = useRef(0);
   const loadMoreController = useRef<AbortController | null>(null);
@@ -235,7 +232,6 @@ function Mods({ onNavigate }: PageProps) {
       : selectedDropdownCategories.length > 1
         ? `More (${selectedDropdownCategories.length})`
         : "More";
-  const modrinthLoader = server ? modrinthLoaderForServerType(server.type) : null;
   const installDisabledReason = !clients
     ? "Connect to the Agent before installing mods."
     : !can("mods.install")
@@ -244,29 +240,11 @@ function Mods({ onNavigate }: PageProps) {
         ? "Select a server before installing mods."
         : running
           ? "Stop the server before installing mods."
-          : !modrinthLoader
-            ? "Installing mods requires a Fabric or NeoForge server."
+          : server.type !== ServerType.FABRIC
+            ? "Installing mods currently requires a Fabric server."
             : !server.version
               ? "The server's Minecraft version is unknown."
               : undefined;
-  const exportDisabledReason = !clients
-    ? "Connect to the Agent before exporting a modpack."
-    : !can("mods.view")
-      ? "Your role needs the View mods permission."
-      : !server
-        ? "Select a server before exporting a modpack."
-        : undefined;
-  const importDisabledReason = !clients
-    ? "Connect to the Agent before importing a modpack."
-    : !can("mods.install")
-      ? "Your role needs the Install mods permission."
-      : !server
-        ? "Select a server before importing a modpack."
-        : running
-          ? "Stop the server before importing a modpack."
-          : !modrinthLoader
-            ? "Importing modpacks requires a Fabric or NeoForge server."
-            : undefined;
 
   function toggleCategory(category: string) {
     setSelectedCategories((current) =>
@@ -297,7 +275,6 @@ function Mods({ onNavigate }: PageProps) {
         (await findCompatibleModrinthVersion(
           project.project_id,
           server.version,
-          modrinthLoader ?? "fabric",
         ));
 
       const result = await clients.servers.installMod({
@@ -321,68 +298,6 @@ function Mods({ onNavigate }: PageProps) {
       return false;
     } finally {
       setInstallingProjectKey(null);
-    }
-  }
-
-  async function exportModpack() {
-    if (!clients || !server || exportDisabledReason || modpackBusy) {
-      if (exportDisabledReason) {
-        notify.error("Couldn't export modpack", exportDisabledReason);
-      }
-      return;
-    }
-    setModpackBusy("export");
-    try {
-      const response = await clients.servers.exportModpack({
-        serverId: server.id,
-      });
-      if (!response.data || response.data.length === 0) {
-        throw new Error("The Agent returned an empty modpack.");
-      }
-      const filename = response.filename || `${server.name}.mrpack`;
-      const path = await downloadBytes(
-        filename,
-        response.data,
-        "application/x-modrinth-modpack+zip",
-      );
-      notify.success(
-        "Exported modpack",
-        path ? `Saved to ${path}` : filename,
-      );
-    } catch (error) {
-      notify.error("Couldn't export modpack", errorMessage(error));
-    } finally {
-      setModpackBusy(null);
-    }
-  }
-
-  async function importModpack() {
-    if (!clients || !server || importDisabledReason || modpackBusy) {
-      if (importDisabledReason) {
-        notify.error("Couldn't import modpack", importDisabledReason);
-      }
-      return;
-    }
-    const picked = await pickFile(".mrpack,application/zip");
-    if (!picked) return;
-    setModpackBusy("import");
-    try {
-      const response = await clients.servers.importModpack({
-        serverId: server.id,
-        data: picked.bytes,
-      });
-      const files = response.filesInstalled;
-      notify.success(
-        response.name ? `Imported ${response.name}` : "Imported modpack",
-        files
-          ? `${files} ${files === 1 ? "file" : "files"} installed.`
-          : undefined,
-      );
-      setModsRefreshKey((key) => key + 1);
-    } catch (error) {
-      notify.error("Couldn't import modpack", errorMessage(error));
-    } finally {
-      setModpackBusy(null);
     }
   }
 
@@ -707,23 +622,19 @@ function Mods({ onNavigate }: PageProps) {
                       <div className="flex w-full items-center gap-2">
                         <PrimaryButton
                           className="h-auto grow shrink-0 basis-0"
-                          tooltip={exportDisabledReason ?? ""}
+                          tooltip=""
                           icon={<RoundUpgrade />}
-                          text={modpackBusy === "export" ? "Exporting…" : "Export .mrpack"}
+                          text="Export .mrpack"
                           color="gray"
                           size="sm"
-                          disabled={Boolean(exportDisabledReason) || modpackBusy !== null}
-                          onClick={() => void exportModpack()}
                         />
                         <PrimaryButton
                           className="h-auto grow shrink-0 basis-0"
-                          tooltip={importDisabledReason ?? ""}
+                          tooltip=""
                           icon={<RoundDownload />}
-                          text={modpackBusy === "import" ? "Importing…" : "Import .mrpack"}
+                          text="Import .mrpack"
                           color="gray"
                           size="sm"
-                          disabled={Boolean(importDisabledReason) || modpackBusy !== null}
-                          onClick={() => void importModpack()}
                         />
                       </div>
                       <PrimaryButton
@@ -982,7 +893,6 @@ function Mods({ onNavigate }: PageProps) {
         onClose={() => setVersionDialogProject(null)}
         project={versionDialogProject}
         minecraftVersion={server?.version}
-        loader={modrinthLoader ?? undefined}
         installDisabledReason={installDisabledReason}
         onInstall={(versionId) => {
           if (!versionDialogProject) return Promise.resolve(false);

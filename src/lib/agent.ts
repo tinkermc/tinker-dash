@@ -145,8 +145,6 @@ export function serverTypeLabel(type: ServerType): string {
       return "Paper";
     case ServerType.FABRIC:
       return "Fabric";
-    case ServerType.NEOFORGE:
-      return "NeoForge";
     default:
       return "Other";
   }

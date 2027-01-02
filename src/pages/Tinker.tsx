@@ -36,7 +36,6 @@ import type { Role, Permission } from "../gen/tinker/v1/roles_pb";
 import type { User } from "../gen/tinker/v1/users_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { PageProps } from "./types";
-import { IconButton } from "@/ui/components/IconButton/IconButton";
 
 type BadgeVariant = "plus" | "green" | "gray" | "red" | "amber" | "blue";
 
@@ -1042,7 +1041,6 @@ function Tinker({ onNavigate }: PageProps) {
                   >
                     <div className="flex w-full items-center gap-3 border-b border-solid border-stroke bg-card px-4 py-2">
                       <span className="min-w-0 grow font-['Inter'] text-[12px] font-[600] text-[#9ca3af]">User</span>
-                      <span className="w-28 flex-none font-['Inter'] text-[12px] font-[600] text-[#9ca3af]">Sessions</span>
                       <span className="w-28 flex-none font-['Inter'] text-[12px] font-[600] text-[#9ca3af]">Last active</span>
                       <span className="w-36 flex-none text-right font-['Inter'] text-[12px] font-[600] text-[#9ca3af]">
                         Actions
@@ -1063,18 +1061,21 @@ function Tinker({ onNavigate }: PageProps) {
                         return (
                           <div
                             key={user.id}
-                            className="flex w-full flex items-center gap-3 border-b border-solid border-stroke px-4 py-3 last:border-b-0 hover:bg-card"
+                            className="flex w-full flex-wrap items-center gap-3 border-b border-solid border-stroke px-4 py-3 last:border-b-0 hover:bg-card"
                           >
-                            <div className="flex min-w-0 grow gap-2">
+                            <div className="flex min-w-0 grow flex-col gap-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-['Inter'] text-[14px] font-[600] text-[#ffffff]">{user.username}</span>
                                 {isSelf ? <Badge label="You" variant="green" /> : null}
                                 {user.disabled ? <Badge label="Disabled" variant="red" /> : null}
                                 {user.mustChangePassword ? <Badge label="Must change password" variant="amber" /> : null}
+                                {user.activeSessions > 0 && !user.disabled ? (
+                                  <Badge label={`${user.activeSessions} session${user.activeSessions === 1 ? "" : "s"}`} variant="green" />
+                                ) : null}
                               </div>
-                              <div className="items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 {userRoles.length === 0 ? (
-                                null
+                                  <span className="font-['Inter'] text-[11px] text-[#7a828e]">No roles</span>
                                 ) : (
                                   userRoles.map((role) => (
                                     <Badge
@@ -1088,33 +1089,28 @@ function Tinker({ onNavigate }: PageProps) {
                               </div>
                             </div>
                             <span className="w-28 flex-none font-['Inter'] text-[12px] text-[#7a828e]">
-                              {user.activeSessions ? (user.activeSessions + (user.activeSessions === 1 ? " session" : " sessions")) : "Never"}
-                            </span>
-                            <span className="w-28 flex-none font-['Inter'] text-[12px] text-[#7a828e]">
                               {user.lastLoginAt ? formatDate(user.lastLoginAt) : "Never"}
                             </span>
                             <div className="flex w-36 flex-none flex-wrap items-center justify-end gap-1.5">
                               {canManageUsers ? (
-                                <IconButton
-                                  color="gray"
-                                  icon={<RoundModeEditOutline></RoundModeEditOutline>}
-                                  tooltip="Edit user"
+                                <SmallButton
+                                  title="Edit user"
                                   onClick={() => setUserDialog({ open: true, target: user })}
-                                ></IconButton>
+                                >
+                                  <RoundModeEditOutline className="text-[13px]" />
+                                </SmallButton>
                               ) : null}
                               {canManageUsers ? (
-                                <IconButton
-                                  color="gray"
-                                  icon={<RoundLock></RoundLock>}
-                                  tooltip="Reset password"
+                                <SmallButton
+                                  title="Reset password"
                                   onClick={() => setResetDialog({ open: true, target: user })}
-                                ></IconButton>
+                                >
+                                  <RoundLock className="text-[13px]" />
+                                </SmallButton>
                               ) : null}
                               {canRevokeSessions && user.activeSessions > 0 && !isSelf ? (
-                                <IconButton
+                                <SmallButton
                                   title="Revoke sessions"
-                                  color="gray-dangerous"
-                                  icon={<RoundLogOut></RoundLogOut>}
                                   onClick={() => {
                                     if (!clients) return;
                                     ask({
@@ -1130,12 +1126,12 @@ function Tinker({ onNavigate }: PageProps) {
                                     });
                                   }}
                                 >
-                                </IconButton>
+                                  <RoundLogOut className="text-[13px]" />
+                                </SmallButton>
                               ) : null}
                               {canManageUsers && !isSelf ? (
-                                <IconButton
-                                  color="red"
-                                  icon={<RoundDelete></RoundDelete>}
+                                <SmallButton
+                                  tone="danger"
                                   title="Delete user"
                                   onClick={() => {
                                     if (!clients) return;
@@ -1154,7 +1150,8 @@ function Tinker({ onNavigate }: PageProps) {
                                     });
                                   }}
                                 >
-                                </IconButton>
+                                  <RoundDelete className="text-[13px]" />
+                                </SmallButton>
                               ) : null}
                             </div>
                           </div>
@@ -1198,16 +1195,14 @@ function Tinker({ onNavigate }: PageProps) {
                             control={
                               role.builtIn ? undefined : canManageRoles ? (
                                 <>
-                                  <IconButton
+                                  <SmallButton
                                     title="Edit role"
-                                    icon={<RoundModeEditOutline></RoundModeEditOutline>}
-                                    color="gray"
                                     onClick={() => setRoleDialog({ open: true, target: role })}
                                   >
-                                  </IconButton>
-                                  <IconButton
-                                    color="red"
-                                    icon={<RoundDelete></RoundDelete>}
+                                    <RoundModeEditOutline className="text-[13px]" />
+                                  </SmallButton>
+                                  <SmallButton
+                                    tone="danger"
                                     title="Delete role"
                                     onClick={() => {
                                       if (!clients) return;
@@ -1226,7 +1221,8 @@ function Tinker({ onNavigate }: PageProps) {
                                       });
                                     }}
                                   >
-                                  </IconButton>
+                                    <RoundDelete className="text-[13px]" />
+                                  </SmallButton>
                                 </>
                               ) : undefined
                             }

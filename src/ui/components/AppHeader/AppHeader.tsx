@@ -170,7 +170,7 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             >
               {agentLabel}
             </span>
-          ) : "null"}
+          ) : null}
           <span className="font-['Inter'] text-[13px] font-[400] leading-[18px] text-[#7a828e] mobile:hidden">
             {agentStatus === "disconnected" ? "Not connected" : agentAddress}
           </span>
@@ -188,28 +188,26 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
             </SubframeCore.IconWrapper>
           ) : null}
         </div>
-
-        {agentStatus !== "disconnected" && (
-          <div
-            className={SubframeUtils.twClassNames(
-              "flex items-center gap-1.5 rounded-[10px] border border-solid border-stroke-strong bg-hover px-2 py-1.5 hover:border-stroke-hover hover:bg-hover-strong",
-              { "cursor-pointer": onServerClick !== undefined }
-            )}
-            onClick={onServerClick}
-          >
-            {serverIcon ? (
-              <img
-                className="h-8 w-8 flex-none rounded-[6px] object-cover"
-                src={serverIcon}
-              />
+        <div
+          className={SubframeUtils.twClassNames(
+            "flex items-center gap-1.5 rounded-[10px] border border-solid border-stroke-strong bg-hover px-2 py-1.5 hover:border-stroke-hover hover:bg-hover-strong",
+            { "cursor-pointer": onServerClick !== undefined }
+          )}
+          onClick={onServerClick}
+        >
+          {serverIcon ? (
+            <img
+              className="h-8 w-8 flex-none rounded-[6px] object-cover"
+              src={serverIcon}
+            />
+          ) : null}
+          <div className="flex flex-col items-start mobile:hidden select-none">
+            {serverName ? (
+              <span className="font-['Inter'] text-[14px] font-[600] leading-[18px] text-[#ffffff]">
+                {serverName}
+              </span>
             ) : null}
-            <div className="flex flex-col items-start mobile:hidden select-none">
-              {serverName ? (
-                <span className="font-['Inter'] text-[14px] font-[600] leading-[18px] text-[#ffffff]">
-                  {serverName}
-                </span>
-              ) : null}
-              {/* <div className="flex items-center gap-1.5">
+            {/* <div className="flex items-center gap-1.5">
               <div
                 className={SubframeUtils.twClassNames(
                   "flex h-1.5 w-1.5 flex-none items-start rounded-[9999px] bg-brand",
@@ -227,21 +225,20 @@ const AppHeaderRoot = React.forwardRef<HTMLElement, AppHeaderRootProps>(
                 </span>
               ) : null}
             </div> */}
-            </div>
-            <svg
-              className="font-['Inter'] text-[20px] font-[400] leading-[24px] text-[#7a828e]"
-              width="1em"
-              height="1em"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M6.3 8.3a1 1 0 0 1 1.4 0l4.3 4.3 4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.4"
-                fill="currentColor"
-                fillOpacity="1"
-              />
-            </svg>
           </div>
-        )}
+          <svg
+            className="font-['Inter'] text-[20px] font-[400] leading-[24px] text-[#7a828e]"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M6.3 8.3a1 1 0 0 1 1.4 0l4.3 4.3 4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.4"
+              fill="currentColor"
+              fillOpacity="1"
+            />
+          </svg>
+        </div>
         {accountSlot}
       </header>
     );

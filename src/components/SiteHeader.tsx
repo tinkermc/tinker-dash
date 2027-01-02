@@ -77,20 +77,16 @@ export function SiteHeader({ currentTab }: SiteHeaderProps) {
             />
             <span className="mobile:hidden">
               {connected
-                ? info?.hostname || "Agent"
+                ? info?.hostname || "Not connected"
                 : status === "lost"
                   ? "Reconnecting…"
-                  : "Agent"}
+                  : "Not connected"}
             </span>
-            {connected && connection?.address ? (
-              <span className="font-normal text-[#7a828e] mobile:hidden">
-                {connection.address}
-              </span>
-            ) : null}
           </button>
 
           {/* Server switcher */}
-          <div
+
+          {clients && (<div
             onClick={(event) => {
               button.current = event.currentTarget;
               if (clients) setOpen((isOpen) => !isOpen);
@@ -122,6 +118,7 @@ export function SiteHeader({ currentTab }: SiteHeaderProps) {
               </span>
             </div>
           </div>
+          )}
         </div>
       </header>
 

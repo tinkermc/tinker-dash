@@ -37,6 +37,7 @@ import { formatDuration, formatGB } from "../lib/minecraft";
 import { notify } from "../lib/notify";
 import { useUi } from "../lib/UiContext";
 import type { PageProps } from "./types";
+import { editFile, setFileContext } from "../lib/files";
 
 function Server({ onNavigate }: PageProps) {
   const { pending, startServer, stopServer, restartServer, info, can } = useAgent();
@@ -60,11 +61,16 @@ function Server({ onNavigate }: PageProps) {
     ? "This Minecraft server's Java process."
     : "Your role needs the View server stats permission.";
   const [memoryInput, setMemoryInput] = useState(memoryGb);
+  const [portInput, setPortInput] = useState(server?.port);
 
   // Reset the draft when the selected server or its reported memory changes.
   useEffect(() => {
     setMemoryInput(memoryGb);
   }, [server?.id, memoryGb]);
+
+  useEffect(() => {
+    setPortInput(server?.port);
+  }, [server?.id, server?.port]);
 
   async function onRescanStorage() {
     if (!server || rescanBusy || !can("servers.storage.rewalk")) return;
@@ -304,7 +310,39 @@ function Server({ onNavigate }: PageProps) {
                         <input
                           className={inputClass}
                           value={memoryInput}
-                          onChange={(e) => setMemoryInput(e.target.value)}
+                          onChange={(e) => {
+                            // 1. Strip out anything that isn't 0-9
+                            const digitsOnly = e.target.value.replace(/\D/g, "");
+
+                            // 2. Clamp immediately between MIN_GB and MAX_GB
+                            // (If the user clears the box, digitsOnly is "" -> Number("") is 0 -> snaps to MIN_GB)
+                            const clampedValue = Math.min(Number(hostTotalGb), Math.max(1, Number(digitsOnly)));
+                            setMemoryInput(String(clampedValue));
+                          }}
+                          onBlur={async () => {
+                            const newMemoryMb = Number(memoryInput) * 1024;
+                            const oldMemoryMb = server.memoryMb; // Assumes server.memoryMb stores the current value in MB
+
+                            try {
+                              const editResult = await editFile("tinker.json", {
+                                memoryMb: newMemoryMb,
+                              });
+
+                              if (editResult.changed) {
+                                const action = newMemoryMb > oldMemoryMb ? "increased" : "decreased";
+
+                                notify.success(
+                                  `Max memory ${action}`,
+                                  `${server.name} max memory ${action} to: ${memoryInput} GB (${Number(memoryInput)*1024} MB)`
+                                );
+                              }
+                            } catch (error) {
+                              notify.error(
+                                "There was a problem.",
+                                "Nothing was changed, so don't worry. This could be because you don't have files.edit permission."
+                              );
+                            }
+                          }}
                           type="number"
                           min={0}
                         />
@@ -317,7 +355,43 @@ function Server({ onNavigate }: PageProps) {
                       required={true}
                       title="Port"
                       labelIcon={<RoundSettingsEthernet />}
-                      input={<input className={inputClass} value={String(server.port)} type="number" />}
+                      helperText={`Recommended value is 25565 (Minecraft's default)`}
+                      input={
+                        <input
+                          className={inputClass}
+                          value={portInput}
+                          type="number"
+                          onChange={(e) => {
+                            const digitsOnly = e.target.value.replace(/\D/g, "");
+                            const clampedPort = Math.min(65535, Math.max(1, Number(digitsOnly)));
+                            setPortInput(clampedPort);
+                          }}
+                          onBlur={async () => {
+                            const newPort = Number(portInput);
+                            const oldPort = server.port;
+
+                            try {
+                              const editResult = await editFile("server.properties", { // server port and query port should match as it is standard for server managers
+                                "query.port": newPort,
+                                "server-port": newPort
+                              });
+
+                              if (editResult.changed) {
+                                notify.success(
+                                  `${server.name} port modified`,
+                                  `${server.name} port changed to: ${newPort} (from ${oldPort})`
+                                );
+                              }
+                            } catch (error) {
+                              notify.error(
+                                "There was a problem.",
+                                "Nothing was changed, so don't worry. This could be because you don't have files.edit permission."
+                              );
+                            }
+                          }}
+                          min={0}
+                        />
+                      }
                     />
                   </div>
                 </SectionCard>

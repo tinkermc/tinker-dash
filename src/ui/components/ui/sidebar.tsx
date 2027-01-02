@@ -495,6 +495,10 @@ const sidebarMenuButtonVariants = cva(
         sm: "h-7 text-xs",
         lg: "h-12 text-xs group-data-[collapsible=icon]:p-0!",
       },
+      isEnabled: {
+        true: "",
+        false: "opacity-50 cursor-default! hover:bg-transparent! hover:text-muted-foreground! active:bg-transparent! active:text-muted-foreground! [&_svg]:text-current!",
+      }
     },
     defaultVariants: {
       variant: "default",
@@ -509,19 +513,21 @@ function SidebarMenuButton({
   variant = "default",
   size = "default",
   tooltip,
+  isEnabled = true,
   className,
   ...props
 }: useRender.ComponentProps<"button"> &
   React.ComponentProps<"button"> & {
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
+    isEnabled?: boolean
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
   const comp = useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
-        className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+        className: cn(sidebarMenuButtonVariants({ variant, size, isEnabled }), className),
       },
       props
     ),
@@ -531,6 +537,7 @@ function SidebarMenuButton({
       sidebar: "menu-button",
       size,
       active: isActive,
+      enabled: isEnabled,
     },
   })
 
@@ -674,12 +681,14 @@ function SidebarMenuSubButton({
   render,
   size = "md",
   isActive = false,
+  isEnabled = true,
   className,
   ...props
 }: useRender.ComponentProps<"a"> &
   React.ComponentProps<"a"> & {
     size?: "sm" | "md"
     isActive?: boolean
+    isEnabled?: boolean
   }) {
   return useRender({
     defaultTagName: "a",
@@ -698,6 +707,7 @@ function SidebarMenuSubButton({
       sidebar: "menu-sub-button",
       size,
       active: isActive,
+      enabled: isEnabled,
     },
   })
 }

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tinker/v1/server.proto.
  */
 export const file_tinker_v1_server: GenFile = /*@__PURE__*/
-  fileDesc("ChZ0aW5rZXIvdjEvc2VydmVyLnByb3RvEgl0aW5rZXIudjEiigEKBlNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBHR5cGUYAyABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAQgASgJEhEKCW1lbW9yeV9tYhgFIAEoBRIMCgRwb3J0GAYgASgFEg8KB3J1bm5pbmcYByABKAgiFAoSTGlzdFNlcnZlcnNSZXF1ZXN0IjkKE0xpc3RTZXJ2ZXJzUmVzcG9uc2USIgoHc2VydmVycxgBIAMoCzIRLnRpbmtlci52MS5TZXJ2ZXIijwEKE0NyZWF0ZVNlcnZlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRIjCgR0eXBlGAIgASgOMhUudGlua2VyLnYxLlNlcnZlclR5cGUSDwoHdmVyc2lvbhgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUSDAoEcG9ydBgFIAEoBRITCgthY2NlcHRfZXVsYRgGIAEoCCI5ChRDcmVhdGVTZXJ2ZXJSZXNwb25zZRIhCgZzZXJ2ZXIYASABKAsyES50aW5rZXIudjEuU2VydmVyIi4KHEZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QSDgoGZm9sZGVyGAEgASgJImMKEEltcG9ydGFibGVTZXJ2ZXISDAoEcGF0aBgBIAEoCRIWCg5zdWdnZXN0ZWRfbmFtZRgCIAEoCRILCgNqYXIYAyABKAkSDAoEcG9ydBgEIAEoBRIOCgZzb3VyY2UYBSABKAkiTQodRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USLAoHc2VydmVycxgBIAMoCzIbLnRpbmtlci52MS5JbXBvcnRhYmxlU2VydmVyIlEKE0ltcG9ydFNlcnZlclJlcXVlc3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA2phchgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUiOQoUSW1wb3J0U2VydmVyUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciIrChZHZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIqChdHZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRIPCgdydW5uaW5nGAEgASgIIicKElN0YXJ0U2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFQoTU3RhcnRTZXJ2ZXJSZXNwb25zZSImChFTdG9wU2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFAoSU3RvcFNlcnZlclJlc3BvbnNlIjgKElNlbmRDb21tYW5kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDwoHY29tbWFuZBgCIAEoCSIVChNTZW5kQ29tbWFuZFJlc3BvbnNlIigKE1dhdGNoQ29uc29sZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIiQKFFdhdGNoQ29uc29sZVJlc3BvbnNlEgwKBGxpbmUYASABKAki1wEKA01vZBIMCgRuYW1lGAEgASgJEhEKCWljb25fcGF0aBgCIAEoCRIMCgRkZXNjGAMgASgJEhIKCnNvdXJjZV91cmwYBCABKAkSDAoEcGF0aBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJEhEKCWlzX2xhdGVzdBgHIAEoCBIOCgZhdXRob3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBISCgphdXRob3JfdXJsGAogASgJEhIKCnByb2plY3RfaWQYCyABKAkSEgoKdmVyc2lvbl9pZBgMIAEoCSJeChFJbnN0YWxsTW9kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRISCgp2ZXJzaW9uX2lkGAQgASgJSgQIAhADUghqYXJfbGluayIxChJJbnN0YWxsTW9kUmVzcG9uc2USGwoDbW9kGAEgASgLMg4udGlua2VyLnYxLk1vZCIgChBSZW1vdmVNb2RSZXF1ZXN0EgwKBHBhdGgYAiABKAkiEwoRUmVtb3ZlTW9kUmVzcG9uc2UiNQoUQ2hhbmdlVmVyc2lvblJlcXVlc3QSDAoEcGF0aBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJIjQKFUNoYW5nZVZlcnNpb25SZXNwb25zZRIbCgNtb2QYASABKAsyDi50aW5rZXIudjEuTW9kIiQKD0xpc3RNb2RzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiMAoQTGlzdE1vZHNSZXNwb25zZRIcCgRtb2RzGAEgAygLMg4udGlua2VyLnYxLk1vZCIpChRFeHBvcnRNb2RwYWNrUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiNwoVRXhwb3J0TW9kcGFja1Jlc3BvbnNlEhAKCGZpbGVuYW1lGAEgASgJEgwKBGRhdGEYAiABKAwiNwoUSW1wb3J0TW9kcGFja1JlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEgwKBGRhdGEYAiABKAwiUgoVSW1wb3J0TW9kcGFja1Jlc3BvbnNlEgwKBG5hbWUYASABKAkSEgoKdmVyc2lvbl9pZBgCIAEoCRIXCg9maWxlc19pbnN0YWxsZWQYAyABKA0i9wEKC1NlcnZlclN0YXRzEhEKCXNlcnZlcl9pZBgBIAEoCRIPCgdydW5uaW5nGAIgASgIEhMKC2NwdV9wZXJjZW50GAMgASgBEhUKDW1lbV9yc3NfYnl0ZXMYBCABKAQSFQoNbWVtX3Ztc19ieXRlcxgFIAEoBBIXCg9tZW1fbGltaXRfYnl0ZXMYBiABKAQSGgoSc3RvcmFnZV91c2VkX2J5dGVzGAcgASgEEhgKEGRpc2tfdG90YWxfYnl0ZXMYCCABKAQSFwoPZGlza19mcmVlX2J5dGVzGAkgASgEEhkKEWRpc2tfdXNlZF9wZXJjZW50GAogASgBIioKFUdldFNlcnZlclN0YXRzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiPwoWR2V0U2VydmVyU3RhdHNSZXNwb25zZRIlCgVzdGF0cxgBIAEoCzIWLnRpbmtlci52MS5TZXJ2ZXJTdGF0cyJBChdXYXRjaFNlcnZlclN0YXRzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEwoLaW50ZXJ2YWxfbXMYAiABKA0iQQoYV2F0Y2hTZXJ2ZXJTdGF0c1Jlc3BvbnNlEiUKBXN0YXRzGAEgASgLMhYudGlua2VyLnYxLlNlcnZlclN0YXRzIi8KGlJld2Fsa1NlcnZlclN0b3JhZ2VSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSI5ChtSZXdhbGtTZXJ2ZXJTdG9yYWdlUmVzcG9uc2USGgoSc3RvcmFnZV91c2VkX2J5dGVzGAEgASgEKqIBCgpTZXJ2ZXJUeXBlEhsKF1NFUlZFUl9UWVBFX1VOU1BFQ0lGSUVEEAASFwoTU0VSVkVSX1RZUEVfVkFOSUxMQRABEhUKEVNFUlZFUl9UWVBFX1BBUEVSEAISFgoSU0VSVkVSX1RZUEVfRkFCUklDEAMSFQoRU0VSVkVSX1RZUEVfT1RIRVIQBBIYChRTRVJWRVJfVFlQRV9ORU9GT1JHRRAFMu8LCg1TZXJ2ZXJTZXJ2aWNlEkkKCkluc3RhbGxNb2QSHC50aW5rZXIudjEuSW5zdGFsbE1vZFJlcXVlc3QaHS50aW5rZXIudjEuSW5zdGFsbE1vZFJlc3BvbnNlEkYKCVJlbW92ZU1vZBIbLnRpbmtlci52MS5SZW1vdmVNb2RSZXF1ZXN0GhwudGlua2VyLnYxLlJlbW92ZU1vZFJlc3BvbnNlElIKDUNoYW5nZVZlcnNpb24SHy50aW5rZXIudjEuQ2hhbmdlVmVyc2lvblJlcXVlc3QaIC50aW5rZXIudjEuQ2hhbmdlVmVyc2lvblJlc3BvbnNlEkMKCExpc3RNb2RzEhoudGlua2VyLnYxLkxpc3RNb2RzUmVxdWVzdBobLnRpbmtlci52MS5MaXN0TW9kc1Jlc3BvbnNlElIKDUV4cG9ydE1vZHBhY2sSHy50aW5rZXIudjEuRXhwb3J0TW9kcGFja1JlcXVlc3QaIC50aW5rZXIudjEuRXhwb3J0TW9kcGFja1Jlc3BvbnNlElIKDUltcG9ydE1vZHBhY2sSHy50aW5rZXIudjEuSW1wb3J0TW9kcGFja1JlcXVlc3QaIC50aW5rZXIudjEuSW1wb3J0TW9kcGFja1Jlc3BvbnNlEkwKC0xpc3RTZXJ2ZXJzEh0udGlua2VyLnYxLkxpc3RTZXJ2ZXJzUmVxdWVzdBoeLnRpbmtlci52MS5MaXN0U2VydmVyc1Jlc3BvbnNlEk8KDENyZWF0ZVNlcnZlchIeLnRpbmtlci52MS5DcmVhdGVTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkNyZWF0ZVNlcnZlclJlc3BvbnNlEmoKFUZpbmRJbXBvcnRhYmxlU2VydmVycxInLnRpbmtlci52MS5GaW5kSW1wb3J0YWJsZVNlcnZlcnNSZXF1ZXN0GigudGlua2VyLnYxLkZpbmRJbXBvcnRhYmxlU2VydmVyc1Jlc3BvbnNlEk8KDEltcG9ydFNlcnZlchIeLnRpbmtlci52MS5JbXBvcnRTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkltcG9ydFNlcnZlclJlc3BvbnNlElgKD0dldFNlcnZlclN0YXR1cxIhLnRpbmtlci52MS5HZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0GiIudGlua2VyLnYxLkdldFNlcnZlclN0YXR1c1Jlc3BvbnNlEkwKC1N0YXJ0U2VydmVyEh0udGlua2VyLnYxLlN0YXJ0U2VydmVyUmVxdWVzdBoeLnRpbmtlci52MS5TdGFydFNlcnZlclJlc3BvbnNlEkkKClN0b3BTZXJ2ZXISHC50aW5rZXIudjEuU3RvcFNlcnZlclJlcXVlc3QaHS50aW5rZXIudjEuU3RvcFNlcnZlclJlc3BvbnNlEkwKC1NlbmRDb21tYW5kEh0udGlua2VyLnYxLlNlbmRDb21tYW5kUmVxdWVzdBoeLnRpbmtlci52MS5TZW5kQ29tbWFuZFJlc3BvbnNlElEKDFdhdGNoQ29uc29sZRIeLnRpbmtlci52MS5XYXRjaENvbnNvbGVSZXF1ZXN0Gh8udGlua2VyLnYxLldhdGNoQ29uc29sZVJlc3BvbnNlMAESVQoOR2V0U2VydmVyU3RhdHMSIC50aW5rZXIudjEuR2V0U2VydmVyU3RhdHNSZXF1ZXN0GiEudGlua2VyLnYxLkdldFNlcnZlclN0YXRzUmVzcG9uc2USXQoQV2F0Y2hTZXJ2ZXJTdGF0cxIiLnRpbmtlci52MS5XYXRjaFNlcnZlclN0YXRzUmVxdWVzdBojLnRpbmtlci52MS5XYXRjaFNlcnZlclN0YXRzUmVzcG9uc2UwARJkChNSZXdhbGtTZXJ2ZXJTdG9yYWdlEiUudGlua2VyLnYxLlJld2Fsa1NlcnZlclN0b3JhZ2VSZXF1ZXN0GiYudGlua2VyLnYxLlJld2Fsa1NlcnZlclN0b3JhZ2VSZXNwb25zZWIGcHJvdG8z");
+  fileDesc("ChZ0aW5rZXIvdjEvc2VydmVyLnByb3RvEgl0aW5rZXIudjEiigEKBlNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBHR5cGUYAyABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAQgASgJEhEKCW1lbW9yeV9tYhgFIAEoBRIMCgRwb3J0GAYgASgFEg8KB3J1bm5pbmcYByABKAgiFAoSTGlzdFNlcnZlcnNSZXF1ZXN0IjkKE0xpc3RTZXJ2ZXJzUmVzcG9uc2USIgoHc2VydmVycxgBIAMoCzIRLnRpbmtlci52MS5TZXJ2ZXIijwEKE0NyZWF0ZVNlcnZlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRIjCgR0eXBlGAIgASgOMhUudGlua2VyLnYxLlNlcnZlclR5cGUSDwoHdmVyc2lvbhgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUSDAoEcG9ydBgFIAEoBRITCgthY2NlcHRfZXVsYRgGIAEoCCI5ChRDcmVhdGVTZXJ2ZXJSZXNwb25zZRIhCgZzZXJ2ZXIYASABKAsyES50aW5rZXIudjEuU2VydmVyIi4KHEZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QSDgoGZm9sZGVyGAEgASgJImMKEEltcG9ydGFibGVTZXJ2ZXISDAoEcGF0aBgBIAEoCRIWCg5zdWdnZXN0ZWRfbmFtZRgCIAEoCRILCgNqYXIYAyABKAkSDAoEcG9ydBgEIAEoBRIOCgZzb3VyY2UYBSABKAkiTQodRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USLAoHc2VydmVycxgBIAMoCzIbLnRpbmtlci52MS5JbXBvcnRhYmxlU2VydmVyIlEKE0ltcG9ydFNlcnZlclJlcXVlc3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA2phchgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUiOQoUSW1wb3J0U2VydmVyUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciIrChZHZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIqChdHZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRIPCgdydW5uaW5nGAEgASgIIicKElN0YXJ0U2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFQoTU3RhcnRTZXJ2ZXJSZXNwb25zZSImChFTdG9wU2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFAoSU3RvcFNlcnZlclJlc3BvbnNlIjgKElNlbmRDb21tYW5kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDwoHY29tbWFuZBgCIAEoCSIVChNTZW5kQ29tbWFuZFJlc3BvbnNlIigKE1dhdGNoQ29uc29sZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIiQKFFdhdGNoQ29uc29sZVJlc3BvbnNlEgwKBGxpbmUYASABKAki1wEKA01vZBIMCgRuYW1lGAEgASgJEhEKCWljb25fcGF0aBgCIAEoCRIMCgRkZXNjGAMgASgJEhIKCnNvdXJjZV91cmwYBCABKAkSDAoEcGF0aBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJEhEKCWlzX2xhdGVzdBgHIAEoCBIOCgZhdXRob3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBISCgphdXRob3JfdXJsGAogASgJEhIKCnByb2plY3RfaWQYCyABKAkSEgoKdmVyc2lvbl9pZBgMIAEoCSJeChFJbnN0YWxsTW9kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRISCgp2ZXJzaW9uX2lkGAQgASgJSgQIAhADUghqYXJfbGluayIxChJJbnN0YWxsTW9kUmVzcG9uc2USGwoDbW9kGAEgASgLMg4udGlua2VyLnYxLk1vZCIgChBSZW1vdmVNb2RSZXF1ZXN0EgwKBHBhdGgYAiABKAkiEwoRUmVtb3ZlTW9kUmVzcG9uc2UiNQoUQ2hhbmdlVmVyc2lvblJlcXVlc3QSDAoEcGF0aBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJIjQKFUNoYW5nZVZlcnNpb25SZXNwb25zZRIbCgNtb2QYASABKAsyDi50aW5rZXIudjEuTW9kIiQKD0xpc3RNb2RzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiMAoQTGlzdE1vZHNSZXNwb25zZRIcCgRtb2RzGAEgAygLMg4udGlua2VyLnYxLk1vZCIpChRFeHBvcnRNb2RwYWNrUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiNwoVRXhwb3J0TW9kcGFja1Jlc3BvbnNlEhAKCGZpbGVuYW1lGAEgASgJEgwKBGRhdGEYAiABKAwiNwoUSW1wb3J0TW9kcGFja1JlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEgwKBGRhdGEYAiABKAwiUgoVSW1wb3J0TW9kcGFja1Jlc3BvbnNlEgwKBG5hbWUYASABKAkSEgoKdmVyc2lvbl9pZBgCIAEoCRIXCg9maWxlc19pbnN0YWxsZWQYAyABKA0i9wEKC1NlcnZlclN0YXRzEhEKCXNlcnZlcl9pZBgBIAEoCRIPCgdydW5uaW5nGAIgASgIEhMKC2NwdV9wZXJjZW50GAMgASgBEhUKDW1lbV9yc3NfYnl0ZXMYBCABKAQSFQoNbWVtX3Ztc19ieXRlcxgFIAEoBBIXCg9tZW1fbGltaXRfYnl0ZXMYBiABKAQSGgoSc3RvcmFnZV91c2VkX2J5dGVzGAcgASgEEhgKEGRpc2tfdG90YWxfYnl0ZXMYCCABKAQSFwoPZGlza19mcmVlX2J5dGVzGAkgASgEEhkKEWRpc2tfdXNlZF9wZXJjZW50GAogASgBIioKFUdldFNlcnZlclN0YXRzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiPwoWR2V0U2VydmVyU3RhdHNSZXNwb25zZRIlCgVzdGF0cxgBIAEoCzIWLnRpbmtlci52MS5TZXJ2ZXJTdGF0cyJBChdXYXRjaFNlcnZlclN0YXRzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEwoLaW50ZXJ2YWxfbXMYAiABKA0iQQoYV2F0Y2hTZXJ2ZXJTdGF0c1Jlc3BvbnNlEiUKBXN0YXRzGAEgASgLMhYudGlua2VyLnYxLlNlcnZlclN0YXRzIi8KGlJld2Fsa1NlcnZlclN0b3JhZ2VSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSI5ChtSZXdhbGtTZXJ2ZXJTdG9yYWdlUmVzcG9uc2USGgoSc3RvcmFnZV91c2VkX2J5dGVzGAEgASgEIpACCgxTZXJ2ZXJDb25maWcSDAoEbmFtZRgBIAEoCRIMCgRtb3RkGAIgASgJEhIKCmRpZmZpY3VsdHkYAyABKAkSEAoIZ2FtZW1vZGUYBCABKAkSEwoLbWF4X3BsYXllcnMYBSABKAUSFQoNdmlld19kaXN0YW5jZRgGIAEoBRILCgNwdnAYByABKAgSEQoJd2hpdGVsaXN0GAggASgIEhMKC29ubGluZV9tb2RlGAkgASgIEhQKDGFsbG93X2ZsaWdodBgKIAEoCBIRCgltZW1vcnlfbWIYCyABKAUSDAoEcG9ydBgMIAEoBRIQCghoYXNfaWNvbhgNIAEoCBIUCgxqYXZhX3ZlcnNpb24YDiABKAkiKwoWR2V0U2VydmVyQ29uZmlnUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiUAoXR2V0U2VydmVyQ29uZmlnUmVzcG9uc2USJwoGY29uZmlnGAEgASgLMhcudGlua2VyLnYxLlNlcnZlckNvbmZpZxIMCgRpY29uGAIgASgMIuIDChlVcGRhdGVTZXJ2ZXJDb25maWdSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCRIRCgRuYW1lGAIgASgJSACIAQESEQoEbW90ZBgDIAEoCUgBiAEBEhcKCmRpZmZpY3VsdHkYBCABKAlIAogBARIVCghnYW1lbW9kZRgFIAEoCUgDiAEBEhgKC21heF9wbGF5ZXJzGAYgASgFSASIAQESGgoNdmlld19kaXN0YW5jZRgHIAEoBUgFiAEBEhAKA3B2cBgIIAEoCEgGiAEBEhYKCXdoaXRlbGlzdBgJIAEoCEgHiAEBEhgKC29ubGluZV9tb2RlGAogASgISAiIAQESGQoMYWxsb3dfZmxpZ2h0GAsgASgISAmIAQESFgoJbWVtb3J5X21iGAwgASgFSAqIAQESEQoEcG9ydBgNIAEoBUgLiAEBQgcKBV9uYW1lQgcKBV9tb3RkQg0KC19kaWZmaWN1bHR5QgsKCV9nYW1lbW9kZUIOCgxfbWF4X3BsYXllcnNCEAoOX3ZpZXdfZGlzdGFuY2VCBgoEX3B2cEIMCgpfd2hpdGVsaXN0Qg4KDF9vbmxpbmVfbW9kZUIPCg1fYWxsb3dfZmxpZ2h0QgwKCl9tZW1vcnlfbWJCBwoFX3BvcnQiRQoaVXBkYXRlU2VydmVyQ29uZmlnUmVzcG9uc2USJwoGY29uZmlnGAEgASgLMhcudGlua2VyLnYxLlNlcnZlckNvbmZpZyItChhSZXNldFNlcnZlckNvbmZpZ1JlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIkQKGVJlc2V0U2VydmVyQ29uZmlnUmVzcG9uc2USJwoGY29uZmlnGAEgASgLMhcudGlua2VyLnYxLlNlcnZlckNvbmZpZyJmChtDaGFuZ2VTZXJ2ZXJTb2Z0d2FyZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEiMKBHR5cGUYAiABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAMgASgJIkEKHENoYW5nZVNlcnZlclNvZnR3YXJlUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciI3ChRTZXRTZXJ2ZXJJY29uUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDAoEZGF0YRgCIAEoDCIXChVTZXRTZXJ2ZXJJY29uUmVzcG9uc2UiLAoXRGVsZXRlU2VydmVySWNvblJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIhoKGERlbGV0ZVNlcnZlckljb25SZXNwb25zZSIoChNEZWxldGVTZXJ2ZXJSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIWChREZWxldGVTZXJ2ZXJSZXNwb25zZSqiAQoKU2VydmVyVHlwZRIbChdTRVJWRVJfVFlQRV9VTlNQRUNJRklFRBAAEhcKE1NFUlZFUl9UWVBFX1ZBTklMTEEQARIVChFTRVJWRVJfVFlQRV9QQVBFUhACEhYKElNFUlZFUl9UWVBFX0ZBQlJJQxADEhUKEVNFUlZFUl9UWVBFX09USEVSEAQSGAoUU0VSVkVSX1RZUEVfTkVPRk9SR0UQBTL3EAoNU2VydmVyU2VydmljZRJYCg9HZXRTZXJ2ZXJDb25maWcSIS50aW5rZXIudjEuR2V0U2VydmVyQ29uZmlnUmVxdWVzdBoiLnRpbmtlci52MS5HZXRTZXJ2ZXJDb25maWdSZXNwb25zZRJhChJVcGRhdGVTZXJ2ZXJDb25maWcSJC50aW5rZXIudjEuVXBkYXRlU2VydmVyQ29uZmlnUmVxdWVzdBolLnRpbmtlci52MS5VcGRhdGVTZXJ2ZXJDb25maWdSZXNwb25zZRJeChFSZXNldFNlcnZlckNvbmZpZxIjLnRpbmtlci52MS5SZXNldFNlcnZlckNvbmZpZ1JlcXVlc3QaJC50aW5rZXIudjEuUmVzZXRTZXJ2ZXJDb25maWdSZXNwb25zZRJnChRDaGFuZ2VTZXJ2ZXJTb2Z0d2FyZRImLnRpbmtlci52MS5DaGFuZ2VTZXJ2ZXJTb2Z0d2FyZVJlcXVlc3QaJy50aW5rZXIudjEuQ2hhbmdlU2VydmVyU29mdHdhcmVSZXNwb25zZRJSCg1TZXRTZXJ2ZXJJY29uEh8udGlua2VyLnYxLlNldFNlcnZlckljb25SZXF1ZXN0GiAudGlua2VyLnYxLlNldFNlcnZlckljb25SZXNwb25zZRJbChBEZWxldGVTZXJ2ZXJJY29uEiIudGlua2VyLnYxLkRlbGV0ZVNlcnZlckljb25SZXF1ZXN0GiMudGlua2VyLnYxLkRlbGV0ZVNlcnZlckljb25SZXNwb25zZRJPCgxEZWxldGVTZXJ2ZXISHi50aW5rZXIudjEuRGVsZXRlU2VydmVyUmVxdWVzdBofLnRpbmtlci52MS5EZWxldGVTZXJ2ZXJSZXNwb25zZRJJCgpJbnN0YWxsTW9kEhwudGlua2VyLnYxLkluc3RhbGxNb2RSZXF1ZXN0Gh0udGlua2VyLnYxLkluc3RhbGxNb2RSZXNwb25zZRJGCglSZW1vdmVNb2QSGy50aW5rZXIudjEuUmVtb3ZlTW9kUmVxdWVzdBocLnRpbmtlci52MS5SZW1vdmVNb2RSZXNwb25zZRJSCg1DaGFuZ2VWZXJzaW9uEh8udGlua2VyLnYxLkNoYW5nZVZlcnNpb25SZXF1ZXN0GiAudGlua2VyLnYxLkNoYW5nZVZlcnNpb25SZXNwb25zZRJDCghMaXN0TW9kcxIaLnRpbmtlci52MS5MaXN0TW9kc1JlcXVlc3QaGy50aW5rZXIudjEuTGlzdE1vZHNSZXNwb25zZRJSCg1FeHBvcnRNb2RwYWNrEh8udGlua2VyLnYxLkV4cG9ydE1vZHBhY2tSZXF1ZXN0GiAudGlua2VyLnYxLkV4cG9ydE1vZHBhY2tSZXNwb25zZRJSCg1JbXBvcnRNb2RwYWNrEh8udGlua2VyLnYxLkltcG9ydE1vZHBhY2tSZXF1ZXN0GiAudGlua2VyLnYxLkltcG9ydE1vZHBhY2tSZXNwb25zZRJMCgtMaXN0U2VydmVycxIdLnRpbmtlci52MS5MaXN0U2VydmVyc1JlcXVlc3QaHi50aW5rZXIudjEuTGlzdFNlcnZlcnNSZXNwb25zZRJPCgxDcmVhdGVTZXJ2ZXISHi50aW5rZXIudjEuQ3JlYXRlU2VydmVyUmVxdWVzdBofLnRpbmtlci52MS5DcmVhdGVTZXJ2ZXJSZXNwb25zZRJqChVGaW5kSW1wb3J0YWJsZVNlcnZlcnMSJy50aW5rZXIudjEuRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVxdWVzdBooLnRpbmtlci52MS5GaW5kSW1wb3J0YWJsZVNlcnZlcnNSZXNwb25zZRJPCgxJbXBvcnRTZXJ2ZXISHi50aW5rZXIudjEuSW1wb3J0U2VydmVyUmVxdWVzdBofLnRpbmtlci52MS5JbXBvcnRTZXJ2ZXJSZXNwb25zZRJYCg9HZXRTZXJ2ZXJTdGF0dXMSIS50aW5rZXIudjEuR2V0U2VydmVyU3RhdHVzUmVxdWVzdBoiLnRpbmtlci52MS5HZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRJMCgtTdGFydFNlcnZlchIdLnRpbmtlci52MS5TdGFydFNlcnZlclJlcXVlc3QaHi50aW5rZXIudjEuU3RhcnRTZXJ2ZXJSZXNwb25zZRJJCgpTdG9wU2VydmVyEhwudGlua2VyLnYxLlN0b3BTZXJ2ZXJSZXF1ZXN0Gh0udGlua2VyLnYxLlN0b3BTZXJ2ZXJSZXNwb25zZRJMCgtTZW5kQ29tbWFuZBIdLnRpbmtlci52MS5TZW5kQ29tbWFuZFJlcXVlc3QaHi50aW5rZXIudjEuU2VuZENvbW1hbmRSZXNwb25zZRJRCgxXYXRjaENvbnNvbGUSHi50aW5rZXIudjEuV2F0Y2hDb25zb2xlUmVxdWVzdBofLnRpbmtlci52MS5XYXRjaENvbnNvbGVSZXNwb25zZTABElUKDkdldFNlcnZlclN0YXRzEiAudGlua2VyLnYxLkdldFNlcnZlclN0YXRzUmVxdWVzdBohLnRpbmtlci52MS5HZXRTZXJ2ZXJTdGF0c1Jlc3BvbnNlEl0KEFdhdGNoU2VydmVyU3RhdHMSIi50aW5rZXIudjEuV2F0Y2hTZXJ2ZXJTdGF0c1JlcXVlc3QaIy50aW5rZXIudjEuV2F0Y2hTZXJ2ZXJTdGF0c1Jlc3BvbnNlMAESZAoTUmV3YWxrU2VydmVyU3RvcmFnZRIlLnRpbmtlci52MS5SZXdhbGtTZXJ2ZXJTdG9yYWdlUmVxdWVzdBomLnRpbmtlci52MS5SZXdhbGtTZXJ2ZXJTdG9yYWdlUmVzcG9uc2ViBnByb3RvMw");
 
 /**
  * One Minecraft server, as Dash sees it.
@@ -968,6 +968,414 @@ export const RewalkServerStorageResponseSchema: GenMessage<RewalkServerStorageRe
   messageDesc(file_tinker_v1_server, 39);
 
 /**
+ * Editable settings shown on Dash's Server tab.
+ *
+ * @generated from message tinker.v1.ServerConfig
+ */
+export type ServerConfig = Message<"tinker.v1.ServerConfig"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string motd = 2;
+   */
+  motd: string;
+
+  /**
+   * peaceful, easy, normal or hard
+   *
+   * @generated from field: string difficulty = 3;
+   */
+  difficulty: string;
+
+  /**
+   * survival, creative, adventure or spectator
+   *
+   * @generated from field: string gamemode = 4;
+   */
+  gamemode: string;
+
+  /**
+   * @generated from field: int32 max_players = 5;
+   */
+  maxPlayers: number;
+
+  /**
+   * chunks
+   *
+   * @generated from field: int32 view_distance = 6;
+   */
+  viewDistance: number;
+
+  /**
+   * @generated from field: bool pvp = 7;
+   */
+  pvp: boolean;
+
+  /**
+   * @generated from field: bool whitelist = 8;
+   */
+  whitelist: boolean;
+
+  /**
+   * @generated from field: bool online_mode = 9;
+   */
+  onlineMode: boolean;
+
+  /**
+   * @generated from field: bool allow_flight = 10;
+   */
+  allowFlight: boolean;
+
+  /**
+   * @generated from field: int32 memory_mb = 11;
+   */
+  memoryMb: number;
+
+  /**
+   * @generated from field: int32 port = 12;
+   */
+  port: number;
+
+  /**
+   * @generated from field: bool has_icon = 13;
+   */
+  hasIcon: boolean;
+
+  /**
+   * detected on the server PC
+   *
+   * @generated from field: string java_version = 14;
+   */
+  javaVersion: string;
+};
+
+/**
+ * Describes the message tinker.v1.ServerConfig.
+ * Use `create(ServerConfigSchema)` to create a new message.
+ */
+export const ServerConfigSchema: GenMessage<ServerConfig> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 40);
+
+/**
+ * @generated from message tinker.v1.GetServerConfigRequest
+ */
+export type GetServerConfigRequest = Message<"tinker.v1.GetServerConfigRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message tinker.v1.GetServerConfigRequest.
+ * Use `create(GetServerConfigRequestSchema)` to create a new message.
+ */
+export const GetServerConfigRequestSchema: GenMessage<GetServerConfigRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 41);
+
+/**
+ * @generated from message tinker.v1.GetServerConfigResponse
+ */
+export type GetServerConfigResponse = Message<"tinker.v1.GetServerConfigResponse"> & {
+  /**
+   * @generated from field: tinker.v1.ServerConfig config = 1;
+   */
+  config?: ServerConfig | undefined;
+
+  /**
+   * server-icon.png, empty when there isn't one
+   *
+   * @generated from field: bytes icon = 2;
+   */
+  icon: Uint8Array;
+};
+
+/**
+ * Describes the message tinker.v1.GetServerConfigResponse.
+ * Use `create(GetServerConfigResponseSchema)` to create a new message.
+ */
+export const GetServerConfigResponseSchema: GenMessage<GetServerConfigResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 42);
+
+/**
+ * Only the fields that are present are changed.
+ *
+ * @generated from message tinker.v1.UpdateServerConfigRequest
+ */
+export type UpdateServerConfigRequest = Message<"tinker.v1.UpdateServerConfigRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+
+  /**
+   * @generated from field: optional string name = 2;
+   */
+  name?: string | undefined;
+
+  /**
+   * @generated from field: optional string motd = 3;
+   */
+  motd?: string | undefined;
+
+  /**
+   * @generated from field: optional string difficulty = 4;
+   */
+  difficulty?: string | undefined;
+
+  /**
+   * @generated from field: optional string gamemode = 5;
+   */
+  gamemode?: string | undefined;
+
+  /**
+   * @generated from field: optional int32 max_players = 6;
+   */
+  maxPlayers?: number | undefined;
+
+  /**
+   * @generated from field: optional int32 view_distance = 7;
+   */
+  viewDistance?: number | undefined;
+
+  /**
+   * @generated from field: optional bool pvp = 8;
+   */
+  pvp?: boolean | undefined;
+
+  /**
+   * @generated from field: optional bool whitelist = 9;
+   */
+  whitelist?: boolean | undefined;
+
+  /**
+   * @generated from field: optional bool online_mode = 10;
+   */
+  onlineMode?: boolean | undefined;
+
+  /**
+   * @generated from field: optional bool allow_flight = 11;
+   */
+  allowFlight?: boolean | undefined;
+
+  /**
+   * @generated from field: optional int32 memory_mb = 12;
+   */
+  memoryMb?: number | undefined;
+
+  /**
+   * @generated from field: optional int32 port = 13;
+   */
+  port?: number | undefined;
+};
+
+/**
+ * Describes the message tinker.v1.UpdateServerConfigRequest.
+ * Use `create(UpdateServerConfigRequestSchema)` to create a new message.
+ */
+export const UpdateServerConfigRequestSchema: GenMessage<UpdateServerConfigRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 43);
+
+/**
+ * @generated from message tinker.v1.UpdateServerConfigResponse
+ */
+export type UpdateServerConfigResponse = Message<"tinker.v1.UpdateServerConfigResponse"> & {
+  /**
+   * @generated from field: tinker.v1.ServerConfig config = 1;
+   */
+  config?: ServerConfig | undefined;
+};
+
+/**
+ * Describes the message tinker.v1.UpdateServerConfigResponse.
+ * Use `create(UpdateServerConfigResponseSchema)` to create a new message.
+ */
+export const UpdateServerConfigResponseSchema: GenMessage<UpdateServerConfigResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 44);
+
+/**
+ * @generated from message tinker.v1.ResetServerConfigRequest
+ */
+export type ResetServerConfigRequest = Message<"tinker.v1.ResetServerConfigRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message tinker.v1.ResetServerConfigRequest.
+ * Use `create(ResetServerConfigRequestSchema)` to create a new message.
+ */
+export const ResetServerConfigRequestSchema: GenMessage<ResetServerConfigRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 45);
+
+/**
+ * @generated from message tinker.v1.ResetServerConfigResponse
+ */
+export type ResetServerConfigResponse = Message<"tinker.v1.ResetServerConfigResponse"> & {
+  /**
+   * @generated from field: tinker.v1.ServerConfig config = 1;
+   */
+  config?: ServerConfig | undefined;
+};
+
+/**
+ * Describes the message tinker.v1.ResetServerConfigResponse.
+ * Use `create(ResetServerConfigResponseSchema)` to create a new message.
+ */
+export const ResetServerConfigResponseSchema: GenMessage<ResetServerConfigResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 46);
+
+/**
+ * @generated from message tinker.v1.ChangeServerSoftwareRequest
+ */
+export type ChangeServerSoftwareRequest = Message<"tinker.v1.ChangeServerSoftwareRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+
+  /**
+   * unspecified = keep current type
+   *
+   * @generated from field: tinker.v1.ServerType type = 2;
+   */
+  type: ServerType;
+
+  /**
+   * empty = latest release
+   *
+   * @generated from field: string version = 3;
+   */
+  version: string;
+};
+
+/**
+ * Describes the message tinker.v1.ChangeServerSoftwareRequest.
+ * Use `create(ChangeServerSoftwareRequestSchema)` to create a new message.
+ */
+export const ChangeServerSoftwareRequestSchema: GenMessage<ChangeServerSoftwareRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 47);
+
+/**
+ * @generated from message tinker.v1.ChangeServerSoftwareResponse
+ */
+export type ChangeServerSoftwareResponse = Message<"tinker.v1.ChangeServerSoftwareResponse"> & {
+  /**
+   * @generated from field: tinker.v1.Server server = 1;
+   */
+  server?: Server | undefined;
+};
+
+/**
+ * Describes the message tinker.v1.ChangeServerSoftwareResponse.
+ * Use `create(ChangeServerSoftwareResponseSchema)` to create a new message.
+ */
+export const ChangeServerSoftwareResponseSchema: GenMessage<ChangeServerSoftwareResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 48);
+
+/**
+ * @generated from message tinker.v1.SetServerIconRequest
+ */
+export type SetServerIconRequest = Message<"tinker.v1.SetServerIconRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+
+  /**
+   * 64x64 PNG
+   *
+   * @generated from field: bytes data = 2;
+   */
+  data: Uint8Array;
+};
+
+/**
+ * Describes the message tinker.v1.SetServerIconRequest.
+ * Use `create(SetServerIconRequestSchema)` to create a new message.
+ */
+export const SetServerIconRequestSchema: GenMessage<SetServerIconRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 49);
+
+/**
+ * @generated from message tinker.v1.SetServerIconResponse
+ */
+export type SetServerIconResponse = Message<"tinker.v1.SetServerIconResponse"> & {
+};
+
+/**
+ * Describes the message tinker.v1.SetServerIconResponse.
+ * Use `create(SetServerIconResponseSchema)` to create a new message.
+ */
+export const SetServerIconResponseSchema: GenMessage<SetServerIconResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 50);
+
+/**
+ * @generated from message tinker.v1.DeleteServerIconRequest
+ */
+export type DeleteServerIconRequest = Message<"tinker.v1.DeleteServerIconRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message tinker.v1.DeleteServerIconRequest.
+ * Use `create(DeleteServerIconRequestSchema)` to create a new message.
+ */
+export const DeleteServerIconRequestSchema: GenMessage<DeleteServerIconRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 51);
+
+/**
+ * @generated from message tinker.v1.DeleteServerIconResponse
+ */
+export type DeleteServerIconResponse = Message<"tinker.v1.DeleteServerIconResponse"> & {
+};
+
+/**
+ * Describes the message tinker.v1.DeleteServerIconResponse.
+ * Use `create(DeleteServerIconResponseSchema)` to create a new message.
+ */
+export const DeleteServerIconResponseSchema: GenMessage<DeleteServerIconResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 52);
+
+/**
+ * @generated from message tinker.v1.DeleteServerRequest
+ */
+export type DeleteServerRequest = Message<"tinker.v1.DeleteServerRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message tinker.v1.DeleteServerRequest.
+ * Use `create(DeleteServerRequestSchema)` to create a new message.
+ */
+export const DeleteServerRequestSchema: GenMessage<DeleteServerRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 53);
+
+/**
+ * @generated from message tinker.v1.DeleteServerResponse
+ */
+export type DeleteServerResponse = Message<"tinker.v1.DeleteServerResponse"> & {
+};
+
+/**
+ * Describes the message tinker.v1.DeleteServerResponse.
+ * Use `create(DeleteServerResponseSchema)` to create a new message.
+ */
+export const DeleteServerResponseSchema: GenMessage<DeleteServerResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 54);
+
+/**
  * Which kind of Minecraft server it is.
  *
  * @generated from enum tinker.v1.ServerType
@@ -1026,6 +1434,64 @@ export const ServerTypeSchema: GenEnum<ServerType> = /*@__PURE__*/
  * @generated from service tinker.v1.ServerService
  */
 export const ServerService: GenService<{
+  /**
+   * --- v0.5.0 (server settings tab) ---
+   *
+   * @generated from rpc tinker.v1.ServerService.GetServerConfig
+   */
+  getServerConfig: {
+    methodKind: "unary";
+    input: typeof GetServerConfigRequestSchema;
+    output: typeof GetServerConfigResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.UpdateServerConfig
+   */
+  updateServerConfig: {
+    methodKind: "unary";
+    input: typeof UpdateServerConfigRequestSchema;
+    output: typeof UpdateServerConfigResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.ResetServerConfig
+   */
+  resetServerConfig: {
+    methodKind: "unary";
+    input: typeof ResetServerConfigRequestSchema;
+    output: typeof ResetServerConfigResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.ChangeServerSoftware
+   */
+  changeServerSoftware: {
+    methodKind: "unary";
+    input: typeof ChangeServerSoftwareRequestSchema;
+    output: typeof ChangeServerSoftwareResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.SetServerIcon
+   */
+  setServerIcon: {
+    methodKind: "unary";
+    input: typeof SetServerIconRequestSchema;
+    output: typeof SetServerIconResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.DeleteServerIcon
+   */
+  deleteServerIcon: {
+    methodKind: "unary";
+    input: typeof DeleteServerIconRequestSchema;
+    output: typeof DeleteServerIconResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.DeleteServer
+   */
+  deleteServer: {
+    methodKind: "unary";
+    input: typeof DeleteServerRequestSchema;
+    output: typeof DeleteServerResponseSchema;
+  },
   /**
    * --- v0.2.0 beta2 (mods update) ---
    *

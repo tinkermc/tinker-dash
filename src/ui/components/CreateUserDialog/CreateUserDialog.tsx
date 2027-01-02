@@ -130,7 +130,7 @@ const CreateUserDialogRoot = React.forwardRef<
         >
           <SettingRow
             title="Administrator"
-            description="26 of 26 permissions · can't be edited"
+            description="28 of 28 permissions · can't be edited"
             badge={
               <Badge
                 label="Administrator"

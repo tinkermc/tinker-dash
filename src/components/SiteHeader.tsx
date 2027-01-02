@@ -23,7 +23,6 @@ export function SiteHeader({ currentTab }: SiteHeaderProps) {
   const {
     clients,
     status,
-    connection,
     info,
     servers,
     serversLoaded,

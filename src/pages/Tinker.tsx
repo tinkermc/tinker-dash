@@ -848,7 +848,7 @@ function Tinker({ onNavigate }: PageProps) {
   }, [clients, principal, refresh]);
 
   const roleById = useMemo(() => new Map(roles.map((r) => [r.id, r])), [roles]);
-  const catalogCount = permissions.length || 26;
+  const catalogCount = permissions.length || 28;
 
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();

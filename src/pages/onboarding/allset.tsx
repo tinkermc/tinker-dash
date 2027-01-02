@@ -146,7 +146,7 @@ function OnboardingAllSet({
                   Create your first server
                 </span>
                 <span className="font-['Inter'] text-[12px] font-[400] leading-[16px] text-[#7a828e]">
-                  Pick Vanilla, Paper, Fabric or Forge and a version.
+                  Pick Vanilla, Paper, Fabric or NeoForge and a version.
                 </span>
               </div>
               <PrimaryButton

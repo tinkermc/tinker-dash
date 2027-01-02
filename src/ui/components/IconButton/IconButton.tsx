@@ -11,7 +11,7 @@ import * as SubframeUtils from "../../utils";
 
 export interface IconButtonRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
-  tooltip?: React.ReactNode;
+  tooltip?: string;
   icon?: React.ReactNode;
   color?:
     | "green"
@@ -42,6 +42,7 @@ const IconButtonRoot = React.forwardRef<HTMLDivElement, IconButtonRootProps>(
   ) {
     return (
       <div
+        title={tooltip}
         className={SubframeUtils.twClassNames(
           "group/9c9654bc flex items-center justify-center gap-1 rounded-[8px] border border-solid border-brand bg-brand px-1 py-1 hover:bg-brand-hover",
           {

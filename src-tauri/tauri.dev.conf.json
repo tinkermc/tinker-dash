@@ -19,7 +19,7 @@
         "decorations": true,
         "hiddenTitle": true,
         "titleBarStyle": "Overlay"
-      } 
+      }
     ],
     "security": {
       "csp": null

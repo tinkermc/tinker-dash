@@ -1,3 +1,18 @@
+import { ServerType } from "../gen/tinker/v1/server_pb";
+
+export type ModrinthLoader = "fabric" | "neoforge";
+
+export function modrinthLoaderForServerType(type: ServerType): ModrinthLoader | null {
+  switch (type) {
+    case ServerType.FABRIC:
+      return "fabric";
+    case ServerType.NEOFORGE:
+      return "neoforge";
+    default:
+      return null;
+  }
+}
+
 export type ModrinthVersion = {
   id: string;
   project_id: string;
@@ -63,36 +78,41 @@ export async function fetchModrinthVersions(
 export function isModrinthVersionCompatible(
   version: ModrinthVersion,
   minecraftVersion: string,
+  loader: ModrinthLoader | string = "fabric",
 ) {
   return (
     version.game_versions.includes(minecraftVersion) &&
-    version.loaders.includes("fabric")
+    version.loaders.includes(loader)
   );
 }
 
 export async function fetchCompatibleModrinthVersions(
   projectId: string,
   minecraftVersion: string,
+  loader: ModrinthLoader | string = "fabric",
   signal?: AbortSignal,
 ): Promise<ModrinthVersion[]> {
   const versions = await fetchModrinthVersions(projectId, signal);
   return versions.filter((version) =>
-    isModrinthVersionCompatible(version, minecraftVersion),
+    isModrinthVersionCompatible(version, minecraftVersion, loader),
   );
 }
 
 export async function findCompatibleModrinthVersion(
   projectId: string,
   minecraftVersion: string,
+  loader: ModrinthLoader | string = "fabric",
 ): Promise<string> {
   const versions = await fetchCompatibleModrinthVersions(
     projectId,
     minecraftVersion,
+    loader,
   );
   const version = versions[0];
   if (!version) {
+    const loaderLabel = loader === "neoforge" ? "NeoForge" : "Fabric";
     throw new Error(
-      `No Fabric version is available for Minecraft ${minecraftVersion}.`,
+      `No ${loaderLabel} version is available for Minecraft ${minecraftVersion}.`,
     );
   }
   return version.id;

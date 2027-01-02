@@ -93,7 +93,7 @@ const ExplorerItemRoot = React.forwardRef<
         <RoundInsertDriveFile
           className={SubframeUtils.twClassNames(
             "font-['Inter'] text-[15px] font-[400] leading-[23px] text-[#7a828e]",
-            { "text-[#86efac]": selected, "text-[#c4c9d1]": expanded }
+            { "text-[#86efac]": selected, "text-[#c4c9d1]": expanded, "ml-[20px]": type === "file",},
           )}
         />
       ) : (
@@ -110,12 +110,13 @@ const ExplorerItemRoot = React.forwardRef<
             "grow shrink-0 basis-0 font-['Inter'] text-[13px] font-[400] leading-[20px] text-[#c4c9d1]",
             {
               "text-[#ffffff]": selected,
-              "font-[600] tracking-normal text-[#ffffff]": expanded,
+              "font-[600] tracking-normal text-[#ffffff]": expanded
             }
           )}
         >
           {name}
         </span>
+
       ) : null}
       <span
         className={SubframeUtils.twClassNames(

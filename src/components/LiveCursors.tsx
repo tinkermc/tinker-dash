@@ -1,18 +1,10 @@
-// Draws other signed-in users' pointers over the whole Dash window.
-import { createPortal } from "react-dom";
+// Draws other signed-in users' pointers over the current page content.
 import { usePresence, type RemoteCursor } from "../lib/PresenceContext";
-
-const colorHex: Record<string, string> = {
-  gray: "#6b7280",
-  blue: "#3b82f6",
-  green: "#10b981",
-  amber: "#d97706",
-  red: "#ef4444",
-  purple: "#8b5cf6",
-};
+import { cursorColorHex, cursorPage } from "../lib/cursor";
+import { useUi } from "../lib/UiContext";
 
 function CursorMarker({ cursor }: { cursor: RemoteCursor }) {
-  const color = colorHex[cursor.color] ?? colorHex.blue;
+  const color = cursorColorHex(cursor.color);
   const left = `${Math.min(100, Math.max(0, cursor.x * 100))}%`;
   const top = `${Math.min(100, Math.max(0, cursor.y * 100))}%`;
   return (
@@ -48,16 +40,21 @@ function CursorMarker({ cursor }: { cursor: RemoteCursor }) {
 
 export function LiveCursors() {
   const { cursors, localEnabled, agentEnabled } = usePresence();
+  const { tab } = useUi();
   if (!localEnabled || agentEnabled !== true || cursors.length === 0) return null;
-  return createPortal(
+  const visible = cursors.filter((cursor) => {
+    const page = cursorPage(cursor);
+    return !page || page === tab;
+  });
+  if (visible.length === 0) return null;
+  return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden select-none"
+      className="pointer-events-none absolute inset-0 z-[9999] overflow-hidden select-none"
     >
-      {cursors.map((cursor) => (
+      {visible.map((cursor) => (
         <CursorMarker key={cursor.clientId} cursor={cursor} />
       ))}
-    </div>,
-    document.body,
+    </div>
   );
 }

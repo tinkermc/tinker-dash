@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tinker/v1/server.proto.
  */
 export const file_tinker_v1_server: GenFile = /*@__PURE__*/
-  fileDesc("ChZ0aW5rZXIvdjEvc2VydmVyLnByb3RvEgl0aW5rZXIudjEiigEKBlNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBHR5cGUYAyABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAQgASgJEhEKCW1lbW9yeV9tYhgFIAEoBRIMCgRwb3J0GAYgASgFEg8KB3J1bm5pbmcYByABKAgiFAoSTGlzdFNlcnZlcnNSZXF1ZXN0IjkKE0xpc3RTZXJ2ZXJzUmVzcG9uc2USIgoHc2VydmVycxgBIAMoCzIRLnRpbmtlci52MS5TZXJ2ZXIijwEKE0NyZWF0ZVNlcnZlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRIjCgR0eXBlGAIgASgOMhUudGlua2VyLnYxLlNlcnZlclR5cGUSDwoHdmVyc2lvbhgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUSDAoEcG9ydBgFIAEoBRITCgthY2NlcHRfZXVsYRgGIAEoCCI5ChRDcmVhdGVTZXJ2ZXJSZXNwb25zZRIhCgZzZXJ2ZXIYASABKAsyES50aW5rZXIudjEuU2VydmVyIi4KHEZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QSDgoGZm9sZGVyGAEgASgJImMKEEltcG9ydGFibGVTZXJ2ZXISDAoEcGF0aBgBIAEoCRIWCg5zdWdnZXN0ZWRfbmFtZRgCIAEoCRILCgNqYXIYAyABKAkSDAoEcG9ydBgEIAEoBRIOCgZzb3VyY2UYBSABKAkiTQodRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USLAoHc2VydmVycxgBIAMoCzIbLnRpbmtlci52MS5JbXBvcnRhYmxlU2VydmVyIlEKE0ltcG9ydFNlcnZlclJlcXVlc3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA2phchgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUiOQoUSW1wb3J0U2VydmVyUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciIrChZHZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIqChdHZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRIPCgdydW5uaW5nGAEgASgIIicKElN0YXJ0U2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFQoTU3RhcnRTZXJ2ZXJSZXNwb25zZSImChFTdG9wU2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFAoSU3RvcFNlcnZlclJlc3BvbnNlIjgKElNlbmRDb21tYW5kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDwoHY29tbWFuZBgCIAEoCSIVChNTZW5kQ29tbWFuZFJlc3BvbnNlIigKE1dhdGNoQ29uc29sZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIiQKFFdhdGNoQ29uc29sZVJlc3BvbnNlEgwKBGxpbmUYASABKAki1wEKA01vZBIMCgRuYW1lGAEgASgJEhEKCWljb25fcGF0aBgCIAEoCRIMCgRkZXNjGAMgASgJEhIKCnNvdXJjZV91cmwYBCABKAkSDAoEcGF0aBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJEhEKCWlzX2xhdGVzdBgHIAEoCBIOCgZhdXRob3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBISCgphdXRob3JfdXJsGAogASgJEhIKCnByb2plY3RfaWQYCyABKAkSEgoKdmVyc2lvbl9pZBgMIAEoCSJeChFJbnN0YWxsTW9kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRISCgp2ZXJzaW9uX2lkGAQgASgJSgQIAhADUghqYXJfbGluayIxChJJbnN0YWxsTW9kUmVzcG9uc2USGwoDbW9kGAEgASgLMg4udGlua2VyLnYxLk1vZCIgChBSZW1vdmVNb2RSZXF1ZXN0EgwKBHBhdGgYAiABKAkiEwoRUmVtb3ZlTW9kUmVzcG9uc2UiNQoUQ2hhbmdlVmVyc2lvblJlcXVlc3QSDAoEcGF0aBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJIjQKFUNoYW5nZVZlcnNpb25SZXNwb25zZRIbCgNtb2QYASABKAsyDi50aW5rZXIudjEuTW9kIiQKD0xpc3RNb2RzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiMAoQTGlzdE1vZHNSZXNwb25zZRIcCgRtb2RzGAEgAygLMg4udGlua2VyLnYxLk1vZCL3AQoLU2VydmVyU3RhdHMSEQoJc2VydmVyX2lkGAEgASgJEg8KB3J1bm5pbmcYAiABKAgSEwoLY3B1X3BlcmNlbnQYAyABKAESFQoNbWVtX3Jzc19ieXRlcxgEIAEoBBIVCg1tZW1fdm1zX2J5dGVzGAUgASgEEhcKD21lbV9saW1pdF9ieXRlcxgGIAEoBBIaChJzdG9yYWdlX3VzZWRfYnl0ZXMYByABKAQSGAoQZGlza190b3RhbF9ieXRlcxgIIAEoBBIXCg9kaXNrX2ZyZWVfYnl0ZXMYCSABKAQSGQoRZGlza191c2VkX3BlcmNlbnQYCiABKAEiKgoVR2V0U2VydmVyU3RhdHNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSI/ChZHZXRTZXJ2ZXJTdGF0c1Jlc3BvbnNlEiUKBXN0YXRzGAEgASgLMhYudGlua2VyLnYxLlNlcnZlclN0YXRzIkEKF1dhdGNoU2VydmVyU3RhdHNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCRITCgtpbnRlcnZhbF9tcxgCIAEoDSJBChhXYXRjaFNlcnZlclN0YXRzUmVzcG9uc2USJQoFc3RhdHMYASABKAsyFi50aW5rZXIudjEuU2VydmVyU3RhdHMiLwoaUmV3YWxrU2VydmVyU3RvcmFnZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIjkKG1Jld2Fsa1NlcnZlclN0b3JhZ2VSZXNwb25zZRIaChJzdG9yYWdlX3VzZWRfYnl0ZXMYASABKAQqiAEKClNlcnZlclR5cGUSGwoXU0VSVkVSX1RZUEVfVU5TUEVDSUZJRUQQABIXChNTRVJWRVJfVFlQRV9WQU5JTExBEAESFQoRU0VSVkVSX1RZUEVfUEFQRVIQAhIWChJTRVJWRVJfVFlQRV9GQUJSSUMQAxIVChFTRVJWRVJfVFlQRV9PVEhFUhAEMscKCg1TZXJ2ZXJTZXJ2aWNlEkkKCkluc3RhbGxNb2QSHC50aW5rZXIudjEuSW5zdGFsbE1vZFJlcXVlc3QaHS50aW5rZXIudjEuSW5zdGFsbE1vZFJlc3BvbnNlEkYKCVJlbW92ZU1vZBIbLnRpbmtlci52MS5SZW1vdmVNb2RSZXF1ZXN0GhwudGlua2VyLnYxLlJlbW92ZU1vZFJlc3BvbnNlElIKDUNoYW5nZVZlcnNpb24SHy50aW5rZXIudjEuQ2hhbmdlVmVyc2lvblJlcXVlc3QaIC50aW5rZXIudjEuQ2hhbmdlVmVyc2lvblJlc3BvbnNlEkMKCExpc3RNb2RzEhoudGlua2VyLnYxLkxpc3RNb2RzUmVxdWVzdBobLnRpbmtlci52MS5MaXN0TW9kc1Jlc3BvbnNlEkwKC0xpc3RTZXJ2ZXJzEh0udGlua2VyLnYxLkxpc3RTZXJ2ZXJzUmVxdWVzdBoeLnRpbmtlci52MS5MaXN0U2VydmVyc1Jlc3BvbnNlEk8KDENyZWF0ZVNlcnZlchIeLnRpbmtlci52MS5DcmVhdGVTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkNyZWF0ZVNlcnZlclJlc3BvbnNlEmoKFUZpbmRJbXBvcnRhYmxlU2VydmVycxInLnRpbmtlci52MS5GaW5kSW1wb3J0YWJsZVNlcnZlcnNSZXF1ZXN0GigudGlua2VyLnYxLkZpbmRJbXBvcnRhYmxlU2VydmVyc1Jlc3BvbnNlEk8KDEltcG9ydFNlcnZlchIeLnRpbmtlci52MS5JbXBvcnRTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkltcG9ydFNlcnZlclJlc3BvbnNlElgKD0dldFNlcnZlclN0YXR1cxIhLnRpbmtlci52MS5HZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0GiIudGlua2VyLnYxLkdldFNlcnZlclN0YXR1c1Jlc3BvbnNlEkwKC1N0YXJ0U2VydmVyEh0udGlua2VyLnYxLlN0YXJ0U2VydmVyUmVxdWVzdBoeLnRpbmtlci52MS5TdGFydFNlcnZlclJlc3BvbnNlEkkKClN0b3BTZXJ2ZXISHC50aW5rZXIudjEuU3RvcFNlcnZlclJlcXVlc3QaHS50aW5rZXIudjEuU3RvcFNlcnZlclJlc3BvbnNlEkwKC1NlbmRDb21tYW5kEh0udGlua2VyLnYxLlNlbmRDb21tYW5kUmVxdWVzdBoeLnRpbmtlci52MS5TZW5kQ29tbWFuZFJlc3BvbnNlElEKDFdhdGNoQ29uc29sZRIeLnRpbmtlci52MS5XYXRjaENvbnNvbGVSZXF1ZXN0Gh8udGlua2VyLnYxLldhdGNoQ29uc29sZVJlc3BvbnNlMAESVQoOR2V0U2VydmVyU3RhdHMSIC50aW5rZXIudjEuR2V0U2VydmVyU3RhdHNSZXF1ZXN0GiEudGlua2VyLnYxLkdldFNlcnZlclN0YXRzUmVzcG9uc2USXQoQV2F0Y2hTZXJ2ZXJTdGF0cxIiLnRpbmtlci52MS5XYXRjaFNlcnZlclN0YXRzUmVxdWVzdBojLnRpbmtlci52MS5XYXRjaFNlcnZlclN0YXRzUmVzcG9uc2UwARJkChNSZXdhbGtTZXJ2ZXJTdG9yYWdlEiUudGlua2VyLnYxLlJld2Fsa1NlcnZlclN0b3JhZ2VSZXF1ZXN0GiYudGlua2VyLnYxLlJld2Fsa1NlcnZlclN0b3JhZ2VSZXNwb25zZWIGcHJvdG8z");
+  fileDesc("ChZ0aW5rZXIvdjEvc2VydmVyLnByb3RvEgl0aW5rZXIudjEiigEKBlNlcnZlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBHR5cGUYAyABKA4yFS50aW5rZXIudjEuU2VydmVyVHlwZRIPCgd2ZXJzaW9uGAQgASgJEhEKCW1lbW9yeV9tYhgFIAEoBRIMCgRwb3J0GAYgASgFEg8KB3J1bm5pbmcYByABKAgiFAoSTGlzdFNlcnZlcnNSZXF1ZXN0IjkKE0xpc3RTZXJ2ZXJzUmVzcG9uc2USIgoHc2VydmVycxgBIAMoCzIRLnRpbmtlci52MS5TZXJ2ZXIijwEKE0NyZWF0ZVNlcnZlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRIjCgR0eXBlGAIgASgOMhUudGlua2VyLnYxLlNlcnZlclR5cGUSDwoHdmVyc2lvbhgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUSDAoEcG9ydBgFIAEoBRITCgthY2NlcHRfZXVsYRgGIAEoCCI5ChRDcmVhdGVTZXJ2ZXJSZXNwb25zZRIhCgZzZXJ2ZXIYASABKAsyES50aW5rZXIudjEuU2VydmVyIi4KHEZpbmRJbXBvcnRhYmxlU2VydmVyc1JlcXVlc3QSDgoGZm9sZGVyGAEgASgJImMKEEltcG9ydGFibGVTZXJ2ZXISDAoEcGF0aBgBIAEoCRIWCg5zdWdnZXN0ZWRfbmFtZRgCIAEoCRILCgNqYXIYAyABKAkSDAoEcG9ydBgEIAEoBRIOCgZzb3VyY2UYBSABKAkiTQodRmluZEltcG9ydGFibGVTZXJ2ZXJzUmVzcG9uc2USLAoHc2VydmVycxgBIAMoCzIbLnRpbmtlci52MS5JbXBvcnRhYmxlU2VydmVyIlEKE0ltcG9ydFNlcnZlclJlcXVlc3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEgsKA2phchgDIAEoCRIRCgltZW1vcnlfbWIYBCABKAUiOQoUSW1wb3J0U2VydmVyUmVzcG9uc2USIQoGc2VydmVyGAEgASgLMhEudGlua2VyLnYxLlNlcnZlciIrChZHZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSIqChdHZXRTZXJ2ZXJTdGF0dXNSZXNwb25zZRIPCgdydW5uaW5nGAEgASgIIicKElN0YXJ0U2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFQoTU3RhcnRTZXJ2ZXJSZXNwb25zZSImChFTdG9wU2VydmVyUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiFAoSU3RvcFNlcnZlclJlc3BvbnNlIjgKElNlbmRDb21tYW5kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSDwoHY29tbWFuZBgCIAEoCSIVChNTZW5kQ29tbWFuZFJlc3BvbnNlIigKE1dhdGNoQ29uc29sZVJlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJIiQKFFdhdGNoQ29uc29sZVJlc3BvbnNlEgwKBGxpbmUYASABKAki1wEKA01vZBIMCgRuYW1lGAEgASgJEhEKCWljb25fcGF0aBgCIAEoCRIMCgRkZXNjGAMgASgJEhIKCnNvdXJjZV91cmwYBCABKAkSDAoEcGF0aBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJEhEKCWlzX2xhdGVzdBgHIAEoCBIOCgZhdXRob3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBISCgphdXRob3JfdXJsGAogASgJEhIKCnByb2plY3RfaWQYCyABKAkSEgoKdmVyc2lvbl9pZBgMIAEoCSJeChFJbnN0YWxsTW9kUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRISCgp2ZXJzaW9uX2lkGAQgASgJSgQIAhADUghqYXJfbGluayIxChJJbnN0YWxsTW9kUmVzcG9uc2USGwoDbW9kGAEgASgLMg4udGlua2VyLnYxLk1vZCIgChBSZW1vdmVNb2RSZXF1ZXN0EgwKBHBhdGgYAiABKAkiEwoRUmVtb3ZlTW9kUmVzcG9uc2UiNQoUQ2hhbmdlVmVyc2lvblJlcXVlc3QSDAoEcGF0aBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJIjQKFUNoYW5nZVZlcnNpb25SZXNwb25zZRIbCgNtb2QYASABKAsyDi50aW5rZXIudjEuTW9kIiQKD0xpc3RNb2RzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiMAoQTGlzdE1vZHNSZXNwb25zZRIcCgRtb2RzGAEgAygLMg4udGlua2VyLnYxLk1vZCIpChRFeHBvcnRNb2RwYWNrUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiNwoVRXhwb3J0TW9kcGFja1Jlc3BvbnNlEhAKCGZpbGVuYW1lGAEgASgJEgwKBGRhdGEYAiABKAwiNwoUSW1wb3J0TW9kcGFja1JlcXVlc3QSEQoJc2VydmVyX2lkGAEgASgJEgwKBGRhdGEYAiABKAwiUgoVSW1wb3J0TW9kcGFja1Jlc3BvbnNlEgwKBG5hbWUYASABKAkSEgoKdmVyc2lvbl9pZBgCIAEoCRIXCg9maWxlc19pbnN0YWxsZWQYAyABKA0i9wEKC1NlcnZlclN0YXRzEhEKCXNlcnZlcl9pZBgBIAEoCRIPCgdydW5uaW5nGAIgASgIEhMKC2NwdV9wZXJjZW50GAMgASgBEhUKDW1lbV9yc3NfYnl0ZXMYBCABKAQSFQoNbWVtX3Ztc19ieXRlcxgFIAEoBBIXCg9tZW1fbGltaXRfYnl0ZXMYBiABKAQSGgoSc3RvcmFnZV91c2VkX2J5dGVzGAcgASgEEhgKEGRpc2tfdG90YWxfYnl0ZXMYCCABKAQSFwoPZGlza19mcmVlX2J5dGVzGAkgASgEEhkKEWRpc2tfdXNlZF9wZXJjZW50GAogASgBIioKFUdldFNlcnZlclN0YXRzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkiPwoWR2V0U2VydmVyU3RhdHNSZXNwb25zZRIlCgVzdGF0cxgBIAEoCzIWLnRpbmtlci52MS5TZXJ2ZXJTdGF0cyJBChdXYXRjaFNlcnZlclN0YXRzUmVxdWVzdBIRCglzZXJ2ZXJfaWQYASABKAkSEwoLaW50ZXJ2YWxfbXMYAiABKA0iQQoYV2F0Y2hTZXJ2ZXJTdGF0c1Jlc3BvbnNlEiUKBXN0YXRzGAEgASgLMhYudGlua2VyLnYxLlNlcnZlclN0YXRzIi8KGlJld2Fsa1NlcnZlclN0b3JhZ2VSZXF1ZXN0EhEKCXNlcnZlcl9pZBgBIAEoCSI5ChtSZXdhbGtTZXJ2ZXJTdG9yYWdlUmVzcG9uc2USGgoSc3RvcmFnZV91c2VkX2J5dGVzGAEgASgEKqIBCgpTZXJ2ZXJUeXBlEhsKF1NFUlZFUl9UWVBFX1VOU1BFQ0lGSUVEEAASFwoTU0VSVkVSX1RZUEVfVkFOSUxMQRABEhUKEVNFUlZFUl9UWVBFX1BBUEVSEAISFgoSU0VSVkVSX1RZUEVfRkFCUklDEAMSFQoRU0VSVkVSX1RZUEVfT1RIRVIQBBIYChRTRVJWRVJfVFlQRV9ORU9GT1JHRRAFMu8LCg1TZXJ2ZXJTZXJ2aWNlEkkKCkluc3RhbGxNb2QSHC50aW5rZXIudjEuSW5zdGFsbE1vZFJlcXVlc3QaHS50aW5rZXIudjEuSW5zdGFsbE1vZFJlc3BvbnNlEkYKCVJlbW92ZU1vZBIbLnRpbmtlci52MS5SZW1vdmVNb2RSZXF1ZXN0GhwudGlua2VyLnYxLlJlbW92ZU1vZFJlc3BvbnNlElIKDUNoYW5nZVZlcnNpb24SHy50aW5rZXIudjEuQ2hhbmdlVmVyc2lvblJlcXVlc3QaIC50aW5rZXIudjEuQ2hhbmdlVmVyc2lvblJlc3BvbnNlEkMKCExpc3RNb2RzEhoudGlua2VyLnYxLkxpc3RNb2RzUmVxdWVzdBobLnRpbmtlci52MS5MaXN0TW9kc1Jlc3BvbnNlElIKDUV4cG9ydE1vZHBhY2sSHy50aW5rZXIudjEuRXhwb3J0TW9kcGFja1JlcXVlc3QaIC50aW5rZXIudjEuRXhwb3J0TW9kcGFja1Jlc3BvbnNlElIKDUltcG9ydE1vZHBhY2sSHy50aW5rZXIudjEuSW1wb3J0TW9kcGFja1JlcXVlc3QaIC50aW5rZXIudjEuSW1wb3J0TW9kcGFja1Jlc3BvbnNlEkwKC0xpc3RTZXJ2ZXJzEh0udGlua2VyLnYxLkxpc3RTZXJ2ZXJzUmVxdWVzdBoeLnRpbmtlci52MS5MaXN0U2VydmVyc1Jlc3BvbnNlEk8KDENyZWF0ZVNlcnZlchIeLnRpbmtlci52MS5DcmVhdGVTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkNyZWF0ZVNlcnZlclJlc3BvbnNlEmoKFUZpbmRJbXBvcnRhYmxlU2VydmVycxInLnRpbmtlci52MS5GaW5kSW1wb3J0YWJsZVNlcnZlcnNSZXF1ZXN0GigudGlua2VyLnYxLkZpbmRJbXBvcnRhYmxlU2VydmVyc1Jlc3BvbnNlEk8KDEltcG9ydFNlcnZlchIeLnRpbmtlci52MS5JbXBvcnRTZXJ2ZXJSZXF1ZXN0Gh8udGlua2VyLnYxLkltcG9ydFNlcnZlclJlc3BvbnNlElgKD0dldFNlcnZlclN0YXR1cxIhLnRpbmtlci52MS5HZXRTZXJ2ZXJTdGF0dXNSZXF1ZXN0GiIudGlua2VyLnYxLkdldFNlcnZlclN0YXR1c1Jlc3BvbnNlEkwKC1N0YXJ0U2VydmVyEh0udGlua2VyLnYxLlN0YXJ0U2VydmVyUmVxdWVzdBoeLnRpbmtlci52MS5TdGFydFNlcnZlclJlc3BvbnNlEkkKClN0b3BTZXJ2ZXISHC50aW5rZXIudjEuU3RvcFNlcnZlclJlcXVlc3QaHS50aW5rZXIudjEuU3RvcFNlcnZlclJlc3BvbnNlEkwKC1NlbmRDb21tYW5kEh0udGlua2VyLnYxLlNlbmRDb21tYW5kUmVxdWVzdBoeLnRpbmtlci52MS5TZW5kQ29tbWFuZFJlc3BvbnNlElEKDFdhdGNoQ29uc29sZRIeLnRpbmtlci52MS5XYXRjaENvbnNvbGVSZXF1ZXN0Gh8udGlua2VyLnYxLldhdGNoQ29uc29sZVJlc3BvbnNlMAESVQoOR2V0U2VydmVyU3RhdHMSIC50aW5rZXIudjEuR2V0U2VydmVyU3RhdHNSZXF1ZXN0GiEudGlua2VyLnYxLkdldFNlcnZlclN0YXRzUmVzcG9uc2USXQoQV2F0Y2hTZXJ2ZXJTdGF0cxIiLnRpbmtlci52MS5XYXRjaFNlcnZlclN0YXRzUmVxdWVzdBojLnRpbmtlci52MS5XYXRjaFNlcnZlclN0YXRzUmVzcG9uc2UwARJkChNSZXdhbGtTZXJ2ZXJTdG9yYWdlEiUudGlua2VyLnYxLlJld2Fsa1NlcnZlclN0b3JhZ2VSZXF1ZXN0GiYudGlua2VyLnYxLlJld2Fsa1NlcnZlclN0b3JhZ2VSZXNwb25zZWIGcHJvdG8z");
 
 /**
  * One Minecraft server, as Dash sees it.
@@ -703,6 +703,98 @@ export const ListModsResponseSchema: GenMessage<ListModsResponse> = /*@__PURE__*
   messageDesc(file_tinker_v1_server, 28);
 
 /**
+ * @generated from message tinker.v1.ExportModpackRequest
+ */
+export type ExportModpackRequest = Message<"tinker.v1.ExportModpackRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+};
+
+/**
+ * Describes the message tinker.v1.ExportModpackRequest.
+ * Use `create(ExportModpackRequestSchema)` to create a new message.
+ */
+export const ExportModpackRequestSchema: GenMessage<ExportModpackRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 29);
+
+/**
+ * @generated from message tinker.v1.ExportModpackResponse
+ */
+export type ExportModpackResponse = Message<"tinker.v1.ExportModpackResponse"> & {
+  /**
+   * @generated from field: string filename = 1;
+   */
+  filename: string;
+
+  /**
+   * .mrpack zip file
+   *
+   * @generated from field: bytes data = 2;
+   */
+  data: Uint8Array;
+};
+
+/**
+ * Describes the message tinker.v1.ExportModpackResponse.
+ * Use `create(ExportModpackResponseSchema)` to create a new message.
+ */
+export const ExportModpackResponseSchema: GenMessage<ExportModpackResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 30);
+
+/**
+ * @generated from message tinker.v1.ImportModpackRequest
+ */
+export type ImportModpackRequest = Message<"tinker.v1.ImportModpackRequest"> & {
+  /**
+   * @generated from field: string server_id = 1;
+   */
+  serverId: string;
+
+  /**
+   * .mrpack zip file
+   *
+   * @generated from field: bytes data = 2;
+   */
+  data: Uint8Array;
+};
+
+/**
+ * Describes the message tinker.v1.ImportModpackRequest.
+ * Use `create(ImportModpackRequestSchema)` to create a new message.
+ */
+export const ImportModpackRequestSchema: GenMessage<ImportModpackRequest> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 31);
+
+/**
+ * @generated from message tinker.v1.ImportModpackResponse
+ */
+export type ImportModpackResponse = Message<"tinker.v1.ImportModpackResponse"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string version_id = 2;
+   */
+  versionId: string;
+
+  /**
+   * @generated from field: uint32 files_installed = 3;
+   */
+  filesInstalled: number;
+};
+
+/**
+ * Describes the message tinker.v1.ImportModpackResponse.
+ * Use `create(ImportModpackResponseSchema)` to create a new message.
+ */
+export const ImportModpackResponseSchema: GenMessage<ImportModpackResponse> = /*@__PURE__*/
+  messageDesc(file_tinker_v1_server, 32);
+
+/**
  * Statistics of this Minecraft server.
  *
  * @generated from message tinker.v1.ServerStats
@@ -764,7 +856,7 @@ export type ServerStats = Message<"tinker.v1.ServerStats"> & {
  * Use `create(ServerStatsSchema)` to create a new message.
  */
 export const ServerStatsSchema: GenMessage<ServerStats> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 29);
+  messageDesc(file_tinker_v1_server, 33);
 
 /**
  * @generated from message tinker.v1.GetServerStatsRequest
@@ -781,7 +873,7 @@ export type GetServerStatsRequest = Message<"tinker.v1.GetServerStatsRequest"> &
  * Use `create(GetServerStatsRequestSchema)` to create a new message.
  */
 export const GetServerStatsRequestSchema: GenMessage<GetServerStatsRequest> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 30);
+  messageDesc(file_tinker_v1_server, 34);
 
 /**
  * @generated from message tinker.v1.GetServerStatsResponse
@@ -798,7 +890,7 @@ export type GetServerStatsResponse = Message<"tinker.v1.GetServerStatsResponse">
  * Use `create(GetServerStatsResponseSchema)` to create a new message.
  */
 export const GetServerStatsResponseSchema: GenMessage<GetServerStatsResponse> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 31);
+  messageDesc(file_tinker_v1_server, 35);
 
 /**
  * @generated from message tinker.v1.WatchServerStatsRequest
@@ -822,7 +914,7 @@ export type WatchServerStatsRequest = Message<"tinker.v1.WatchServerStatsRequest
  * Use `create(WatchServerStatsRequestSchema)` to create a new message.
  */
 export const WatchServerStatsRequestSchema: GenMessage<WatchServerStatsRequest> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 32);
+  messageDesc(file_tinker_v1_server, 36);
 
 /**
  * @generated from message tinker.v1.WatchServerStatsResponse
@@ -839,7 +931,7 @@ export type WatchServerStatsResponse = Message<"tinker.v1.WatchServerStatsRespon
  * Use `create(WatchServerStatsResponseSchema)` to create a new message.
  */
 export const WatchServerStatsResponseSchema: GenMessage<WatchServerStatsResponse> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 33);
+  messageDesc(file_tinker_v1_server, 37);
 
 /**
  * @generated from message tinker.v1.RewalkServerStorageRequest
@@ -856,7 +948,7 @@ export type RewalkServerStorageRequest = Message<"tinker.v1.RewalkServerStorageR
  * Use `create(RewalkServerStorageRequestSchema)` to create a new message.
  */
 export const RewalkServerStorageRequestSchema: GenMessage<RewalkServerStorageRequest> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 34);
+  messageDesc(file_tinker_v1_server, 38);
 
 /**
  * @generated from message tinker.v1.RewalkServerStorageResponse
@@ -873,7 +965,7 @@ export type RewalkServerStorageResponse = Message<"tinker.v1.RewalkServerStorage
  * Use `create(RewalkServerStorageResponseSchema)` to create a new message.
  */
 export const RewalkServerStorageResponseSchema: GenMessage<RewalkServerStorageResponse> = /*@__PURE__*/
-  messageDesc(file_tinker_v1_server, 35);
+  messageDesc(file_tinker_v1_server, 39);
 
 /**
  * Which kind of Minecraft server it is.
@@ -913,6 +1005,13 @@ export enum ServerType {
    * @generated from enum value: SERVER_TYPE_OTHER = 4;
    */
   OTHER = 4,
+
+  /**
+   * supports NeoForge mods
+   *
+   * @generated from enum value: SERVER_TYPE_NEOFORGE = 5;
+   */
+  NEOFORGE = 5,
 }
 
 /**
@@ -960,6 +1059,22 @@ export const ServerService: GenService<{
     methodKind: "unary";
     input: typeof ListModsRequestSchema;
     output: typeof ListModsResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.ExportModpack
+   */
+  exportModpack: {
+    methodKind: "unary";
+    input: typeof ExportModpackRequestSchema;
+    output: typeof ExportModpackResponseSchema;
+  },
+  /**
+   * @generated from rpc tinker.v1.ServerService.ImportModpack
+   */
+  importModpack: {
+    methodKind: "unary";
+    input: typeof ImportModpackRequestSchema;
+    output: typeof ImportModpackResponseSchema;
   },
   /**
    * --- v0.1.0 beta ---
